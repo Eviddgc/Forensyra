@@ -112,7 +112,7 @@ export function TeamRoster({
       {roles.map((role, index) => {
         const holders = membersByRole.get(role.slug) ?? [];
         const filled = isRoleFilled(holders.length, role.slug);
-        const slots = Array.from({ length: ROLE_SEAT_CAPACITY }, (_, seat) => holders[seat]);
+        const slots = Array.from({ length: Math.max(ROLE_SEAT_CAPACITY, holders.length) }, (_, seat) => holders[seat]);
         if (role.comingSoon) {
           return (
             <div
