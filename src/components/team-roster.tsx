@@ -58,7 +58,7 @@ function MemberSlot({
             aria-hidden="true"
             draggable={false}
             style={{ backgroundImage: `url("${member.cover}")` }}
-            className="pointer-events-none block h-full w-full bg-contain bg-center bg-no-repeat"
+            className="pointer-events-none block h-full w-full bg-cover bg-top bg-no-repeat"
           />
         ) : (
           initials(member.title) || "FX"
