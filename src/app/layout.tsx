@@ -12,6 +12,7 @@ import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 import { CommandPalette } from "@/components/command-palette";
 import { getSearchIndex } from "@/lib/search";
 import { getSite } from "@/lib/site";
+import { SiteGuard } from "@/components/site-guard";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
@@ -117,6 +118,7 @@ export default async function RootLayout({
           <style>{".fx-intro{display:none !important}.fx-reveal{opacity:1 !important;transform:none !important}"}</style>
         </noscript>
 
+        <SiteGuard />
         <Preloader />
         <ScrollProgress />
         <CommandPalette docs={docs} />
