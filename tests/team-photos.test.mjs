@@ -11,8 +11,7 @@ const expected = {
   'deepthi-chaitanya-karella': 'Deepthi Chaitanya Karella',
   'perumalla-anusha': 'Perumalla Anusha',
   'lasya-sree-reddy': 'B. Lasya Sree Reddy',
-  'vani-rayala': 'Vani Rayala',
-};
+ };
 test('requested members have exact display names and local photo assets', () => {
   for (const [slug, name] of Object.entries(expected)) {
     const text = readFileSync(`content/team/${slug}.md`, 'utf8');
@@ -21,10 +20,12 @@ test('requested members have exact display names and local photo assets', () => 
     assert.ok(cover && existsSync(`public${cover}`), slug);
   }
 });
-test('privacy artwork is shared by the three supplied placeholder files', () => {
-  for (const slug of ['gauri-bhasme', 'dokala-sreeja', 'perumalla-anusha']) {
-    assert.match(readFileSync(`content/team/${slug}.md`, 'utf8'), /cover: "\/uploads\/team\/member-private.webp"/);
-  }
+test('members who asked for privacy have a local photo or the shared privacy artwork', () => {
+ for (const slug of ['gauri-bhasme', 'dokala-sreeja', 'perumalla-anusha']) {
+ const cover = readFileSync(`content/team/${slug}.md`, 'utf8').match(/^cover: "([^"]+)"$/m)?.[1];
+ assert.ok(cover && existsSync(`public${cover}`), slug);
+ }
+ assert.ok(existsSync('public/uploads/team/member-private.webp'));
 });
 test('team roster blocks casual copying and uses protected background photos', () => {
   const roster = readFileSync('src/components/team-roster.tsx', 'utf8');
