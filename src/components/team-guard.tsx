@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Site-wide best-effort deterrents. A web page cannot truly block screenshots
+ * Best-effort (/team only) deterrents. A web page cannot truly block screenshots
  * (phone screenshots, OS capture and cameras are outside its control), so this
  * only raises the effort and adds a faint watermark that helps trace leaks.
  *
@@ -21,7 +21,7 @@ function isEditable(target: EventTarget | null) {
   return target instanceof Element && target.closest(EDITABLE) !== null;
 }
 
-export function SiteGuard() {
+export function TeamGuard() {
   const [shielded, setShielded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -86,6 +86,15 @@ export function SiteGuard() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.fxGuard = "true";
+    return () => {
+      delete root.dataset.fxGuard;
+      delete root.dataset.shielded;
     };
   }, []);
 

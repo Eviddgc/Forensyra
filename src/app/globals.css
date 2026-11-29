@@ -1681,17 +1681,18 @@
   .mentor-rise { animation: none; }
 }
 
-/* ---- Site guard: deterrents against casual copying and screenshots ---- */
-body {
+/* ---- Team page guard: deterrents against casual copying and screenshots.
+   Only active while <TeamGuard /> is mounted (html[data-fx-guard]). ---- */
+html[data-fx-guard="true"] body {
   -webkit-touch-callout: none;
 }
-body :not(input):not(textarea):not(select):not([contenteditable="true"]) {
+html[data-fx-guard="true"] body :not(input):not(textarea):not(select):not([contenteditable="true"]) {
   -webkit-user-select: none;
   user-select: none;
 }
-img,
-svg,
-video {
+html[data-fx-guard="true"] img,
+html[data-fx-guard="true"] svg,
+html[data-fx-guard="true"] video {
   -webkit-user-drag: none;
 }
 /* Watermark: change --fx-watermark-opacity to dial it up or down. */
@@ -1707,12 +1708,12 @@ video {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><text x='160' y='100' text-anchor='middle' transform='rotate(-24 160 100)' font-family='sans-serif' font-size='15' letter-spacing='2' fill='%23ffffff'>FORENSYRA - forensyra.in</text></svg>");
   background-repeat: repeat;
 }
-html[data-shielded="true"] body > *:not(.fx-watermark) {
+html[data-fx-guard="true"][data-shielded="true"] body > *:not(.fx-watermark) {
   filter: blur(22px);
   transition: filter 0.05s linear;
 }
 @media print {
-  body > * {
+  html[data-fx-guard="true"] body > * {
     display: none !important;
   }
 }

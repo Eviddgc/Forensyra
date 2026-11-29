@@ -5,6 +5,7 @@ import { Container } from "@/components/container";
 import { TeamHero } from "@/components/team-hero";
 import { Reveal } from "@/components/reveal";
 import { TeamRoster } from "@/components/team-roster";
+import { TeamGuard } from "@/components/team-guard";
 import { EmptyState } from "@/components/empty-state";
 import { getEntries } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
@@ -21,6 +22,7 @@ export default async function TeamPage() {
 
   return (
     <>
+      <TeamGuard />
       <TeamHero />
 
       <Container variant="wide" className="space-y-10 py-8 sm:py-10">
