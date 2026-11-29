@@ -38,7 +38,7 @@ export const MILESTONES: Milestone[] = [
     number: "02",
     title: "Run the first mock case",
     status: "Planned",
-    date: "Nov 1, 2026",
+    date: "Jan 15, 2027",
     description:
       "Analyse public disk images, USB drive images and CD evidence as a team and publish one complete investigation report.",
     details:

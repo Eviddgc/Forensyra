@@ -2,9 +2,9 @@
 title: "Case File 001 — The Data Leakage Investigation"
 description: "Our flagship project: a complete insider-threat investigation built on public evidence from NIST's CFReDS project."
 date: 2026-10-10
-updated: 2026-10-18
+updated: 2026-11-29
 order: 1
-status: "Planning"
+status: "Starts 15 Jan 2027"
 caseType: "Mock case"
 pinned: true
 tags: ["Mock case", "Disk", "USB", "CD", "Insider threat"]
@@ -15,11 +15,11 @@ evidence:
   - "CD-R image (700 MB)"
   - "Seed files and reference hash lists"
 plan:
-  - label: "Week 1 — Acquisition & endpoint"
+  - label: "Phase 1 — Acquisition & endpoint"
     detail: "Acquire the published images, verify every copy against its hash, then analyse the Windows 7 disk: filesystem, registry, event logs and browser history."
-  - label: "Week 2 — Cross-artefact correlation"
+  - label: "Phase 2 — Cross-artefact correlation"
     detail: "Correlate USB connection and removal artefacts, CD-burning activity, email and cloud-sync records across the endpoint and removable media."
-  - label: "Week 3 — Timeline, report & review"
+  - label: "Phase 3 — Timeline, report & review"
     detail: "Build the master incident timeline, write the report, and close with a 60-minute review where each role defends its findings."
 deliverables:
   - "One final investigation report, planned for public release on this website"
@@ -55,7 +55,7 @@ The case ships in DD and EnCase formats, and NIST publishes a reference solution
 
 ## The team
 
-All 13 open roles have a defined job in this case. The evidence is disk and removable media, so the leadership, custody, endpoint, timeline, intelligence, legal and coordination roles drive the investigation. Where an artefact touches another speciality, such as cloud sync records or disguised media files, that role takes the thread. The remaining roles support with method review, tooling notes and quality checks on the final report.
+All 13 roles have a defined job in this case. The evidence is disk and removable media, so the leadership, custody, endpoint, timeline, intelligence, legal and coordination roles drive the investigation. Where an artefact touches another speciality, such as cloud sync records or disguised media files, that role takes the thread. The remaining roles support with method review, tooling notes and quality checks on the final report.
 
 ### Lead Forensic Investigator
 
@@ -150,7 +150,9 @@ Supporting in this case
 
 ## Plan
 
-A three-week pilot. Week one: acquisition, hashing and endpoint analysis. Week two: cross-artefact correlation across USB, CD, email and cloud evidence. Week three: timeline, reporting and review. The case closes with a 60-minute final review where each role defends its findings.
+- **15 January 2027** — team onboarding: case briefing and task assignment
+- **15–22 January 2027** — the investigation runs in three phases: acquisition, hashing and endpoint analysis; cross-artefact correlation across USB, CD, email and cloud evidence; then timeline, reporting and review
+- **22 January 2027** — final report target, then a 60-minute closing review where each role defends its findings
 
 ## Output
 

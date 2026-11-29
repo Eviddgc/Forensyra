@@ -24,7 +24,7 @@ const FALLBACK: FeaturedProject = {
   title: "The Data Leakage Investigation",
   description:
     "A complete insider-threat investigation built on public evidence from NIST CFReDS — every role has a defined job, findings land in one final report.",
-  status: "Planning",
+  status: "Starts 15 Jan 2027",
   caseType: "Case File 001",
 };
 
