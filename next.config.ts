@@ -60,12 +60,6 @@ const cmsContentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 const nextConfig: NextConfig = {
-  // Static export for the githack-hosted preview branch only.
-  output: "export",
-  basePath: "/Eviddgc/Forensyra/preview-evid-flip",
-  trailingSlash: true,
-  images: { unoptimized: true },
-  typescript: { ignoreBuildErrors: true },
   // Don't advertise the framework in every response.
   poweredByHeader: false,
   // The CMS routes read their shell, config and theme from `content/admin` at
