@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Hero EVID DGC medallion: the ED mark flips like a coin on hover (desktop)
- * or tap / keyboard (mobile, no hover) and expands to reveal the full
- * EVID DGC logo on its gold-glass back face. Purely decorative; the LinkedIn
- * link lives on the signature text next to it.
+ * or tap / keyboard (mobile, no hover) and expands into a gold-glass card
+ * revealing the full EVID-DGC logo. Purely decorative; the LinkedIn link
+ * lives on the signature text next to it.
  */
 export function EvidMarkFlip() {
   const [flipped, setFlipped] = useState(false);
@@ -22,6 +22,7 @@ export function EvidMarkFlip() {
       onClick={() => setFlipped((f) => !f)}
       className={cn("evid-flip", flipped && "is-flipped")}
     >
+      <span aria-hidden="true" className="evid-flip-pad" />
       <span aria-hidden="true" className="evid-flip-glow" />
       <span className="evid-flip-inner">
         <span className="evid-flip-face evid-flip-front">
@@ -43,16 +44,13 @@ export function EvidMarkFlip() {
         <span className="evid-flip-face evid-flip-back">
           <span aria-hidden="true" className="evid-flip-back-ring" />
           <Image
-            src="/evid-dgc-mark.png"
+            src="/evid-dgc-full.png"
             alt=""
-            width={256}
-            height={256}
-            sizes="96px"
-            className="evid-flip-back-mark"
+            width={1024}
+            height={789}
+            sizes="(max-width: 640px) 176px, 240px"
+            className="evid-flip-back-logo"
           />
-          <span aria-hidden="true" className="evid-flip-back-word">
-            EVID DGC
-          </span>
           <span aria-hidden="true" className="evid-flip-back-sheen" />
         </span>
       </span>

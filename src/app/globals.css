@@ -1743,9 +1743,19 @@ html[data-fx-guard="true"][data-shielded="true"] body > *:not(.fx-watermark) {
   outline-offset: 4px;
   border-radius: 9999px;
 }
+.evid-flip-pad {
+  position: absolute;
+  inset: -20%;
+}
+.evid-flip:hover .evid-flip-pad,
+.evid-flip:focus-visible .evid-flip-pad,
+.evid-flip.is-flipped .evid-flip-pad {
+  inset: -110%;
+}
 .evid-flip-glow {
   position: absolute;
   inset: -20%;
+  pointer-events: none;
   border-radius: 9999px;
   background: radial-gradient(circle, rgba(214, 176, 104, 0.42), rgba(214, 176, 104, 0.08) 60%, transparent 72%);
   opacity: 0.5;
@@ -1769,7 +1779,7 @@ html[data-fx-guard="true"][data-shielded="true"] body > *:not(.fx-watermark) {
 .evid-flip:hover .evid-flip-inner,
 .evid-flip:focus-visible .evid-flip-inner,
 .evid-flip.is-flipped .evid-flip-inner {
-  transform: rotateY(180deg) scale(1.32);
+  transform: rotateY(180deg);
 }
 .evid-flip-face {
   position: absolute;
@@ -1783,38 +1793,44 @@ html[data-fx-guard="true"][data-shielded="true"] body > *:not(.fx-watermark) {
   -webkit-backface-visibility: hidden;
 }
 .evid-flip-back {
-  transform: rotateY(180deg);
+  inset: auto;
+  left: 0;
+  top: 50%;
+  width: 11rem;
+  height: 11rem;
+  transform: translateY(-50%) rotateY(180deg);
   overflow: hidden;
+  border-radius: 1.4rem;
   background:
     radial-gradient(circle at 32% 26%, rgba(236, 212, 155, 0.2), transparent 55%),
     linear-gradient(155deg, rgba(24, 30, 46, 0.97), rgba(9, 12, 20, 0.98));
   border: 1px solid rgba(214, 176, 104, 0.55);
   box-shadow:
-    0 10px 40px rgba(0, 0, 0, 0.55),
-    0 0 44px rgba(214, 176, 104, 0.35),
-    inset 0 0 22px rgba(214, 176, 104, 0.14);
+    0 14px 48px rgba(0, 0, 0, 0.6),
+    0 0 52px rgba(214, 176, 104, 0.38),
+    inset 0 0 26px rgba(214, 176, 104, 0.14);
+}
+@media (min-width: 640px) {
+  .evid-flip-back {
+    left: 50%;
+    width: 15rem;
+    height: 15rem;
+    transform: translate(-50%, -50%) rotateY(180deg);
+  }
 }
 .evid-flip-back-ring {
   position: absolute;
-  inset: 5px;
-  border-radius: 9999px;
+  inset: 7px;
+  border-radius: 1.05rem;
   border: 1px solid rgba(214, 176, 104, 0.28);
 }
-.evid-flip-back-mark {
-  width: 46%;
-  height: 46%;
+.evid-flip-back-logo {
+  position: relative;
+  width: 84%;
+  height: auto;
+  max-height: 84%;
   object-fit: contain;
-  filter: drop-shadow(0 0 10px rgba(214, 176, 104, 0.55));
-}
-.evid-flip-back-word {
-  margin-top: 2px;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  color: var(--color-accent);
-  text-shadow: 0 0 14px rgba(214, 176, 104, 0.5);
+  filter: drop-shadow(0 0 14px rgba(214, 176, 104, 0.5));
 }
 .evid-flip-back-sheen {
   position: absolute;
