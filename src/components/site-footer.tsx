@@ -94,6 +94,9 @@ export function SiteFooter({
             <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
               {description}
             </p>
+            <p className="mt-3 max-w-md text-xs leading-relaxed text-accent-2">
+              FORENSYRA is a community initiative of EVID DGC (Udyam-registered MSME, Govt of India).
+            </p>
 
             {socials.length > 0 ? (
               <div className="mt-8 flex items-center gap-3">

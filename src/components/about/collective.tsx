@@ -32,6 +32,10 @@ export function Collective({
               and evidence-led investigation.
             </p>
 
+            <p className="mt-4 max-w-xl border-l-2 border-accent/50 pl-4 text-sm leading-relaxed text-foreground/90">
+              FORENSYRA is a community initiative of EVID DGC (Udyam-registered MSME, Govt of India).
+            </p>
+
             <blockquote className="mt-8 border-t border-accent/20 pt-7">
               <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted">
                 Our motto is simple
