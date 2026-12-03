@@ -48,7 +48,7 @@ export function EvidMarkFlip() {
             alt=""
             width={1024}
             height={789}
-            sizes="(max-width: 640px) 176px, 240px"
+            sizes="(max-width: 640px) 152px, 200px"
             className="evid-flip-back-logo"
           />
           <span aria-hidden="true" className="evid-flip-back-sheen" />

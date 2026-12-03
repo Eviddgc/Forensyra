@@ -1796,8 +1796,8 @@ html[data-fx-guard="true"][data-shielded="true"] body > *:not(.fx-watermark) {
   inset: auto;
   right: 0;
   top: 50%;
-  width: 11rem;
-  height: 11rem;
+  width: 9.5rem;
+  height: 9.5rem;
   transform: translateY(-50%) rotateY(180deg);
   overflow: hidden;
   border-radius: 1.4rem;
@@ -1812,8 +1812,8 @@ html[data-fx-guard="true"][data-shielded="true"] body > *:not(.fx-watermark) {
 }
 @media (min-width: 640px) {
   .evid-flip-back {
-    width: 15rem;
-    height: 15rem;
+    width: 12.5rem;
+    height: 12.5rem;
   }
 }
 .evid-flip-back-ring {
