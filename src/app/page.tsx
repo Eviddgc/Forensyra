@@ -3,6 +3,7 @@ import { Hero } from "@/components/home/hero";
 import { FeaturedProjects } from "@/components/home/featured-projects";
 import { EvidenceProcess } from "@/components/home/evidence-process";
 import { Benefits } from "@/components/home/benefits";
+import { EvidDgcSpotlight } from "@/components/home/evid-dgc-spotlight";
 
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
@@ -30,7 +31,7 @@ export default async function HomePage() {
       {/* Sections 1–2 (announcement + navigation) and 9 (footer) are part of
           the root layout so every page shares them. */}
       <Hero name={site.name} />
-      
+      <EvidDgcSpotlight name={site.name} />
 
       <Container variant="wide" className="space-y-10 py-8 sm:py-10">
         <Reveal>
