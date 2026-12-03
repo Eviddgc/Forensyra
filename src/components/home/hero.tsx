@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, GraduationCap, Users } from "lucide-react";
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
 import { Counter } from "@/components/counter";
+import { EvidMarkFlip } from "@/components/home/evid-mark-flip";
 import { cn } from "@/lib/utils";
 
 /** Homepage hero: text left, emblem in a glass frame right, stat band below. */
@@ -97,21 +98,16 @@ export function Hero({ name }: { name: string }) {
           </Reveal>
 
           <Reveal delay={150}>
-            <a
-              href="https://linkedin.com/company/evid-dgc"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${name} is a community initiative of EVID DGC. Opens the EVID DGC LinkedIn page in a new tab.`}
-              className="group mt-10 flex max-w-xl items-center gap-5"
-            >
-              <span className="relative flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center sm:h-24 sm:w-24">
-                <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(214,176,104,0.34),rgba(214,176,104,0.07)_62%,transparent_72%)] transition group-hover:scale-110" />
-                <span aria-hidden="true" className="absolute inset-0 rounded-full border border-accent/40" />
-                <span aria-hidden="true" className="absolute inset-[6px] rounded-full border border-accent/15" />
-                <Image src="/evid-dgc-mark.png" alt="EVID DGC logo" width={256} height={256} sizes="96px" className="relative h-[72%] w-[72%] object-contain drop-shadow-[0_0_12px_rgba(214,176,104,0.5)]" />
-              </span>
-              <span aria-hidden="true" className="h-14 w-px shrink-0 bg-gradient-to-b from-transparent via-accent/60 to-transparent" />
-              <span className="min-w-0">
+            <div className="group mt-10 flex max-w-xl items-center gap-5">
+              <EvidMarkFlip />
+              <span aria-hidden="true" className="evid-lockup-dim h-14 w-px shrink-0 bg-gradient-to-b from-transparent via-accent/60 to-transparent" />
+              <a
+                href="https://linkedin.com/company/evid-dgc"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${name} is a community initiative of EVID DGC. Opens the EVID DGC LinkedIn page in a new tab.`}
+                className="evid-lockup-dim min-w-0"
+              >
                 <span className="fx-eyebrow block whitespace-nowrap !text-[9.5px] !tracking-[0.16em] text-accent/90 sm:!text-[11px] sm:!tracking-[0.22em]">A community initiative of</span>
                 <span className="font-display mt-1.5 block whitespace-nowrap text-[1.7rem] font-semibold leading-none tracking-[0.14em] text-accent sm:text-[2.2rem]">
                   EVID DGC
@@ -119,8 +115,8 @@ export function Hero({ name }: { name: string }) {
                 <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted transition group-hover:text-accent-2">
                   Follow on LinkedIn <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
-              </span>
-            </a>
+              </a>
+            </div>
           </Reveal>
         </div>
 
