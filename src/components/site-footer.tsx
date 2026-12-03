@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Container } from "@/components/container";
+import { EvidDgcInitiative } from "@/components/evid-dgc-initiative";
 import {
   InstagramIcon,
   LinkedInIcon,
@@ -94,9 +95,7 @@ export function SiteFooter({
             <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
               {description}
             </p>
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-accent-2">
-              FORENSYRA is a community initiative of EVID DGC (Udyam-registered MSME, Govt of India).
-            </p>
+            <EvidDgcInitiative name={name} className="mt-5" />
 
             {socials.length > 0 ? (
               <div className="mt-8 flex items-center gap-3">
