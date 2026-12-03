@@ -151,10 +151,6 @@ export function Hero({ name }: { name: string }) {
                 className="relative h-[68%] w-auto drop-shadow-[0_0_38px_rgba(40,140,255,0.35)]"
               />
             </div>
-            <div aria-hidden="true" className="absolute -bottom-5 -right-3 flex h-20 w-20 items-center justify-center rounded-full border border-accent/50 bg-background/90 shadow-[0_0_30px_-6px] shadow-accent/60 sm:-right-2 sm:h-24 sm:w-24">
-              <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(214,176,104,0.30),transparent_70%)]" />
-              <Image src="/evid-dgc-mark.png" alt="" width={256} height={256} sizes="96px" className="relative h-[70%] w-[70%] object-contain drop-shadow-[0_0_10px_rgba(214,176,104,0.5)]" />
-            </div>
             <p className="absolute inset-x-0 bottom-4 flex justify-center gap-6 font-mono text-[10px] tracking-[0.18em] text-accent/80">
               <span>#disk</span>
               <span>#usb</span>
