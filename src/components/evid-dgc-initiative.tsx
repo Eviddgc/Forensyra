@@ -9,8 +9,12 @@ export function EvidDgcInitiative({
   className?: string;
 }) {
   return (
-    <div
-      className={`relative inline-flex max-w-full items-center gap-4 rounded-2xl sm:gap-5 border border-border-gold/50 bg-gradient-to-br from-accent/10 via-background/50 to-transparent py-4 pl-3 pr-4 sm:pl-4 sm:pr-6 shadow-[0_0_34px_-14px] shadow-accent/50 ${className}`}
+    <a
+      href="https://linkedin.com/company/evid-dgc"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${name} is a community initiative of EVID DGC. Opens the EVID DGC LinkedIn page in a new tab.`}
+      className={`group relative inline-flex max-w-full items-center gap-4 rounded-2xl transition duration-300 hover:-translate-y-0.5 hover:border-accent hover:shadow-accent/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:gap-5 border border-border-gold/50 bg-gradient-to-br from-accent/10 via-background/50 to-transparent py-4 pl-3 pr-4 sm:pl-4 sm:pr-6 shadow-[0_0_34px_-14px] shadow-accent/50 ${className}`}
     >
       {/* Transparent mark on a soft gold halo with fine rings. */}
       <span className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-20 sm:w-20">
@@ -43,6 +47,18 @@ export function EvidDgcInitiative({
           EVID DGC
         </span>
       </span>
-    </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4 shrink-0 self-start text-accent/70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+      >
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    </a>
   );
 }
