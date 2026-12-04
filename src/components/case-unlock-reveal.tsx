@@ -41,7 +41,7 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const W = window.innerWidth;
     const H = window.innerHeight;
     canvas.width = Math.round(W * dpr);
@@ -75,7 +75,7 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
     const cy = H * 0.5;
     o.fillText(label, W / 2 + (spacing * fs) / 2, cy);
     const data = o.getImageData(0, 0, W, H).data;
-    const step = Math.max(2, Math.round(fs / 34));
+    const step = Math.max(2, Math.round(fs / 30));
     const targets: [number, number][] = [];
     for (let y = 0; y < H; y += step) {
       for (let x = 0; x < W; x += step) {
@@ -83,6 +83,13 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
       }
     }
 
+    // keep the particle count phone-friendly
+    const cap = W < 700 ? 900 : 2400;
+    if (targets.length > cap) {
+      const keep = cap / targets.length;
+      const rr = rng(5);
+      for (let i = targets.length - 1; i >= 0; i--) if (rr() > keep) targets.splice(i, 1);
+    }
     const r = rng(1701);
     const cx = W / 2;
     const dust: Dust[] = targets.map(([tx, ty]) => {
@@ -102,14 +109,14 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
       };
     });
     // loose ambient dust that is not part of the letters
-    const ambient: Dust[] = Array.from({ length: 360 }, () => {
+    const ambient: Dust[] = Array.from({ length: W < 700 ? 90 : 220 }, () => {
       const ang = r() * Math.PI * 2;
       const rad = Math.max(W, H) * (0.1 + r() * 0.6);
       const x = cx + Math.cos(ang) * rad;
       const y = cy + Math.sin(ang) * rad * 0.6;
       return { sx: x, sy: y, tx: x, ty: y, d: r(), sz: 0.6 + r() * 1.4, ph: r() * 6.28, sw: (r() < 0.5 ? -1 : 1) * (0.4 + r()), ox: r(), oy: r() };
     });
-    const shards: Shard[] = Array.from({ length: 34 }, () => {
+    const shards: Shard[] = Array.from({ length: W < 700 ? 16 : 26 }, () => {
       const n = 3 + Math.floor(r() * 2);
       const pts: [number, number][] = [];
       for (let k = 0; k < n; k++) {
@@ -138,6 +145,9 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
     const T_DONE = 2900; // letters formed
     const T_PUSH = 3500; // camera pushes through
     let raf = 0;
+    let lite = false;
+    let last = performance.now();
+    let slow = 0;
     const startAt = performance.now();
 
     function draw(t: number) {
@@ -164,7 +174,10 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
 
       g.globalCompositeOperation = "lighter";
       const fade = 1 - clamp((t - 3000) / 700); // dust hands over to the solid letters
+      g.fillStyle = "#ffd98a";
+      let di = 0;
       for (const p of dust) {
+        if (lite && (di++ & 1)) continue;
         const u = clamp((t - T_DUST - p.d * 1000) / (T_DONE - T_DUST - 700));
         const e = easeOut(u);
         const swirl = (1 - e) * 140 * p.sw * Math.sin(u * 3.2 + p.ph);
@@ -179,21 +192,23 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
         const spark = 0.7 + 0.3 * Math.sin(t / 130 + p.ph * 3);
         const a = clamp(u * 2.2) * fade * spark;
         if (a <= 0.01) continue;
-        g.fillStyle = `rgba(255,${205 + Math.round(40 * spark)},${130 + Math.round(60 * spark)},${a})`;
-        const s = p.sz * (u < 1 ? 1 + (1 - u) * 0.8 : 1);
+        g.globalAlpha = Math.min(1, a);
+        const s = p.sz * (u < 1 ? 1 + (1 - u) * 0.8 : 1) * (lite ? 1.35 : 1);
         g.fillRect(x - s / 2, y - s / 2, s, s);
       }
+      g.globalAlpha = 1;
+      g.fillStyle = "#ffe0a0";
       for (const p of ambient) {
+        if (lite) break;
         const drift = t / 1000;
         const x = p.sx + Math.cos(drift * p.sw + p.ph) * 60 * p.ox;
         const y = p.sy + Math.sin(drift * p.sw + p.ph) * 40 * p.oy - drift * 6;
         const a = clamp((t - 300) / 800) * (0.25 + 0.35 * Math.sin(t / 300 + p.ph * 2)) * (1 - clamp((t - 3600) / 500));
         if (a <= 0.01) continue;
-        g.fillStyle = `rgba(255,224,160,${a})`;
-        g.beginPath();
-        g.arc(x, y, p.sz, 0, 6.283);
-        g.fill();
+        g.globalAlpha = Math.min(1, a);
+        g.fillRect(x - p.sz, y - p.sz, p.sz * 2, p.sz * 2);
       }
+      g.globalAlpha = 1;
       g.globalCompositeOperation = "source-over";
 
       // glass shards
@@ -217,11 +232,7 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
         g.beginPath();
         s.pts.forEach(([px, py], i) => (i ? g.lineTo(px * scale, py * scale) : g.moveTo(px * scale, py * scale)));
         g.closePath();
-        const gr = g.createLinearGradient(-scale, -scale, scale, scale);
-        gr.addColorStop(0, `rgba(255,243,210,${0.34 * a})`);
-        gr.addColorStop(0.5, `rgba(214,176,104,${0.08 * a})`);
-        gr.addColorStop(1, `rgba(255,228,160,${0.28 * a})`);
-        g.fillStyle = gr;
+        g.fillStyle = `rgba(255,236,190,${0.2 * a})`;
         g.fill();
         g.lineWidth = 1.2;
         g.strokeStyle = `rgba(255,234,170,${0.8 * a})`;
@@ -234,6 +245,12 @@ export function CaseUnlockReveal({ reduced = false }: { reduced?: boolean }) {
     const dbg = window as unknown as { __fzReveal?: number };
     const loop = (now: number) => {
       const t = dbg.__fzReveal ?? now - startAt;
+      const dt = now - last;
+      last = now;
+      if (!lite && dbg.__fzReveal === undefined) {
+        slow = dt > 24 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 8) lite = true; // drop to a lighter draw if frames run long
+      }
       draw(t);
       if (t < REVEAL_MS + 400) raf = requestAnimationFrame(loop);
     };

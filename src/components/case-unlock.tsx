@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Lock, LockOpen, X } from "lucide-react";
+import { Lock, LockOpen, Volume2, VolumeX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isMuted, playDenied, playReveal, setMuted } from "@/lib/reveal-sound";
 import { CaseUnlockReveal, REVEAL_MS } from "@/components/case-unlock-reveal";
 
 export const UNLOCK_KEY = "fz-cf001-open";
@@ -31,6 +32,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
+  const [muted, setMutedState] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const close = useCallback(() => {
@@ -61,6 +63,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
     const digits = value.length === 3 ? `0${value}` : value;
     if (digits.length === 4 && validCodes().includes(digits)) {
       setPhase("granted");
+      if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) playReveal();
       try {
         sessionStorage.setItem(UNLOCK_KEY, "1");
       } catch {
@@ -71,6 +74,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
       return;
     }
     setPhase("denied");
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) playDenied();
     window.setTimeout(() => {
       setValue("");
       setPhase("idle");
@@ -83,7 +87,10 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={cn("fz-key-btn", className)}>
+      <button type="button" onClick={() => {
+          setMutedState(isMuted());
+          setOpen(true);
+        }} className={cn("fz-key-btn", className)}>
         <span className="fz-key-ico"><Lock className="h-4 w-4" /></span>
         <span className="relative">{label}</span>
       </button>
@@ -104,6 +111,20 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
           </button>
 
           {granted ? <CaseUnlockReveal reduced={typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches} /> : null}
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              setMutedState(next);
+            }}
+            className="fz-vault-sound"
+            aria-label={muted ? "Turn sound on" : "Turn sound off"}
+            aria-pressed={!muted}
+          >
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
 
           <form onSubmit={submit} className={cn("relative w-full max-w-md text-center", granted && "fz-form-out")} autoComplete="off">
             <p className="font-mono text-[11px] uppercase tracking-[0.34em] text-accent">Case 001 · Restricted</p>
