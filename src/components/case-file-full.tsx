@@ -2,10 +2,9 @@ import { ArrowDown, ArrowRight, ChevronDown, Download, ExternalLink, FileText, F
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
 import { CaseSectionNav } from "@/components/case-section-nav";
-import { FolderControls } from "@/components/folder-controls";
+import { CaseExplorer } from "@/components/case-explorer";
 import { CopyButton } from "@/components/copy-button";
 import { CASE001_DOWNLOADS, CASE001_QUESTIONS } from "@/lib/case001-data";
-import { CASE001_ROLES, type Case001Role } from "@/lib/case001-roles";
 
 const EVIDENCE = [
   { tag: "PC", title: "Personal computer", detail: "Windows 7 Ultimate SP1 virtual machine, NTFS, 20 GB HDD, 2 GB RAM, IP 10.11.11.129. Acquired with FTK Imager / EnCase." },
@@ -61,61 +60,8 @@ function SectionHead({ id, kicker, title, children }: { id: string; kicker: stri
 
 const card = "rounded-2xl border border-[#d4af5f]/25 bg-[#151922]/50";
 
-const FILE_NOTE: Record<string, (r: Case001Role) => string> = {
-  "README.md": (r) => `The role brief: mission, ${r.tasks.length} tasks mapped to the official case questions, stage plan and the report section template to fill in.`,
-  "evidence.md": (r) => `Evidence manifest: the official NIST download links and SHA-1 hashes for the images this role needs (${r.evidence.join(", ")}).`,
-  "chain-of-custody-log-template.md": () => "Log sheet for one evidence item: published and verified SHA-1, then a row for every transfer, issue and return.",
-  "timeline-template.csv": () => "Master timeline sheet. Columns: datetime_utc, source_timezone, event, source_artefact, owning_role, confidence, notes.",
-  "lead-only-answer-key-and-hints.md": () => "Held by the Lead only. NIST's published hints and the official answer key, opened after the final report and closing review.",
-};
-
-function RoleFolder({ r, open }: { r: Case001Role; open?: boolean }) {
-  return (
-    <details data-role-folder open={open} className="group rounded-2xl border border-[#d4af5f]/25 bg-[#151922]/50 open:border-accent/40">
-      <summary className="flex cursor-pointer list-none items-start gap-4 p-5">
-        <Folder className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] text-accent">{r.n}</p>
-          <p className="font-display text-base leading-snug text-foreground">{r.name}</p>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted">{r.mission}</p>
-        </div>
-        <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted transition group-open:rotate-180" />
-      </summary>
-      <div className="space-y-6 border-t border-border/60 p-5">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Tasks</p>
-          <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted">
-            {r.tasks.map((t, i) => (
-              <li key={i} className="flex gap-3"><span className="w-4 shrink-0 text-right font-mono text-xs text-accent">{i + 1}</span><span>{t}</span></li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Inside the folder</p>
-          <div className="mt-3 overflow-hidden rounded-xl border border-border/70 bg-[#0b1018]/80 p-4 font-mono text-[12px] leading-6">
-            <p className="flex items-center gap-2 break-words text-foreground"><Folder className="h-4 w-4 shrink-0 text-accent" />{r.folder}/</p>
-            <ul className="mt-1 space-y-2.5 border-l border-border/60 pl-4">
-              {r.files.map((f) => (
-                <li key={f}>
-                  <p className="flex items-center gap-2 text-foreground">
-                    {f.startsWith("lead-only") ? <Lock className="h-3.5 w-3.5 shrink-0 text-accent" /> : <FileText className="h-3.5 w-3.5 shrink-0 text-muted" />}
-                    <span className="break-all">{f}</span>
-                  </p>
-                  <p className="mt-0.5 pl-[22px] font-sans text-[13px] leading-relaxed text-muted">{FILE_NOTE[f]?.(r) ?? ""}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </details>
-  );
-}
-
 /** The full Case File 001 page: an elevated version of the case README. */
 export function CaseFileFull() {
-  const drives = CASE001_ROLES.filter((r) => r.drives);
-  const supports = CASE001_ROLES.filter((r) => !r.drives);
 
   return (
     <Container variant="wide" className="space-y-20 py-8 sm:py-10">
@@ -220,38 +166,11 @@ export function CaseFileFull() {
       {/* Roles and folders */}
       <section className="space-y-6">
         <SectionHead id="sec-roles" kicker="The 13 roles and their folders" title="One folder per role">
-          Every role owns one folder. Open a folder to see its tasks and what each file inside it is for. The seven roles that drive the
-          case come first, then the six supporting roles.
+          Every role owns one folder. Click any folder or file in the explorer and its details open beside it: what it is for and what it contains.
         </SectionHead>
         <Reveal>
-          <div className="overflow-hidden rounded-2xl border border-border-gold/40 bg-[#0b1018]/80 p-5 font-mono text-[12.5px] leading-6 sm:p-6">
-            <p className="flex items-center gap-2 text-foreground"><Folder className="h-4 w-4 text-accent" />Case-File-001/</p>
-            <ul className="mt-1 space-y-0.5 border-l border-border/70 pl-4 text-muted">
-              <li className="flex items-center gap-2"><FileText className="h-3.5 w-3.5 shrink-0" />README.md <span className="font-sans text-[12px]">the case page you are reading</span></li>
-              <li className="flex items-center gap-2"><Folder className="h-3.5 w-3.5 shrink-0" />assets/ <span className="font-sans text-[12px]">the FORENSYRA logo</span></li>
-              <li className="flex items-center gap-2"><Folder className="h-3.5 w-3.5 shrink-0 text-accent" />01 to 13 <span className="font-sans text-[12px]">one folder per role, below</span></li>
-            </ul>
-          </div>
+          <CaseExplorer />
         </Reveal>
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h3 className="font-display text-lg text-foreground">Roles that drive the case</h3>
-              <p className="mt-1 text-sm text-muted">The evidence is disk and removable media, so these seven carry the investigation.</p>
-            </div>
-            <FolderControls />
-          </div>
-        </Reveal>
-        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-          {drives.map((r, i) => <RoleFolder key={r.n} r={r} open={i === 0} />)}
-        </div>
-        <Reveal>
-          <h3 className="font-display pt-4 text-lg text-foreground">Supporting roles</h3>
-          <p className="mt-1 text-sm text-muted">Each works the artefacts that exist on the disk and says what its specialty would add in a live case.</p>
-        </Reveal>
-        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-          {supports.map((r) => <RoleFolder key={r.n} r={r} />)}
-        </div>
       </section>
 
       {/* Downloads */}
