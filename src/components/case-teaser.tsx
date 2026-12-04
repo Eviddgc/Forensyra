@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Eye, FileSearch, Fingerprint, Lock, Users } from "lucide-react";
+import { Eye, FileSearch, Fingerprint, Lock, Users } from "lucide-react";
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
-import { btnPrimary, btnSecondary } from "@/lib/ui";
+import { CaseUnlock } from "@/components/case-unlock";
+import { btnSecondary } from "@/lib/ui";
 
 const CLUES = [
   {
@@ -37,26 +38,40 @@ export function CaseTeaser() {
   return (
     <Container variant="wide" className="py-10 sm:py-14">
       <Reveal>
-        <div className="relative overflow-hidden rounded-3xl border border-border-gold/40 bg-surface/50 p-6 sm:p-10">
+        <div className="relative overflow-hidden rounded-3xl border border-border-gold/40 bg-surface/50 p-6 fz-scan sm:p-10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(212,175,95,0.18),transparent)]"
           />
-          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">Case brief</p>
-          <p className="font-display mt-4 max-w-3xl text-2xl font-medium leading-snug text-foreground sm:text-3xl">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">Case brief</p>
+            <span className="-rotate-2 rounded border-2 border-red-400/60 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-red-300/80">
+              Sealed
+            </span>
+          </div>
+          <p className="font-display mt-5 max-w-3xl text-2xl font-medium leading-snug text-foreground sm:text-4xl">
             A manager. A rival company. A set of devices seized at the checkpoint.
           </p>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
             Somewhere inside them is the answer to one question. The team is
             working through it now, one artefact at a time. We are not telling
             you how it ends.
           </p>
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#d4af5f]/40 bg-[#d4af5f]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#ecd49b]">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af5f] opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af5f]" />
-            </span>
-            Investigation in progress
+          <div className="mt-6 space-y-2" aria-hidden="true">
+            {[92, 78, 64].map((w) => (
+              <div key={w} className="h-3 rounded-sm bg-foreground/80" style={{ width: `${w}%`, maxWidth: "46rem" }} />
+            ))}
+            <p className="pt-1 font-mono text-[10px] uppercase tracking-[0.3em] text-muted">[ redacted ]</p>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <CaseUnlock />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af5f]/40 bg-[#d4af5f]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#ecd49b]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af5f] opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af5f]" />
+              </span>
+              Investigation in progress
+            </div>
           </div>
         </div>
       </Reveal>
@@ -114,9 +129,8 @@ export function CaseTeaser() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/apply" className={btnPrimary}>
+            <Link href="/apply" className={btnSecondary}>
               Get Phase 2 updates
-              <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/projects" className={btnSecondary}>
               All case files
