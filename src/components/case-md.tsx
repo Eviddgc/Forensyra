@@ -4,12 +4,13 @@ type Nav = (target: string) => void;
 
 function inline(text: string, nav: Nav, key = "i"): ReactNode[] {
   const out: ReactNode[] = [];
-  const re = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)]+)/g;
+  const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)]+)/g;
   let last = 0, m: RegExpExecArray | null, n = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const t = m[0], k = `${key}${n++}`;
     if (t.startsWith("`")) out.push(<code key={k} className="break-all rounded bg-white/5 px-1.5 py-0.5 font-mono text-[0.85em] text-accent-2">{t.slice(1, -1)}</code>);
+    else if (t.startsWith("*") && !t.startsWith("**")) out.push(<em key={k} className="italic text-muted">{inline(t.slice(1, -1), nav, k)}</em>);
     else if (t.startsWith("**")) out.push(<strong key={k} className="font-semibold text-foreground">{inline(t.slice(2, -2), nav, k)}</strong>);
     else if (t.startsWith("[")) {
       const [, label, href] = /\[([^\]]+)\]\(([^)]+)\)/.exec(t)!;
@@ -41,7 +42,7 @@ export function CaseMd({ src, nav }: { src: string; nav: Nav }) {
     } else if (/^#{1,4} /.test(l)) {
       const lvl = /^#+/.exec(l)![0].length, txt = l.replace(/^#+ /, "");
       if (lvl === 1) blocks.push(<h3 key={k} className="font-display text-xl leading-snug text-foreground sm:text-2xl">{inline(txt, nav, k)}</h3>);
-      else if (lvl === 2) blocks.push(<h4 key={k} className="mt-2 border-t border-border/60 pt-6 font-mono text-[11px] uppercase tracking-[0.24em] text-accent">{inline(txt, nav, k)}</h4>);
+      else if (lvl === 2) blocks.push(<h4 key={k} id={"rd-" + txt.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="mt-2 scroll-mt-4 border-t border-border/60 pt-6 font-mono text-[11px] uppercase tracking-[0.24em] text-accent">{inline(txt, nav, k)}</h4>);
       else blocks.push(<h5 key={k} className="font-display text-base text-foreground">{inline(txt, nav, k)}</h5>);
       i++;
     } else if (l.startsWith(">")) {

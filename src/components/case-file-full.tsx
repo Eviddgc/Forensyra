@@ -3,6 +3,7 @@ import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
 import { CaseSectionNav } from "@/components/case-section-nav";
 import { CaseExplorer } from "@/components/case-explorer";
+import { CASE001_EVROLES, CASE001_EVITEMS } from "@/lib/case001-evidence";
 import { CASE001_QMAP } from "@/lib/case001-qmap";
 import { CASE001_ROLES } from "@/lib/case001-roles";
 import { CopyButton } from "@/components/copy-button";
@@ -105,6 +106,25 @@ export function CaseFileFull() {
             files through personal cloud storage, and finally tried to carry the remaining data out on physical media. He and his
             devices were stopped at the company security checkpoint, and the devices were sent to the digital forensics laboratory.
           </p>
+          <div className="mt-6 rounded-2xl border border-border-gold/40 bg-[#0b1018]/60 p-5 sm:p-6">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">The story in five steps</p>
+            <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-5">
+              {[
+                ["The offer", "A manager accepts money from a rival company's employee to leak sensitive technology."],
+                ["The plan", "They discuss it over e-mail."],
+                ["The samples", "He sends sample confidential files through personal cloud storage."],
+                ["The attempt", "He tries to carry the remaining data out on physical media."],
+                ["The stop", "He and his devices are stopped at the security checkpoint and sent to the forensics lab."],
+              ].map(([t, d], i, a) => (
+                <li key={t} className="relative rounded-xl border border-border/60 bg-[#151922]/60 p-4">
+                  <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="mt-1 text-sm font-medium text-foreground">{t}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{d}</p>
+                  {i < a.length - 1 ? <ArrowRight className="absolute -bottom-3 left-1/2 z-10 h-4 w-4 -translate-x-1/2 rotate-90 text-accent md:-right-3 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 md:rotate-0" /> : null}
+                </li>
+              ))}
+            </ol>
+          </div>
           <div className="mt-6 max-w-3xl rounded-2xl border border-accent/40 bg-accent/10 p-5">
             <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent">The task</p>
             <p className="font-display mt-2 text-lg leading-snug text-foreground">
@@ -212,6 +232,60 @@ export function CaseFileFull() {
               </ul>
               <p className="mt-4 text-[12px] text-muted">Roles 02, 03 and 12 have no questions assigned in their README.</p>
             </div>
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className={`${card} p-5 sm:p-6`}>
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Which role needs which evidence</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">A filled dot means the role analyses that item. A ring means a reference list only. Each role&apos;s evidence.md shows just its own items.</p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-left text-[12px]">
+                <thead>
+                  <tr className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                    <th className="py-2 pr-3 font-medium">Role</th>
+                    {Object.keys(CASE001_EVITEMS).map((k) => <th key={k} className="px-2 py-2 text-center font-medium">{k === "pc" ? "PC" : k === "seed" ? "Seeds" : k.toUpperCase().replace("RM", "RM#")}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {CASE001_ROLES.map((r) => {
+                    const cfg = CASE001_EVROLES[r.n];
+                    return (
+                      <tr key={r.n} className="border-t border-border/50">
+                        <td className="py-2 pr-3 text-muted"><span className="font-mono text-accent">{r.n}</span> {r.name}</td>
+                        {Object.keys(CASE001_EVITEMS).map((k) => {
+                          const on = cfg.needs.some((n) => n.item === k);
+                          return (
+                            <td key={k} className="px-2 py-2 text-center">
+                              {on ? (cfg.mode === "download" ? <span className="inline-block h-2.5 w-2.5 rounded-full bg-accent-2" /> : <span className="inline-block h-2.5 w-2.5 rounded-full border border-accent-2" />) : <span className="text-border">·</span>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className={`${card} p-5 sm:p-6`}>
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">How findings roll into the final report</p>
+            <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4">
+              {[
+                ["Each role writes a section", "Summary, a findings table, what was not found, and notes for the timeline. Every claim cites an artefact."],
+                ["Timeline analyst merges", "Timeline notes from every role go into the master timeline. The same analyst assembles the final report."],
+                ["Lead reviews and signs off", "The Lead resolves conflicts, approves the report and the visual summary diagram."],
+                ["60-minute review", "Each role defends its findings against the evidence."],
+              ].map(([t, d], i, a) => (
+                <li key={t} className="relative rounded-xl border border-border/60 bg-[#0b1018]/60 p-4">
+                  <span className="font-mono text-xs text-accent">{i + 1}</span>
+                  <p className="mt-1 text-sm font-medium text-foreground">{t}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{d}</p>
+                  {i < a.length - 1 ? <ArrowRight className="absolute -bottom-3 left-1/2 z-10 h-4 w-4 -translate-x-1/2 rotate-90 text-accent md:-right-3 md:bottom-auto md:left-auto md:top-1/2 md:-translate-y-1/2 md:translate-x-0 md:rotate-0" /> : null}
+                </li>
+              ))}
+            </ol>
           </div>
         </Reveal>
         <Reveal>

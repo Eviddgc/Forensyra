@@ -6,6 +6,7 @@ import { CASE001_ROLES, type Case001Role } from "@/lib/case001-roles";
 import { CASE001_FILES } from "@/lib/case001-files";
 import { CASE001_QMAP } from "@/lib/case001-qmap";
 import { CASE001_QUESTIONS } from "@/lib/case001-data";
+import { CASE001_EVFILES, CASE001_EVITEMS, CASE001_EVROLES, type EvFile } from "@/lib/case001-evidence";
 import { CaseMd } from "@/components/case-md";
 
 type Sel = { k: "root" } | { k: "assets" } | { k: "rootreadme" } | { k: "role"; n: string } | { k: "file"; n: string; f: string };
@@ -27,7 +28,7 @@ function fileInfo(f: string, r: Case001Role): { purpose: string; contains: strin
       };
     case "evidence.md":
       return {
-        purpose: "The evidence manifest for this role: which official NIST images it needs and how to verify them.",
+        purpose: "Exactly the evidence this role needs, with what it is for, sizes, SHA-1 hashes, NIST download links and the verify steps.",
         contains: [
           "A table of files with size, SHA-1 and the official download link",
           `Covers: ${r.evidence.join(", ")}`,
@@ -66,6 +67,129 @@ const filesOf = (r: Case001Role) => {
   const i = r.files.indexOf("evidence.md");
   return [...r.files.slice(0, i + 1), "questions.md", ...r.files.slice(i + 1)];
 };
+
+const fmtOf = (n: string) => (n.includes("EnCase") ? "EnCase image (E01)" : n.includes("RAW ISO") ? "RAW ISO + CUE (7z)" : n.includes("DD image") ? "DD image (7z)" : "Single download");
+
+function EvidenceView({ r }: { r: Case001Role }) {
+  const cfg = CASE001_EVROLES[r.n];
+  const dl = cfg.mode === "download";
+  const needed = new Set(cfg.needs.map((x) => x.item));
+  const notNeeded = (Object.keys(CASE001_EVITEMS) as (keyof typeof CASE001_EVITEMS)[]).filter((k) => !needed.has(k as never));
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-accent/25 bg-accent/5 p-4 text-sm leading-relaxed text-muted">
+        <p className="font-medium text-foreground">{dl ? `You need ${cfg.needs.length} of the 5 evidence items.` : "Reference list. Nothing to download for this role."}</p>
+        {cfg.intro ? <p className="mt-1.5">{cfg.intro}</p> : null}
+        <p className="mt-1.5">{dl ? "Get your copies from the Evidence Custodian, or download from NIST yourself." : "The Evidence Custodian issues the files."} Everything below is the public NIST CFReDS Data Leakage Case.</p>
+      </div>
+
+      {cfg.needs.map((n, i) => {
+        const files = CASE001_EVFILES.filter((f) => f.item === n.item);
+        const groups: Record<string, EvFile[]> = {};
+        files.forEach((f) => (groups[fmtOf(f.name)] ||= []).push(f));
+        const opts = Object.keys(groups);
+        return (
+          <section key={n.item} className="rounded-2xl border border-border/70 bg-[#0b1018]/50">
+            <div className="border-b border-border/60 p-4 sm:p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-accent/10 font-mono text-xs text-accent-2">{i + 1}</span>
+                <div className="min-w-0">
+                  <p className="font-display text-base text-foreground">{CASE001_EVITEMS[n.item].label}</p>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{CASE001_EVITEMS[n.item].detail}</p>
+                </div>
+              </div>
+              <p className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-[13px] leading-relaxed text-foreground/90"><span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">For your role </span><br className="sm:hidden" />{n.why}</p>
+            </div>
+            <div className="space-y-4 p-4 sm:p-5">
+              {opts.length > 1 ? <p className="text-[12px] text-muted">Pick one option. Each holds the same data.</p> : null}
+              {opts.map((o, oi) => (
+                <div key={o}>
+                  {opts.length > 1 ? <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent">Option {String.fromCharCode(65 + oi)} · {o}</p> : null}
+                  <div className="overflow-x-auto rounded-xl border border-border/70">
+                    <table className="w-full min-w-[620px] border-collapse text-left text-[13px] leading-relaxed">
+                      <thead><tr className="bg-white/5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent"><th className="px-3 py-2 font-medium">File</th><th className="px-3 py-2 font-medium">Size</th><th className="px-3 py-2 font-medium">SHA-1</th>{dl ? <th className="px-3 py-2 font-medium">Download</th> : null}</tr></thead>
+                      <tbody>
+                        {groups[o].map((f) => (
+                          <tr key={f.url} className="border-t border-border/50 align-top">
+                            <td className="px-3 py-2 text-foreground/90">{f.name}</td>
+                            <td className="px-3 py-2 text-muted">{f.size}</td>
+                            <td className="px-3 py-2"><code className="whitespace-nowrap rounded bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-accent-2">{f.sha}</code></td>
+                            {dl ? <td className="px-3 py-2"><a href={f.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-accent underline decoration-accent/40 underline-offset-2 hover:text-accent-2">Download</a></td> : null}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+
+      {notNeeded.length ? (
+        <div className="rounded-xl border border-border/60 p-4 text-[13px] leading-relaxed text-muted">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">Not needed for this role</p>
+          <p className="mt-2">{notNeeded.map((k) => CASE001_EVITEMS[k].label).join(", ")}. Ask the Evidence Custodian if your work later needs them.</p>
+        </div>
+      ) : null}
+
+      <div>
+        <p className={mono}>Verify before you analyse</p>
+        <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted">
+          {["Get the file from the Evidence Custodian, or download it from the NIST link above.", "Compute the SHA-1 of every file and compare it with the value in the table. If one differs, stop and tell the Custodian.", "Work on a copy only. The master stays read-only with the Custodian.", "Record the receipt in the chain-of-custody log."].map((t, i) => (
+            <li key={i} className="flex gap-3"><span className="w-5 shrink-0 text-right font-mono text-xs text-accent">{i + 1}</span><span>{t}</span></li>
+          ))}
+        </ol>
+        <p className="mt-4 text-[13px] text-muted">
+          Full hash list: <a className="text-accent underline underline-offset-2" href="https://cfreds-archive.nist.gov/data_leakage_case/hash_values.html" target="_blank" rel="noopener noreferrer">NIST hash values</a>
+          {needed.has("seed" as never) ? <> · Seed file hashes: <a className="text-accent underline underline-offset-2" href="https://cfreds-archive.nist.gov/data_leakage_case/seed_file_hash_values.tsv" target="_blank" rel="noopener noreferrer">NIST seed hash list</a></> : null}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function StageStrip({ raw }: { raw?: string }) {
+  const rows = (raw ?? "").split("\n").filter((l) => /^\| Stage \d/.test(l)).map((l) => l.split("|").map((c) => c.trim()).filter(Boolean));
+  if (!rows.length) return null;
+  return (
+    <div>
+      <p className={mono}>Your workflow</p>
+      <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {rows.map(([st, what], i) => (
+          <li key={st} className="relative rounded-xl border border-border/60 bg-[#0b1018]/60 p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">{st}</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{what}</p>
+            {i < rows.length - 1 ? <span className="absolute -bottom-2 left-1/2 z-10 -translate-x-1/2 text-accent sm:-right-2.5 sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0"><ChevronRight className="h-4 w-4 rotate-90 sm:rotate-0" /></span> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function ReadmeJump({ raw }: { raw: string }) {
+  const secs = raw.split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3));
+  const slug = (t: string) => "rd-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const short = (t: string) => {
+    const x = t.toLowerCase();
+    if (x.startsWith("your tasks")) return "Tasks";
+    if (x.startsWith("your evidence")) return "Evidence";
+    if (x.startsWith("plan")) return "Plan";
+    if (x.startsWith("your deliverable")) return "Deliverable";
+    if (x.includes("findings")) return "Report section";
+    return t;
+  };
+  return (
+    <div className="flex flex-wrap gap-2">
+      <span className="self-center font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Jump to</span>
+      {secs.map((t) => (
+        <button key={t} type="button" onClick={() => document.getElementById(slug(t))?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rounded-full border border-border px-3 py-1 text-[12px] text-muted hover:border-accent/60 hover:text-accent-2">{short(t)}</button>
+      ))}
+    </div>
+  );
+}
 
 function LeadMap({ nav }: { nav: (n: string) => void }) {
   return (
@@ -247,7 +371,7 @@ export function CaseExplorer() {
                   {[
                     ["Tasks", String(role.tasks.length)],
                     ["Questions", role.n === "01" ? "All 61" : CASE001_QMAP[role.n] ? `${CASE001_QMAP[role.n].length} of 61` : "None assigned"],
-                    ["Evidence", role.evidence.join(", ")],
+                    ["Evidence", CASE001_EVROLES[role.n].mode === "reference" ? "Reference list only" : CASE001_EVROLES[role.n].needs.map((n) => ({ pc: "PC image", rm1: "RM#1 USB", rm2: "RM#2 USB", rm3: "RM#3 CD-R", seed: "Seed files" })[n.item]).join(", ")],
                     ["Files", String(filesOf(role).length)],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-xl border border-border/60 bg-[#0b1018]/60 p-3">
@@ -264,6 +388,7 @@ export function CaseExplorer() {
                     ))}
                   </ol>
                 </div>
+                <StageStrip raw={CASE001_FILES[`${role.folder}/README.md`]} />
                 <div>
                   <p className={mono}>Files in this folder</p>
                   <p className="mt-2 text-[13px] text-muted">Open a file to read it in full, exactly as it is in the case repository.</p>
@@ -283,6 +408,14 @@ export function CaseExplorer() {
                     <p className="text-sm leading-relaxed text-foreground/90">{info.purpose}</p>
                     {(() => {
                       const raw = CASE001_FILES[`${role.folder}/${sel.f}`];
+                      if (sel.f === "evidence.md" && CASE001_EVROLES[role.n]) {
+                        return (
+                          <div>
+                            <p className={mono}>Evidence for this role</p>
+                            <div className="mt-4"><EvidenceView r={role} /></div>
+                          </div>
+                        );
+                      }
                       if (sel.f === "questions.md") {
                         return (
                           <div>
@@ -310,7 +443,7 @@ export function CaseExplorer() {
                       };
                       return (
                         <div>
-                          <p className={mono}>Full file</p>
+                          <p className={mono}>{sel.f === "README.md" ? "Full README" : "Full file"}</p>
                           <div className="mt-4">
                             {sel.f.endsWith(".csv") ? (
                               <div className="space-y-4">
@@ -321,7 +454,10 @@ export function CaseExplorer() {
                                 <pre className="overflow-x-auto rounded-xl border border-border/70 bg-[#0b1018]/90 p-4 font-mono text-[12px] leading-6 text-foreground/90">{raw.trim()}</pre>
                               </div>
                             ) : (
-                              <CaseMd src={raw} nav={nav} />
+                              <div className="space-y-6">
+                                {sel.f === "README.md" ? <ReadmeJump raw={raw} /> : null}
+                                <CaseMd src={raw} nav={nav} />
+                              </div>
                             )}
                           </div>
                         </div>
