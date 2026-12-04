@@ -46,6 +46,8 @@ export interface Entry {
   joined?: string;
   /** Projects */
   caseType?: string;
+  /** Public page shows a teaser instead of the full case file */
+  teaser: boolean;
   evidence: string[];
   plan: EntryStep[];
   deliverables: string[];
@@ -221,6 +223,7 @@ async function parseFile(
     location: data.location ? String(data.location) : undefined,
     joined: data.joined ? String(data.joined) : undefined,
     caseType: data.caseType ? String(data.caseType) : undefined,
+    teaser: data.teaser === true,
     evidence: toArray(data.evidence),
     plan: parseSteps(data.plan),
     deliverables: toArray(data.deliverables),
