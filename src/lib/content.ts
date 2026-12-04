@@ -10,8 +10,7 @@ export type Collection =
   | "writeups"
   | "team"
   | "roles"
-  | "pages"
-  | "vault";
+  | "pages";
 
 export interface EntryLink {
   label: string;

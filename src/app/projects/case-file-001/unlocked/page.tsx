@@ -5,8 +5,7 @@ import { ArrowLeft, LockOpen } from "lucide-react";
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
 import { HeroSection } from "@/components/heroes/hero-backdrop";
-import { Markdown } from "@/components/markdown";
-import { CaseWorkbench } from "@/components/case-workbench";
+import { CaseFileFull } from "@/components/case-file-full";
 import { UnlockGate } from "@/components/unlock-gate";
 import { getEntry } from "@/lib/content";
 
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function UnlockedCasePage() {
-  const entry = await getEntry("vault", "case-file-001");
+  const entry = await getEntry("projects", "case-file-001");
   if (!entry) notFound();
 
   return (
@@ -45,24 +44,7 @@ export default async function UnlockedCasePage() {
         </Container>
       </HeroSection>
 
-      <Container variant="wide" className="pt-2">
-        <Reveal>
-          <CaseWorkbench
-            evidence={entry.evidence}
-            plan={entry.plan}
-            deliverables={entry.deliverables}
-            sourceUrl={entry.links[0]?.url}
-          />
-        </Reveal>
-      </Container>
-
-      <Container variant="reading" className="py-10">
-        <div className="min-w-0 max-w-3xl">
-          <Reveal>
-            <Markdown html={entry.content} />
-          </Reveal>
-        </div>
-      </Container>
+      <CaseFileFull />
     </UnlockGate>
   );
 }
