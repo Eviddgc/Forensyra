@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Lock, LockOpen } from "lucide-react";
+import { Lock, LockOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const UNLOCK_KEY = "fz-cf001-open";
@@ -54,6 +54,11 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
     };
   }, [open, close]);
 
+  function press(d: string) {
+    if (phase !== "idle") return;
+    setValue((v) => (v.length < 6 ? v + d : v));
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (phase === "granted") return;
@@ -91,41 +96,30 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
           role="dialog"
           aria-modal="true"
           aria-label="Restricted"
-          className="fz-lock-in fz-scan fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#05080e]/97 px-4 backdrop-blur-md"
+          className={cn("fz-lock-in fz-vault fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto px-4 py-6", granted && "fz-vault-ok", denied && "fz-vault-bad")}
           onClick={(e) => {
             if (e.target === e.currentTarget) close();
           }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_42%,rgba(212,175,95,0.12),transparent_70%)]"
-          />
-          <button
-            type="button"
-            onClick={close}
-            className="absolute right-5 top-5 font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition hover:text-accent-2"
-          >
-            Close
+          <button type="button" onClick={close} className="fz-vault-close" aria-label="Close lock screen">
+            <X className="h-4 w-4" />
+            <span>Close</span>
           </button>
 
           <form onSubmit={submit} className="relative w-full max-w-md text-center" autoComplete="off">
-            <div
-              className={cn(
-                "mx-auto flex h-16 w-16 items-center justify-center rounded-full border transition-colors duration-300",
-                granted
-                  ? "border-accent bg-accent/15 text-accent-2"
-                  : denied
-                    ? "border-red-400/50 bg-red-400/10 text-red-300"
-                    : "border-[#d4af5f]/40 bg-[#d4af5f]/5 text-accent",
-              )}
-            >
-              {granted ? <LockOpen className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
+            <p className="font-mono text-[11px] uppercase tracking-[0.34em] text-accent">Case 001 · Restricted</p>
+            <h2 className="font-display mt-2 text-2xl text-foreground sm:text-3xl">Enter the key</h2>
+
+            <div className="fz-door" aria-hidden="true">
+              <i className="fz-ring fz-ring-1" />
+              <i className="fz-ring fz-ring-2" />
+              <i className="fz-ring fz-ring-3" />
+              <i className="fz-ring fz-ring-4" />
+              <span className="fz-hub">{granted ? <LockOpen className="h-8 w-8" /> : <Lock className="h-8 w-8" />}</span>
             </div>
-            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.34em] text-accent">Case 001 · Restricted</p>
-            <h2 className="font-display mt-3 text-2xl text-foreground sm:text-3xl">Enter the key</h2>
 
             <div
-              className={cn("mt-8 flex justify-center gap-2.5 sm:gap-3", denied && "fz-lock-shake")}
+              className={cn("mt-6 flex justify-center gap-2 sm:gap-3", denied && "fz-lock-shake")}
               onClick={() => inputRef.current?.focus()}
             >
               {Array.from({ length: 6 }).map((_, i) => {
@@ -133,19 +127,8 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
                 const active = i === value.length && !granted && !denied;
                 return (
                   <span
-                    key={i}
-                    className={cn(
-                      "flex h-14 w-11 items-center justify-center rounded-xl border bg-surface/60 font-mono text-xl transition sm:h-16 sm:w-12",
-                      granted
-                        ? "border-accent text-accent-2"
-                        : denied
-                          ? "border-red-400/50 text-red-300"
-                          : active
-                            ? "border-accent shadow-[0_0_0_3px_rgba(212,175,95,0.14)]"
-                            : filled
-                              ? "border-[#d4af5f]/50 text-accent-2"
-                              : "border-border text-muted",
-                    )}
+                    key={`${i}-${filled}`}
+                    className={cn("fz-slot", filled && "fz-slot-on", active && "fz-slot-active")}
                   >
                     {filled ? "•" : ""}
                   </span>
@@ -160,7 +143,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
                 if (phase !== "idle") return;
                 setValue(e.target.value.replace(/\D/g, "").slice(0, 6));
               }}
-              inputMode="numeric"
+              inputMode="none"
               pattern="[0-9]*"
               maxLength={6}
               aria-label="Key"
@@ -171,15 +154,24 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
             <p
               aria-live="polite"
               className={cn(
-                "mt-6 h-5 font-mono text-[11px] uppercase tracking-[0.28em] transition-opacity",
-                granted ? "text-accent-2 opacity-100" : denied ? "text-red-300/90 opacity-100" : "opacity-0",
+                "mt-4 h-5 font-mono text-[11px] uppercase tracking-[0.28em] transition-opacity",
+                granted ? "text-accent-2 opacity-100" : denied ? "text-red-300 opacity-100" : "opacity-0",
               )}
             >
               {granted ? "Access granted" : "Access denied"}
             </p>
+
+            <div className="fz-pad">
+              {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                <button key={d} type="button" className="fz-padkey" onClick={() => press(d)}>{d}</button>
+              ))}
+              <button type="button" className="fz-padkey fz-padkey-s" onClick={() => setValue((v) => (phase === "idle" ? v.slice(0, -1) : v))} aria-label="Delete">Del</button>
+              <button type="button" className="fz-padkey" onClick={() => press("0")}>0</button>
+              <button type="submit" className="fz-padkey fz-padkey-go">Enter</button>
+            </div>
             <button
               type="submit"
-              className="mt-4 rounded-full border border-border px-5 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition hover:border-accent/60 hover:text-accent-2"
+              className="mt-4 hidden rounded-full border border-border px-6 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition hover:border-accent/60 hover:text-accent-2 sm:inline-block"
             >
               Enter
             </button>
