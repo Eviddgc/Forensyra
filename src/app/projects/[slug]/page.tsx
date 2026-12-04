@@ -62,7 +62,7 @@ export default async function ProjectPage({
   const toc = extractToc(entry.content);
   const minutes = readingTime(entry.raw);
   const url = `${site.url}/projects/${slug}`;
-  const citation = `${site.name} (${entry.date ? new Date(entry.date).getFullYear() : new Date().getFullYear()}). "${entry.title}". Case file, ${entry.status ?? "planned"}.`;
+  const citation = `${site.name} (${entry.date ? new Date(entry.date).getFullYear() : new Date().getFullYear()}). "${entry.title}". Case file, ${entry.status ? entry.status.toLowerCase() : "planned"}.`;
 
   return (
     <>
