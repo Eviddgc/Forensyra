@@ -85,7 +85,7 @@ const card = "rounded-2xl border border-[#d4af5f]/25 bg-[#151922]/50";
 
 function RoleCard({ r }: { r: Role }) {
   return (
-    <div className={`${card} flex items-start gap-4 p-5`}>
+    <div className={`${card} flex min-w-0 items-start gap-4 overflow-hidden p-5`}>
       <span className="font-mono text-sm text-accent">{r.n}</span>
       <div className="min-w-0">
         <p className="font-display text-base leading-snug text-foreground">{r.name}</p>
@@ -101,9 +101,9 @@ export function CaseFileFull() {
   const supports = ROLES.filter((r) => !r.drives);
 
   return (
-    <Container variant="wide" className="space-y-20 py-12 sm:py-16">
+    <Container variant="wide" className="space-y-20 overflow-x-hidden py-12 sm:py-16">
       {/* Case header */}
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal>
           <div className="h-full rounded-2xl border border-border-gold/40 bg-[#0b1018]/80 p-6 font-mono text-[13px] leading-7 sm:p-8">
             <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-muted">Case header</p>
@@ -159,7 +159,7 @@ export function CaseFileFull() {
       {/* Start here */}
       <section className="space-y-6">
         <SectionHead kicker="Start here" title="Day one, in this order" />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             "Read the case, then open your role folder (see the folder structure below).",
             "Get your evidence through the Evidence Custodian. Verify the SHA-1 against the table below before you analyse anything, then log it.",
@@ -178,7 +178,7 @@ export function CaseFileFull() {
       {/* Evidence */}
       <section className="space-y-6">
         <SectionHead kicker="Evidence" title="What the team investigates" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {EVIDENCE.map((e, i) => (
             <Reveal key={e.tag} delay={i * 50}>
               <div className={`${card} h-full p-5`}>
@@ -208,14 +208,14 @@ export function CaseFileFull() {
           <h3 className="font-display text-lg text-foreground">Roles that drive the case</h3>
           <p className="mt-1 text-sm text-muted">The evidence is disk and removable media, so these seven carry the investigation.</p>
         </Reveal>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {drives.map((r) => <RoleCard key={r.n} r={r} />)}
         </div>
         <Reveal>
           <h3 className="font-display pt-4 text-lg text-foreground">Supporting roles</h3>
           <p className="mt-1 text-sm text-muted">Each works the artefacts that exist on the disk and says what its specialty would add in a live case.</p>
         </Reveal>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {supports.map((r) => <RoleCard key={r.n} r={r} />)}
         </div>
       </section>
@@ -329,7 +329,7 @@ export function CaseFileFull() {
           The case is self-paced. There are no fixed dates and no deadlines: the team works at its own pace and quality comes first.
           The stages set the order of work, not a calendar.
         </SectionHead>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {STAGES.map((s, i) => (
             <Reveal key={s.stage} delay={i * 70}>
               <div className={`${card} h-full p-6`}>
@@ -381,7 +381,7 @@ export function CaseFileFull() {
       {/* Ground rules */}
       <section className="space-y-6">
         <SectionHead kicker="Ground rules" title="How the team works" />
-        <ol className="grid gap-3 md:grid-cols-2">
+        <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {RULES.map((r, i) => (
             <Reveal key={i} delay={i * 50}>
               <li className={`${card} flex gap-4 p-5 text-sm leading-relaxed text-muted`}>
