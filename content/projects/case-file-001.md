@@ -28,7 +28,7 @@ deliverables:
   - "A short portfolio write-up for every member"
 links:
   - label: "NIST CFReDS — Data Leakage Case"
-    url: "https://cfreds.nist.gov/data_leakage_case/data-leakage-case.html"
+    url: "https://cfreds-archive.nist.gov/data_leakage_case/data-leakage-case.html"
 ---
 ## Intro
 
@@ -51,7 +51,7 @@ Around 6 GB of public, legal practice images from the NIST CFReDS Data Leakage C
 - A CD image (700 MB CD-R)
 - Seed files and reference hash lists to verify every copy
 
-The case ships in DD and EnCase formats, and NIST publishes a reference solution, so we can check our findings against the ground truth. Source: [NIST CFReDS Data Leakage Case](https://cfreds.nist.gov/data_leakage_case/data-leakage-case.html).
+The case ships in DD and EnCase formats, and NIST publishes a reference solution, so we can check our findings against the ground truth. Source: [NIST CFReDS Data Leakage Case](https://cfreds-archive.nist.gov/data_leakage_case/data-leakage-case.html).
 
 ## The team
 
