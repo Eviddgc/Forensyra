@@ -65,7 +65,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
       } catch {
         /* private mode: the page still opens for this visit */
       }
-      window.setTimeout(() => router.push(UNLOCKED_PATH), 900);
+      window.setTimeout(() => router.push(UNLOCKED_PATH), 4300);
       return;
     }
     setPhase("denied");
@@ -101,7 +101,32 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
             <span>Close</span>
           </button>
 
-          <form onSubmit={submit} className="relative w-full max-w-md text-center" autoComplete="off">
+          {granted ? (
+            <div className="fz-cine" aria-hidden="true">
+              <div className="fz-cine-cam">
+                <div className="fz-cine-light">
+                  <i className="fz-cine-rays" />
+                  <i className="fz-cine-core" />
+                  {Array.from({ length: 16 }).map((_, i) => (
+                    <b key={i} className="fz-cine-spark" style={{ "--a": `${i * 22.5}deg`, "--d": `${0.15 * (i % 5)}s`, "--r": `${28 + ((i * 7) % 24)}vmin` } as React.CSSProperties} />
+                  ))}
+                </div>
+                <div className="fz-cine-door fz-cine-door-l"><i /></div>
+                <div className="fz-cine-door fz-cine-door-r"><i /></div>
+                <i className="fz-cine-seam" />
+              </div>
+              <i className="fz-cine-shine" />
+              <i className="fz-cine-bar fz-cine-bar-t" />
+              <i className="fz-cine-bar fz-cine-bar-b" />
+              <p className="fz-cine-title">
+                <span>Case File 001</span>
+                <em>Evidence unsealed</em>
+              </p>
+              <i className="fz-cine-flash" />
+            </div>
+          ) : null}
+
+          <form onSubmit={submit} className={cn("relative w-full max-w-md text-center", granted && "fz-form-out")} autoComplete="off">
             <p className="font-mono text-[11px] uppercase tracking-[0.34em] text-accent">Case 001 · Restricted</p>
             <h2 className="font-display mt-2 text-2xl text-foreground sm:text-3xl">Enter the key</h2>
 
