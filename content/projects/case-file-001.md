@@ -2,12 +2,12 @@
 title: "Case File 001 — The Data Leakage Investigation"
 description: "Our flagship project: a complete insider-threat investigation built on public evidence from NIST's CFReDS project."
 date: 2026-10-10
-updated: 2026-10-18
+updated: 2026-12-04
 order: 1
-status: "Planning"
-caseType: "Mock case"
+status: "Starts 15 Jan 2027"
+caseType: "Real evidence · Simulation"
 pinned: true
-tags: ["Mock case", "Disk", "USB", "CD", "Insider threat"]
+tags: ["Real evidence", "Simulation", "Disk", "USB", "CD", "Insider threat"]
 evidence:
   - "Windows 7 PC disk image (20 GB)"
   - "USB drive image 1 (4 GB)"
@@ -15,11 +15,11 @@ evidence:
   - "CD-R image (700 MB)"
   - "Seed files and reference hash lists"
 plan:
-  - label: "Week 1 — Acquisition & endpoint"
+  - label: "Stage 1 — Acquisition & endpoint"
     detail: "Acquire the published images, verify every copy against its hash, then analyse the Windows 7 disk: filesystem, registry, event logs and browser history."
-  - label: "Week 2 — Cross-artefact correlation"
+  - label: "Stage 2 — Cross-artefact correlation"
     detail: "Correlate USB connection and removal artefacts, CD-burning activity, email and cloud-sync records across the endpoint and removable media."
-  - label: "Week 3 — Timeline, report & review"
+  - label: "Stage 3 — Timeline, report & review"
     detail: "Build the master incident timeline, write the report, and close with a 60-minute review where each role defends its findings."
 deliverables:
   - "One final investigation report, planned for public release on this website"
@@ -38,9 +38,9 @@ Every role in the collective has a defined job in this case, and the findings co
 
 ## Scenario
 
-A manager at a technology company secretly accepts money from a rival to leak confidential research. He plans it carefully: he discusses the deal over email, sends sample files through his personal cloud storage, and copies the rest onto USB drives and a CD. To cover his tracks he renames files to look harmless and runs secure-deletion tools.
+A manager at a technology company is suspected of leaking confidential research to a rival. At the company security checkpoint his devices are seized and sent to the forensic lab. Our job is to find out whether data left the company, how it left, and to reconstruct what he did, step by step, from the evidence alone.
 
-At the company security checkpoint his devices are seized and sent to the forensic lab. Our job is to find the evidence of the leak and reconstruct exactly what he did, step by step.
+The full story of the leak stays sealed until the final report is published. Every role works from the artefacts, the way a real examiner would. The complete scenario is unlocked here after the report.
 
 ## Evidence
 
@@ -55,7 +55,7 @@ The case ships in DD and EnCase formats, and NIST publishes a reference solution
 
 ## The team
 
-All 13 open roles have a defined job in this case. The evidence is disk and removable media, so the leadership, custody, endpoint, timeline, intelligence, legal and coordination roles drive the investigation. Where an artefact touches another speciality, such as cloud sync records or disguised media files, that role takes the thread. The remaining roles support with method review, tooling notes and quality checks on the final report.
+All 13 roles are filled for Phase 1 and each has a defined job in this case. The evidence is disk and removable media, so the leadership, custody, endpoint, timeline, intelligence, legal and coordination roles drive the investigation. Where an artefact touches another speciality, that role takes the thread. The remaining roles support with method review, tooling notes and quality checks on the final report.
 
 ### Lead Forensic Investigator
 
@@ -74,7 +74,7 @@ All 13 open roles have a defined job in this case. The evidence is disk and remo
 
 - Analyses the Windows 7 disk image: filesystem, registry, event logs and browser history.
 - Identifies USB connection and removal artefacts and CD-burning activity.
-- Recovers deleted files and traces the anti-forensic tools used to hide the leak.
+- Recovers deleted files and looks for signs of anti-forensic activity.
 - Documents all findings with timestamps and source artefacts.
 
 ### Timeline & Forensic Reporting Analyst
@@ -113,7 +113,7 @@ Supporting in this case
 
 Supporting in this case
 
-- Examines the executables recovered from the disk, including the secure-deletion and cleaning tools.
+- Examines the executables recovered from the disk, including any cleaning or system tools.
 - Documents how each tool behaves and what traces it leaves behind.
 - Shares tool hashes and behaviour notes with the Evidence Custodian.
 
@@ -137,7 +137,7 @@ Supporting in this case
 Supporting in this case
 
 - Examines the media files in the evidence for metadata, integrity and editing signs.
-- Assesses the disguised files: confidential documents renamed as images and audio.
+- Checks media-type files for metadata, integrity and mismatches between name and content.
 - Documents media findings for the final report.
 
 ### AI Forensics & AI Security Analyst
@@ -150,7 +150,13 @@ Supporting in this case
 
 ## Plan
 
-A three-week pilot. Week one: acquisition, hashing and endpoint analysis. Week two: cross-artefact correlation across USB, CD, email and cloud evidence. Week three: timeline, reporting and review. The case closes with a 60-minute final review where each role defends its findings.
+The case starts on 15 January 2027 and the report target is 22 January 2027. These are targets, not hard deadlines: the team works at its own pace and quality comes first.
+
+- **15 January 2027** — team onboarding: case briefing and task assignment
+- **Stage 1** — acquisition, hashing and endpoint analysis
+- **Stage 2** — cross-artefact correlation across USB, CD, email and cloud evidence
+- **Stage 3** — timeline, reporting and review
+- **22 January 2027** — final report target, followed by a 60-minute closing review where each role defends its findings
 
 ## Output
 

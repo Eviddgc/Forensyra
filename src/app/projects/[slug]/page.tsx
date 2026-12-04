@@ -231,8 +231,8 @@ export default async function ProjectPage({
           ) : null}
 
           <Reveal delay={260}>
-            <Link href="/join" className={btnSecondary}>
-              Join the team
+            <Link href="/apply" className={btnSecondary}>
+              Get Phase 2 updates
             </Link>
           </Reveal>
         </aside>
