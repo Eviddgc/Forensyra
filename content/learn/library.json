@@ -1156,7 +1156,7 @@
         {
           "label": "Digital Forensics and Incident Response — Gerard Johansen",
           "href": "https://www.packtpub.com/product/digital-forensics-and-incident-response/9781803238678",
-          "description": "A practical introduction to incident response. Relevant to the T1486 ransomware scenario in Case File 002.",
+          "description": "A practical introduction to incident response.",
           "tags": [
             "Book",
             "IR"
@@ -1182,7 +1182,7 @@
         {
           "label": "NIST SP 800-61 — Computer Security Incident Handling Guide",
           "href": "https://csrc.nist.gov/pubs/sp/800/61/r2/final",
-          "description": "The canonical incident response lifecycle. Essential reading for Case File 002's ransomware scenario.",
+          "description": "The canonical incident response lifecycle.",
           "tags": [
             "Standards",
             "NIST",
@@ -1209,7 +1209,7 @@
         {
           "label": "Plaso documentation",
           "href": "https://plaso.readthedocs.io/en/latest/",
-          "description": "How to build super timelines from disparate artefacts — critical for Case File 003.",
+          "description": "How to build super timelines from disparate artefacts.",
           "tags": [
             "Reference",
             "Timeline"
@@ -1377,7 +1377,7 @@
         {
           "label": "Ransomware decryption tools",
           "href": "https://www.nomoreransom.org/en/decryption-tools.html",
-          "description": "Free decryption tools by ransomware family — relevant to the T1486 scenario in Case File 002.",
+          "description": "Free decryption tools by ransomware family.",
           "tags": [
             "Case 002",
             "Ransomware",

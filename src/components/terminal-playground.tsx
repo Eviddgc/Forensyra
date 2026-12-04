@@ -235,14 +235,9 @@ const CASE001 = [
   "Open it: open case001",
 ];
 
-const CASE002 = [
-  "CASE FILE 002 — [CLASSIFIED until Case File 001 ships]",
-  "",
-  "Rumor has it the next image involves a cloud storage artefact.",
-  "No evidence yet. Patience is a forensic skill.",
-];
+const CASE002 = ["CASE FILE 002 — [SEALED]", "", "Opens after Case File 001 closes."];
 
-const CASE003 = ["CASE FILE 003 — [CLASSIFIED]", "", "Hint: packets."];
+const CASE003 = ["CASE FILE 003 — [SEALED]", "", "Opens after Case File 001 closes."];
 
 const TOOL_DOC: Record<string, string[]> = {
   "autopsy.md": [

@@ -4,6 +4,7 @@ import * as yaml from "js-yaml";
 import { remark } from "remark";
 import remarkHtml from "remark-html";
 import { decodeHtmlEntities } from "@/lib/html-entities";
+import { isSealedSlug, SEALED_NOTE } from "@/lib/case-lock";
 
 export type Collection =
   | "projects"
@@ -48,6 +49,8 @@ export interface Entry {
   caseType?: string;
   /** Public page shows a teaser instead of the full case file */
   teaser: boolean;
+  /** Sealed until an earlier case closes: only a stub is ever loaded */
+  sealed: boolean;
   evidence: string[];
   plan: EntryStep[];
   deliverables: string[];
@@ -195,9 +198,33 @@ async function parseFile(
   fileName: string,
 ): Promise<Entry> {
   const fullPath = path.join(collectionDir(collection), fileName);
+  const slug = fileName.replace(/\.mdx?$/, "");
+  if (collection === "projects" && isSealedSlug(slug)) {
+    // Read only the number, never the body or any other field.
+    const num = slug.slice(-3);
+    return {
+      collection,
+      slug,
+      title: `Case File ${num}`,
+      description: SEALED_NOTE,
+      status: "Sealed",
+      caseType: "Case file",
+      tags: [],
+      pinned: false,
+      order: Number(num),
+      teaser: false,
+      sealed: true,
+      evidence: [],
+      plan: [],
+      deliverables: [],
+      comingSoon: false,
+      links: [],
+      content: "",
+      raw: "",
+    };
+  }
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = readFrontmatter(fileContents);
-  const slug = fileName.replace(/\.mdx?$/, "");
   const rendered = await renderMarkdown(content);
 
   return {
@@ -224,6 +251,7 @@ async function parseFile(
     joined: data.joined ? String(data.joined) : undefined,
     caseType: data.caseType ? String(data.caseType) : undefined,
     teaser: data.teaser === true,
+    sealed: false,
     evidence: toArray(data.evidence),
     plan: parseSteps(data.plan),
     deliverables: toArray(data.deliverables),

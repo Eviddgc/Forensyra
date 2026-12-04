@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Lock, Search } from "lucide-react";
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
@@ -240,7 +240,7 @@ export function ProjectsList({ projects }: { projects: Entry[] }) {
                       >
                         {project.status ?? "Planned"}
                       </span>
-                      {project.date ? (
+                      {project.date && !project.sealed ? (
                         <span>
                           {new Date(project.date).toLocaleDateString("en-US", {
                             month: "short",
@@ -276,8 +276,17 @@ export function ProjectsList({ projects }: { projects: Entry[] }) {
                   ) : null}
 
                   <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent-2">
-                    View details
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    {project.sealed ? (
+                      <>
+                        <Lock className="h-4 w-4" />
+                        Opens after Case 001 closes
+                      </>
+                    ) : (
+                      <>
+                        View details
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
                   </span>
                 </div>
               </Link>

@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ArticleToc } from "@/components/article-toc";
 import { ArticleNav } from "@/components/article-nav";
 import { CiteBlock } from "@/components/cite-block";
+import { CaseSealed } from "@/components/case-sealed";
 import { CaseTeaser } from "@/components/case-teaser";
 import { CaseWorkbench } from "@/components/case-workbench";
 import { pageMetadata } from "@/lib/seo";
@@ -108,7 +109,7 @@ export default async function ProjectPage({
                 {entry.description}
               </p>
             ) : null}
-            {entry.teaser ? null : <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-muted">
+            {entry.teaser || entry.sealed ? null : <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-muted">
               {entry.date ? (
                 <span className="inline-flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-accent" />
@@ -124,7 +125,9 @@ export default async function ProjectPage({
         </Container>
       </HeroSection>
 
-      {entry.teaser ? (
+      {entry.sealed ? (
+        <CaseSealed number={entry.slug.slice(-3)} />
+      ) : entry.teaser ? (
         <CaseTeaser />
       ) : (
       <>
