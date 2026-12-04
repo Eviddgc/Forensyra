@@ -15,7 +15,7 @@ import { LinkedInIcon } from "@/components/brand-icons";
 import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata("/contact", "Contact", "Contact FORENSYRA about membership, mock cases, mentoring, or collaboration.");
+export const metadata: Metadata = pageMetadata("/contact", "Contact FORENSYRA | Mentoring, Mock Cases, Collaboration", "Contact FORENSYRA about membership, mock cases, mentoring or collaboration.");
 
 export default function ContactPage() {
   const site = getSite();

@@ -6,7 +6,7 @@ import { MentorForm } from "@/components/mentor-form";
 import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata("/apply/mentor", "Mentor Application", "Apply to mentor FORENSYRA — share your DFIR expertise and guide the next generation of forensic analysts.");
+export const metadata: Metadata = pageMetadata("/apply/mentor", "Become a DFIR Mentor | FORENSYRA Mentor Application", "Share your DFIR expertise and guide students through realistic mock investigations at FORENSYRA.");
 
 export default async function MentorApplyPage({
   searchParams,

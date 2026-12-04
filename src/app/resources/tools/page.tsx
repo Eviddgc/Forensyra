@@ -8,7 +8,7 @@ import { ShieldCheck, Terminal } from "lucide-react";
 import { LearnExplorer } from "@/components/learn-explorer";
 import type { TreeNode } from "@/lib/learn-types";
 
-export const metadata: Metadata = pageMetadata("/resources/tools", "DFIR Tools", "Curated open-source tools for digital forensics and incident response — guides and references.");
+export const metadata: Metadata = pageMetadata("/resources/tools", "Digital Forensics Tools for Beginners | FORENSYRA", "Curated free and open-source digital forensics and DFIR tools for beginners, with what each does and when to use it.");
 
 export default function ToolsPage() {
   const tools = getLearnGroup("tools");

@@ -9,7 +9,7 @@ import { btnPrimary } from "@/lib/ui";
 import { getEntries } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("/roles", "Digital Forensics Roles", "Explore the 13 digital forensics roles of the FORENSYRA collective — every member owns a defined specialisation.");
+export const metadata: Metadata = pageMetadata("/roles", "13 Digital Forensics Roles for Students | FORENSYRA", "Explore 13 DFIR roles from endpoint and network forensics to legal and reporting, and see how each builds skills for a DFIR career.");
 
 export default async function RolesPage() {
   const [roles, team] = await Promise.all([

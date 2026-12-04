@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 import { btnPrimary } from "@/lib/ui";
 
-export const metadata: Metadata = pageMetadata("/apply", "Team Application", "Phase 1 team applications are filled — the founding team is complete. Phase 2 opens later.");
+export const metadata: Metadata = pageMetadata("/apply", "Apply to FORENSYRA | Phase 1 Filled, Phase 2 Updates", "Phase 1 team applications are filled. Get Phase 2 updates for the FORENSYRA DFIR collective for students.");
 
 export default async function ApplyPage() {
   const site = getSite();

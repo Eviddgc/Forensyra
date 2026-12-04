@@ -8,7 +8,7 @@ import { HardDrive, ShieldCheck } from "lucide-react";
 import { LearnExplorer } from "@/components/learn-explorer";
 import type { TreeNode } from "@/lib/learn-types";
 
-export const metadata: Metadata = pageMetadata("/resources/datasets", "Forensic Practice Datasets", "Public, legal forensic datasets for hands-on labs — disk images, memory dumps, and packet captures.");
+export const metadata: Metadata = pageMetadata("/resources/datasets", "Free Digital Forensics Practice Datasets | FORENSYRA", "Public, legal forensic datasets for hands-on labs: disk images, memory dumps and packet captures, with notes on safe use.");
 
 export default function PracticeDatasetsPage() {
   const datasets = getLearnGroup("datasets");

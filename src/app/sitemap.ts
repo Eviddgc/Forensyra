@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: route.priority,
     })),
-    ...projects.map((entry) => ({
+    ...projects.filter((entry) => !entry.sealed).map((entry) => ({
       url: `${base}/projects/${entry.slug}`,
       lastModified: dateOf(entry.updated ?? entry.date),
       changeFrequency: "monthly" as const,

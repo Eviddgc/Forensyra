@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getEntries } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("/team", "Team", "Meet the members of FORENSYRA and the roles they hold across the collective.");
+export const metadata: Metadata = pageMetadata("/team", "FORENSYRA Team | Student Digital Forensics Investigators", "Meet the students and early-career professionals of FORENSYRA and the digital forensics roles they hold on our mock cases.");
 
 export default async function TeamPage() {
   const [team, roles] = await Promise.all([

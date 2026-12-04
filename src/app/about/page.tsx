@@ -12,7 +12,7 @@ import { getEntry } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata("/about", "About the Digital Forensics Collective", "FORENSYRA is a student-led digital forensics collective: learn together, practise on legal mock cases, and build one strong public investigation.");
+export const metadata: Metadata = pageMetadata("/about", "About FORENSYRA | Digital Forensics Collective for Students", "A student-led digital forensics and DFIR collective helping Indian students and early-career professionals learn through legal mock investigations.");
 
 /** Used only if the leadership entry is missing from the CMS. */
 const FOUNDER_FALLBACK = {

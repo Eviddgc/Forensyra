@@ -13,7 +13,7 @@ import { CiteBlock } from "@/components/cite-block";
 import { CaseSealed } from "@/components/case-sealed";
 import { CaseTeaser } from "@/components/case-teaser";
 import { CaseWorkbench } from "@/components/case-workbench";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, CASE_SEO } from "@/lib/seo";
 import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
 import { btnSecondary } from "@/lib/ui";
 import { getEntries, getEntry, getSlugs } from "@/lib/content";
@@ -34,7 +34,13 @@ export async function generateMetadata({
   const entry = await getEntry("projects", slug);
   if (!entry) return { title: "Case file" };
   const path = `/projects/${slug}`;
-  const metadata = pageMetadata(path, entry.title, entry.description ?? "");
+  const seo = CASE_SEO[slug];
+  const metadata = pageMetadata(
+    path,
+    seo?.title ?? `${entry.title} | FORENSYRA`,
+    seo?.description ?? entry.description ?? "",
+    entry.sealed ? { index: false, follow: false } : undefined,
+  );
   // Each article has its own generated 1200x630 preview.
   const image = { url: `${path}/opengraph-image`, width: 1200, height: 630, alt: entry.title };
   return {

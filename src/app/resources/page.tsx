@@ -8,7 +8,7 @@ import { Reveal } from "@/components/reveal";
 import { pageMetadata } from "@/lib/seo";
 import { LearnExplorer } from "@/components/learn-explorer";
 
-export const metadata: Metadata = pageMetadata("/resources", "Digital Forensics Resources", "Starter tools, public sample evidence, and references for digital forensics.");
+export const metadata: Metadata = pageMetadata("/resources", "Digital Forensics Resources for Beginners | FORENSYRA", "Free starter tools, public sample evidence and learning resources for students starting digital forensics and incident response.");
 
 export default function ResourcesPage() {
   const nodes = getLearnGroups().map((group, index) =>

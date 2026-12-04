@@ -16,7 +16,7 @@ import { breadcrumbSchema } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata("/security", "Security Policy", "How to report a vulnerability to FORENSYRA, what we promise in return, and what is in scope.");
+export const metadata: Metadata = pageMetadata("/security", "Security Policy & Vulnerability Reporting | FORENSYRA", "How to report a vulnerability to FORENSYRA, what we promise in return, and what is in scope.");
 
 function channels(email: string) {
   return [

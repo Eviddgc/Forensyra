@@ -10,7 +10,7 @@ import { isRoleFilled } from "@/lib/role-capacity";
 import { getEntries } from "@/lib/content";
 
 
-export const metadata: Metadata = pageMetadata("/join", "Join", "Phase 1 applications are filled — the founding team is complete. Phase 2 opens later.");
+export const metadata: Metadata = pageMetadata("/join", "Join FORENSYRA | Digital Forensics Community for Students", "Phase 1 is filled. See how to join the FORENSYRA digital forensics community and get Phase 2 updates first.");
 
 const STEPS = [
   "Open the application form (about 10 minutes).",

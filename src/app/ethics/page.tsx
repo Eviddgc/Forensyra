@@ -7,7 +7,7 @@ import { EthicsHero } from "@/components/ethics-hero";
 import { EthicsContent } from "@/components/ethics-content";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("/ethics", "Ethics & Legal", "How FORENSYRA works legally, ethically, and responsibly with digital evidence.");
+export const metadata: Metadata = pageMetadata("/ethics", "Ethics & Legal Evidence Handling | FORENSYRA", "How FORENSYRA keeps every mock investigation legal and ethical: authorised public datasets, evidence handling rules, responsible practice.");
 
 export default async function EthicsPage() {
 

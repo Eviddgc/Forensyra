@@ -3,7 +3,7 @@ import { RoadmapHero } from "@/components/roadmap-hero";
 import { RoadmapTimeline, RoadmapCta } from "@/components/roadmap-timeline";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("/roadmap", "Roadmap", "Present and upcoming plans for FORENSYRA — the phases, milestones, and what we plan to publish next.");
+export const metadata: Metadata = pageMetadata("/roadmap", "FORENSYRA Roadmap | Phases, Case Files and Plans", "The phases, case files and milestones planned for the FORENSYRA digital forensics collective.");
 
 export default async function RoadmapPage() {
 

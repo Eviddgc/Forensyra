@@ -29,7 +29,7 @@ export function pageMetadata(
   robots?: Metadata["robots"],
 ): Metadata {
   const site = getSite();
-  const socialTitle = `${site.name} | ${title}`;
+  const socialTitle = /FORENSYRA/i.test(title) ? title : `${title} | ${site.name}`;
   const image = { url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name} - ${site.descriptor}` };
   return {
     title: { absolute: socialTitle },
@@ -40,3 +40,11 @@ export function pageMetadata(
     ...(robots ? { robots } : {}),
   };
 }
+
+/** Hand-written search titles/descriptions for case files (keyword-led, unique). */
+export const CASE_SEO: Record<string, { title: string; description: string }> = {
+  "case-file-001": {
+    title: "Case File 001: Data Leakage Mock Investigation | FORENSYRA",
+    description: "Our flagship cyber forensics case study: a suspected insider, seized devices, one question. Did the data leave? Self-paced, spoiler-free overview.",
+  },
+};

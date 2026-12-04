@@ -8,10 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import { getEntries } from "@/lib/content";
 import { MentorRoles } from "@/components/mentor-roles";
 
-export const metadata: Metadata = pageMetadata(
-  "/mentors",
-  "Mentors",
-  "Experienced DFIR practitioners we hope to learn from - the FORENSYRA mentor panel is forming.",
+export const metadata: Metadata = pageMetadata("/mentors", "DFIR Mentors for Students | FORENSYRA Mentor Panel", "How experienced DFIR practitioners guide FORENSYRA students: draft reviews, tips and short calls. The mentor panel is forming.",
 );
 
 export default async function MentorsPage() {

@@ -7,14 +7,22 @@ import { WriteupsHero } from "@/components/writeups-hero";
 import { WriteupsList } from "@/components/writeups-list";
 import { pageMetadata } from "@/lib/seo";
 import { getEntries } from "@/lib/content";
+import { JsonLd } from "@/components/json-ld";
+import { collectionSchema, breadcrumbSchema } from "@/lib/structured-data";
 
-export const metadata: Metadata = pageMetadata("/writeups", "DFIR Write-ups & Tutorials", "Investigation logs, tutorials, and research on digital forensics, incident response, and evidence handling, written and published by FORENSYRA members.");
+export const metadata: Metadata = pageMetadata("/writeups", "Digital Forensics Writeups & DFIR Tutorials | FORENSYRA", "Beginner-friendly digital forensics writeups on evidence handling, Windows artefacts, timelines and reporting, by FORENSYRA members.");
 
 export default async function WriteupsPage() {
   const writeups = await getEntries("writeups");
 
   return (
     <>
+      <JsonLd
+        data={[
+          collectionSchema("Digital forensics writeups and DFIR tutorials", "/writeups", "Beginner-friendly digital forensics writeups by FORENSYRA members.", writeups.map((w) => ({ name: w.title, path: `/writeups/${w.slug}` }))),
+          breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Write-ups", path: "/writeups" }]),
+        ]}
+      />
       {/* Sections 1–2 (announcement + navigation) and 9 (footer) are part of
           the root layout so every page shares them. */}
       <WriteupsHero description="Investigation logs, tutorials, and research — documented as we learn and as cases progress." />

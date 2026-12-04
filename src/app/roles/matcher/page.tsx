@@ -10,7 +10,7 @@ import { breadcrumbSchema } from "@/lib/structured-data";
 import { getEntries } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("/roles/matcher", "Find Your Role", "Answer six questions and find which of the thirteen open digital forensics roles fits you best.");
+export const metadata: Metadata = pageMetadata("/roles/matcher", "DFIR Role Quiz: Find Your Forensics Role | FORENSYRA", "Answer six questions to find which digital forensics role fits you best. A beginner-friendly start to your DFIR career path.");
 
 export default async function RoleMatcherPage() {
   const roles = await getEntries("roles");

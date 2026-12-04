@@ -34,6 +34,8 @@ const LEARN = [
   { href: "/resources/datasets", label: "Practice Datasets" },
   { href: "/resources/tools", label: "Tools" },
   { href: "/writeups", label: "Write-ups" },
+  { href: "/writeups/dfir-career-roadmap-india", label: "DFIR Career Roadmap" },
+  { href: "/writeups/digital-forensics-tools-for-beginners", label: "Beginner Tools Guide" },
 ];
 
 export function SiteFooter({

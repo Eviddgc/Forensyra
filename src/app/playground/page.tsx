@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/structured-data";
 
-export const metadata: Metadata = pageMetadata("/playground", "Terminal Playground", "A simulated DFIR shell: browse a virtual evidence workspace, run typing drills and forensic missions, earn badges — and compute a real SHA-256 in your browser.");
+export const metadata: Metadata = pageMetadata("/playground", "DFIR Terminal Playground: Practise Forensics Online | FORENSYRA", "A simulated DFIR shell: browse a virtual evidence workspace, run drills and missions, and compute a real SHA-256 in your browser.");
 
 const HIGHLIGHTS = [
   {

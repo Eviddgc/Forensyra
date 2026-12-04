@@ -30,7 +30,7 @@ export async function generateMetadata({
   const entry = await getEntry("writeups", slug);
   if (!entry) return { title: "Write-up" };
   const path = `/writeups/${slug}`;
-  const metadata = pageMetadata(path, entry.title, entry.description ?? "");
+  const metadata = pageMetadata(path, `${entry.title} | FORENSYRA`, entry.description ?? "");
   // Each article has its own generated 1200x630 preview.
   const image = { url: `${path}/opengraph-image`, width: 1200, height: 630, alt: entry.title };
   return {

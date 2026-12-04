@@ -24,8 +24,13 @@ export function organizationSchema(): Ld {
     .filter((url) => !LINKEDIN_POST.test(url));
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "EducationalOrganization"],
     "@id": `${site.url}/#organization`,
+    areaServed: { "@type": "Country", name: "India" },
+    audience: {
+      "@type": "Audience",
+      audienceType: "Students and early-career professionals in digital forensics, DFIR and cybersecurity",
+    },
     name: site.name,
     alternateName: site.descriptor,
     url: site.url,
@@ -40,6 +45,10 @@ export function organizationSchema(): Ld {
       "Chain of custody",
       "Malware analysis",
       "Network forensics",
+      "DFIR",
+      "Mock investigations",
+      "Cyber forensics case studies",
+      "DFIR career roadmap India",
     ],
     ...(sameAs.length ? { sameAs } : {}),
   };
@@ -102,5 +111,33 @@ export function articleSchema(entry: Entry, path: string): Ld {
     },
     keywords: entry.tags.join(", "),
     inLanguage: "en",
+  };
+}
+
+/** CollectionPage + ItemList for index pages (case files, write-ups). */
+export function collectionSchema(
+  name: string,
+  path: string,
+  description: string,
+  items: Array<{ name: string; path: string }>,
+): Ld {
+  const site = getSite();
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url: `${site.url}${path}`,
+    isPartOf: { "@id": `${site.url}/#organization` },
+    inLanguage: "en",
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: `${site.url}${item.path}`,
+        name: item.name,
+      })),
+    },
   };
 }

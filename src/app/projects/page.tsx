@@ -7,14 +7,22 @@ import { ProjectsHero } from "@/components/projects-hero";
 import { ProjectsList } from "@/components/projects-list";
 import { pageMetadata } from "@/lib/seo";
 import { getEntries } from "@/lib/content";
+import { JsonLd } from "@/components/json-ld";
+import { collectionSchema, breadcrumbSchema } from "@/lib/structured-data";
 
-export const metadata: Metadata = pageMetadata("/projects", "Digital Forensics Case Files", "Case files from FORENSYRA — complete mock investigations built from public sample evidence.");
+export const metadata: Metadata = pageMetadata("/projects", "Digital Forensics Mock Cases & Case Studies | FORENSYRA", "Browse FORENSYRA case files: realistic digital forensics mock cases and cyber forensics case studies built from public sample evidence.");
 
 export default async function ProjectsPage() {
   const projects = await getEntries("projects");
 
   return (
     <>
+      <JsonLd
+        data={[
+          collectionSchema("Digital forensics mock cases and case studies", "/projects", "FORENSYRA case files: realistic digital forensics mock cases built from public sample evidence.", projects.filter((p) => !p.sealed).map((p) => ({ name: p.title, path: `/projects/${p.slug}` }))),
+          breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Case files", path: "/projects" }]),
+        ]}
+      />
       {/* Sections 1–2 (announcement + navigation) and 9 (footer) are part of
           the root layout so every page shares them. */}
       <ProjectsHero

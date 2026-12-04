@@ -41,7 +41,7 @@ export function Hero({ name }: { name: string }) {
 
           <Reveal delay={30}>
             <h1 className="font-display mt-8 text-[clamp(2.75rem,9.5vw,6.6rem)] font-medium leading-[0.95] tracking-[-0.01em]">
-              <span className="sr-only">{name} — Digital Evidence &amp; DFIR Collective</span>
+              <span className="sr-only">{name} — Student DFIR Collective for Digital Forensics in India</span>
               <span aria-hidden="true">
                 <span className="text-foreground">{head}</span>
                 <span className="text-accent">{tail}</span>
@@ -59,7 +59,7 @@ export function Hero({ name }: { name: string }) {
           <Reveal delay={90}>
             <p className="mt-6 max-w-xl text-[15px] leading-[1.8] text-muted sm:text-base">
               {name} is a collective for students and early-career professionals
-              in digital forensics, incident response, and cybersecurity. We
+              in India learning digital forensics, incident response, and cybersecurity. We
               come together, practise on realistic problems, and build public
               portfolios — turning curiosity into impact.
             </p>
