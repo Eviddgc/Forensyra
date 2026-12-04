@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Lock, LockOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CaseUnlockReveal, REVEAL_MS } from "@/components/case-unlock-reveal";
 
 export const UNLOCK_KEY = "fz-cf001-open";
 export const UNLOCKED_PATH = "/projects/case-file-001/unlocked";
@@ -65,7 +66,8 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
       } catch {
         /* private mode: the page still opens for this visit */
       }
-      window.setTimeout(() => router.push(UNLOCKED_PATH), 900);
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      window.setTimeout(() => router.push(UNLOCKED_PATH), reduced ? 900 : REVEAL_MS - 250);
       return;
     }
     setPhase("denied");
@@ -101,7 +103,9 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
             <span>Close</span>
           </button>
 
-          <form onSubmit={submit} className="relative w-full max-w-md text-center" autoComplete="off">
+          {granted ? <CaseUnlockReveal reduced={typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches} /> : null}
+
+          <form onSubmit={submit} className={cn("relative w-full max-w-md text-center", granted && "fz-form-out")} autoComplete="off">
             <p className="font-mono text-[11px] uppercase tracking-[0.34em] text-accent">Case 001 · Restricted</p>
             <h2 className="font-display mt-2 text-2xl text-foreground sm:text-3xl">Enter the key</h2>
 
