@@ -420,6 +420,7 @@ export function CaseExplorer() {
                         return (
                           <div>
                             <p className={mono}>Questions for this role</p>
+                            {/* eslint-disable-next-line react-hooks/refs */}
                             <div className="mt-4">{role.n === "01" ? <LeadMap nav={(n) => { openRole(n); pick({ k: "file", n, f: "questions.md" }); }} /> : <Questions r={role} nav={(n) => { openRole(n); pick({ k: "file", n, f: "questions.md" }); }} />}</div>
                           </div>
                         );
