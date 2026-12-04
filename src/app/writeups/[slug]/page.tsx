@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ArticleToc } from "@/components/article-toc";
 import { ArticleNav } from "@/components/article-nav";
 import { CiteBlock } from "@/components/cite-block";
-import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
+import { articleSchema, breadcrumbSchema, faqSchemaFromMarkdown } from "@/lib/structured-data";
 import { getEntries, getEntry, getSlugs } from "@/lib/content";
 import { extractToc, readingTime } from "@/lib/toc";
 import { formatDate } from "@/lib/utils";
@@ -58,6 +58,14 @@ export default async function WriteupPage({
   const prev = index > 0 ? all[index - 1] : null;
   const next = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
   const toc = extractToc(entry.content);
+  const faq = faqSchemaFromMarkdown(entry.raw);
+  const related = all
+    .filter((item) => item.slug !== slug)
+    .map((item) => ({ item, score: item.tags.filter((tag) => entry.tags.includes(tag)).length }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((r) => r.item);
   const minutes = readingTime(entry.raw);
   const url = `${site.url}/writeups/${slug}`;
   const citation = `${entry.author ?? site.name} (${entry.date ? new Date(entry.date).getFullYear() : new Date().getFullYear()}). "${entry.title}". ${site.name}.`;
@@ -67,6 +75,7 @@ export default async function WriteupPage({
       <JsonLd
         data={[
           articleSchema(entry, `/writeups/${slug}`),
+          ...(faq ? [faq] : []),
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Write-ups", path: "/writeups" },
@@ -165,6 +174,21 @@ export default async function WriteupPage({
                   ))}
                 </div>
               </Reveal>
+            ) : null}
+
+            {related.length > 0 ? (
+              <nav aria-label="Related guides" className="mt-12 max-w-3xl">
+                <h2 className="font-display text-xl font-semibold text-foreground">Related guides</h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {related.map((item) => (
+                    <li key={item.slug} className="rounded-2xl border border-border bg-surface/40 p-4">
+                      <Link href={`/writeups/${item.slug}`} className="text-sm font-semibold text-foreground transition hover:text-accent">
+                        {item.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ) : null}
 
             <div className="max-w-3xl">

@@ -141,3 +141,34 @@ export function collectionSchema(
     },
   };
 }
+
+/**
+ * FAQPage schema built only from a visible "Frequently asked questions"
+ * section in the article itself (### question, paragraph answer). Returns
+ * null when the page has no such section, so schema never outruns the text.
+ */
+export function faqSchemaFromMarkdown(raw: string): Ld | null {
+  const start = raw.search(/^##\s+Frequently asked questions\s*$/im);
+  if (start < 0) return null;
+  const section = raw.slice(start).replace(/^##[^\n]*\n/, "");
+  const parts = section.split(/^###\s+/m).slice(1);
+  const plain = (s: string) =>
+    s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
+  const items = parts
+    .map((part) => {
+      const [q, ...rest] = part.split("\n");
+      const answer = plain(rest.join(" ").split(/^##\s/m)[0]);
+      return { q: plain(q), a: answer };
+    })
+    .filter((item) => item.q && item.a);
+  if (items.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}

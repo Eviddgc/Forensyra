@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSite } from "@/lib/site";
+import { OG_PAGES } from "@/lib/og-pages";
 
 /**
  * Per-page `alternates` for the metadata API.
@@ -30,7 +31,13 @@ export function pageMetadata(
 ): Metadata {
   const site = getSite();
   const socialTitle = /FORENSYRA/i.test(title) ? title : `${title} | ${site.name}`;
-  const image = { url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name} - ${site.descriptor}` };
+  const ogSlug = path.replace(/^\//, "");
+  const image = {
+    url: ogSlug in OG_PAGES ? `/og/${ogSlug}` : "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: ogSlug in OG_PAGES ? OG_PAGES[ogSlug].title : `${site.name} - ${site.descriptor}`,
+  };
   return {
     title: { absolute: socialTitle },
     description,

@@ -8,6 +8,11 @@ const GUIDES = [
   { href: "/writeups/digital-forensics-tools-for-beginners", title: "Digital forensics tools for beginners", text: "A free starter kit, one tool per job." },
   { href: "/writeups/incident-response-learning-resources", title: "Incident response learning resources", text: "Phases, log sources and free practice material." },
   { href: "/writeups/evidence-handling-mock-investigation", title: "Evidence handling mock investigation", text: "How our legal mock cases run, step by step." },
+  { href: "/writeups/disk-imaging-and-write-blockers-explained", title: "Disk imaging and write blockers", text: "Why the original is protected and how hashes prove a copy." },
+  { href: "/writeups/setting-up-a-safe-dfir-practice-lab", title: "Set up a safe practice lab", text: "A home DFIR lab with legal practice material." },
+  { href: "/writeups/dfir-glossary-for-beginners", title: "DFIR glossary for beginners", text: "Key terms in plain English." },
+  { href: "/writeups/digital-forensics-vs-cybersecurity-vs-incident-response", title: "Forensics vs cybersecurity vs IR", text: "What each field does and how they fit together." },
+  { href: "/writeups/how-to-join-a-student-dfir-community", title: "Join a student DFIR community", text: "What to look for and how to contribute from day one." },
   { href: "/projects", title: "Cyber forensics case studies", text: "Browse the FORENSYRA case files." },
 ];
 
