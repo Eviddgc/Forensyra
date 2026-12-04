@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Lock, LockOpen } from "lucide-react";
-import { btnPrimary } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 export const UNLOCK_KEY = "fz-cf001-open";
@@ -82,9 +81,9 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={cn(btnPrimary, className)}>
-        <Lock className="h-4 w-4" />
-        {label}
+      <button type="button" onClick={() => setOpen(true)} className={cn("fz-key-btn", className)}>
+        <span className="fz-key-ico"><Lock className="h-4 w-4" /></span>
+        <span className="relative">{label}</span>
       </button>
 
       {open && typeof document !== "undefined" ? createPortal(
