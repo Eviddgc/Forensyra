@@ -54,11 +54,6 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
     };
   }, [open, close]);
 
-  function press(d: string) {
-    if (phase !== "idle") return;
-    setValue((v) => (v.length < 6 ? v + d : v));
-  }
-
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (phase === "granted") return;
@@ -143,7 +138,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
                 if (phase !== "idle") return;
                 setValue(e.target.value.replace(/\D/g, "").slice(0, 6));
               }}
-              inputMode="none"
+              inputMode="numeric"
               pattern="[0-9]*"
               maxLength={6}
               aria-label="Key"
@@ -161,17 +156,9 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
               {granted ? "Access granted" : "Access denied"}
             </p>
 
-            <div className="fz-pad">
-              {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-                <button key={d} type="button" className="fz-padkey" onClick={() => press(d)}>{d}</button>
-              ))}
-              <button type="button" className="fz-padkey fz-padkey-s" onClick={() => setValue((v) => (phase === "idle" ? v.slice(0, -1) : v))} aria-label="Delete">Del</button>
-              <button type="button" className="fz-padkey" onClick={() => press("0")}>0</button>
-              <button type="submit" className="fz-padkey fz-padkey-go">Enter</button>
-            </div>
             <button
               type="submit"
-              className="mt-4 hidden rounded-full border border-border px-6 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition hover:border-accent/60 hover:text-accent-2 sm:inline-block"
+              className="mt-4 rounded-full border border-border px-6 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition hover:border-accent/60 hover:text-accent-2"
             >
               Enter
             </button>
