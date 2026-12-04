@@ -25,7 +25,7 @@ export default async function UnlockedCasePage() {
           <Reveal className="max-w-3xl">
             <Link
               href="/projects/case-file-001"
-              className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-accent"
+              className="flex w-fit items-center gap-2 text-sm text-muted transition hover:text-accent"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to the teaser

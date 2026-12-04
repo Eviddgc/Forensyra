@@ -3,6 +3,10 @@
 import { useRef, useState } from "react";
 import { ChevronRight, FileText, Folder, FolderOpen, Lock, ArrowLeft } from "lucide-react";
 import { CASE001_ROLES, type Case001Role } from "@/lib/case001-roles";
+import { CASE001_FILES } from "@/lib/case001-files";
+import { CASE001_QMAP } from "@/lib/case001-qmap";
+import { CASE001_QUESTIONS } from "@/lib/case001-data";
+import { CaseMd } from "@/components/case-md";
 
 type Sel = { k: "root" } | { k: "assets" } | { k: "rootreadme" } | { k: "role"; n: string } | { k: "file"; n: string; f: string };
 
@@ -31,6 +35,11 @@ function fileInfo(f: string, r: Case001Role): { purpose: string; contains: strin
           "Option: take a working copy from the Evidence Custodian instead",
         ],
       };
+    case "questions.md":
+      return {
+        purpose: r.n === "01" ? "The question-to-owner map: all 61 official questions and who works each." : `The official case questions this role works: ${(CASE001_QMAP[r.n] ?? []).length} of the 61, taken from the tasks in README.md.`,
+        contains: [],
+      };
     case "chain-of-custody-log-template.md":
       return {
         purpose: "Log sheet for one evidence item, kept by the Evidence Custodian from download to final return.",
@@ -50,6 +59,78 @@ function fileInfo(f: string, r: Case001Role): { purpose: string; contains: strin
     default:
       return { purpose: "", contains: [] };
   }
+}
+
+const filesOf = (r: Case001Role) => {
+  if (!CASE001_QMAP[r.n] && r.n !== "01") return r.files;
+  const i = r.files.indexOf("evidence.md");
+  return [...r.files.slice(0, i + 1), "questions.md", ...r.files.slice(i + 1)];
+};
+
+function LeadMap({ nav }: { nav: (n: string) => void }) {
+  return (
+    <div>
+      <p className="text-sm leading-relaxed text-muted">
+        The Lead owns the complete answers document and keeps the question-to-owner map. This is that map: every one of the 61 official questions and the roles that work it, taken from each role&apos;s README.md tasks.
+      </p>
+      <ol className="mt-5 divide-y divide-border/50 rounded-xl border border-border/70">
+        {CASE001_QUESTIONS.map((t, i) => {
+          const q = i + 1;
+          const owners = Object.entries(CASE001_QMAP).filter(([, qs]) => qs.includes(q)).map(([n]) => n);
+          return (
+            <li key={q} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
+              <span className="w-9 shrink-0 text-right font-mono text-xs leading-relaxed text-accent">Q{q}</span>
+              <span className="min-w-0 text-sm leading-relaxed text-muted">
+                {t}
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  {owners.map((n) => (
+                    <button key={n} type="button" onClick={() => nav(n)} className="rounded-full border border-accent/30 px-2.5 py-0.5 font-mono text-[10px] text-accent hover:text-accent-2">
+                      {n} {CASE001_ROLES.find((x) => x.n === n)!.name.split(" ")[0]}
+                    </button>
+                  ))}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function Questions({ r, nav }: { r: Case001Role; nav: (n: string) => void }) {
+  const mine = CASE001_QMAP[r.n] ?? [];
+  const nameOf = (n: string) => CASE001_ROLES.find((x) => x.n === n)!;
+  const others = (q: number) => Object.entries(CASE001_QMAP).filter(([n, qs]) => n !== r.n && qs.includes(q)).map(([n]) => n);
+  return (
+    <div>
+      <p className="text-sm leading-relaxed text-muted">
+        {mine.length} of the 61 official questions are worked in this role. They come from the numbered tasks in this folder&apos;s README.md. Where another role works the same question, it is tagged, and the two roles answer it together.
+      </p>
+      <ol className="mt-5 divide-y divide-border/50 rounded-xl border border-border/70">
+        {mine.map((q) => {
+          const o = others(q);
+          return (
+            <li key={q} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
+              <span className="w-9 shrink-0 text-right font-mono text-xs leading-relaxed text-accent">Q{q}</span>
+              <span className="min-w-0 text-sm leading-relaxed text-muted">
+                {CASE001_QUESTIONS[q - 1]}
+                {o.length ? (
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    {o.map((n) => (
+                      <button key={n} type="button" onClick={() => nav(n)} className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] text-muted hover:border-accent/60 hover:text-accent-2">
+                        also {n} {nameOf(n).name.split(" ")[0]}
+                      </button>
+                    ))}
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
 }
 
 export function CaseExplorer() {
@@ -113,7 +194,7 @@ export function CaseExplorer() {
                   </div>
                   {isOpen ? (
                     <div className="ml-6 border-l border-border/60 pl-2">
-                      {r.files.map((f) => {
+                      {filesOf(r).map((f) => {
                         const a = sel.k === "file" && sel.n === r.n && sel.f === f;
                         return (
                           <button key={f} type="button" className={row(a)} onClick={() => pick({ k: "file", n: r.n, f })}>
@@ -134,7 +215,7 @@ export function CaseExplorer() {
       {/* Reader pane */}
       <div ref={pane} className="scroll-mt-52 lg:sticky lg:top-[170px] lg:self-start">
         <div className="max-h-none overflow-hidden rounded-2xl border border-accent/30 bg-[#151922]/70 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto">
-          <div className="space-y-6 p-5 sm:p-7" aria-live="polite">
+          <div className="space-y-6 p-5 sm:p-7" aria-live="polite" data-reader>
             {sel.k === "root" ? (
               <>
                 <Head path="Case-File-001/" kind="Folder" />
@@ -162,6 +243,19 @@ export function CaseExplorer() {
               <>
                 <Head path={`Case-File-001/${role.folder}/`} kind="Role folder" />
                 <p className="text-sm leading-relaxed text-foreground/90">{role.mission}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {[
+                    ["Tasks", String(role.tasks.length)],
+                    ["Questions", role.n === "01" ? "All 61" : CASE001_QMAP[role.n] ? `${CASE001_QMAP[role.n].length} of 61` : "None assigned"],
+                    ["Evidence", role.evidence.join(", ")],
+                    ["Files", String(filesOf(role).length)],
+                  ].map(([k, v]) => (
+                    <div key={k} className="rounded-xl border border-border/60 bg-[#0b1018]/60 p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{k}</p>
+                      <p className="mt-1 text-sm leading-snug text-foreground">{v}</p>
+                    </div>
+                  ))}
+                </div>
                 <div>
                   <p className={mono}>Tasks</p>
                   <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted">
@@ -172,8 +266,9 @@ export function CaseExplorer() {
                 </div>
                 <div>
                   <p className={mono}>Files in this folder</p>
+                  <p className="mt-2 text-[13px] text-muted">Open a file to read it in full, exactly as it is in the case repository.</p>
                   <div className="mt-3 space-y-2">
-                    {role.files.map((f) => (
+                    {filesOf(role).map((f) => (
                       <Item key={f} icon={f.startsWith("lead-only") ? "lock" : "file"} name={f} note={fileInfo(f, role).purpose} onClick={() => pick({ k: "file", n: role.n, f })} />
                     ))}
                   </div>
@@ -186,18 +281,56 @@ export function CaseExplorer() {
                   <>
                     <Head path={`${role.folder}/${sel.f}`} kind={info.locked ? "File (Lead only)" : "File"} />
                     <p className="text-sm leading-relaxed text-foreground/90">{info.purpose}</p>
-                    <div>
-                      <p className={mono}>{info.locked ? "About this file" : "What it contains"}</p>
-                      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
-                        {info.contains.map((c) => (
-                          <li key={c} className="flex gap-3"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" /><span>{c}</span></li>
-                        ))}
-                      </ul>
-                    </div>
+                    {(() => {
+                      const raw = CASE001_FILES[`${role.folder}/${sel.f}`];
+                      if (sel.f === "questions.md") {
+                        return (
+                          <div>
+                            <p className={mono}>Questions for this role</p>
+                            <div className="mt-4">{role.n === "01" ? <LeadMap nav={(n) => { openRole(n); pick({ k: "file", n, f: "questions.md" }); }} /> : <Questions r={role} nav={(n) => { openRole(n); pick({ k: "file", n, f: "questions.md" }); }} />}</div>
+                          </div>
+                        );
+                      }
+                      if (!raw) {
+                        return (
+                          <div>
+                            <p className={mono}>About this file</p>
+                            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+                              {info.contains.map((c) => (
+                                <li key={c} className="flex gap-3"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" /><span>{c}</span></li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      }
+                      const nav = (t: string) => {
+                        if (t.includes("README.md") && t.startsWith("..")) pick({ k: "rootreadme" });
+                        else if (t.startsWith("lead-only")) pick({ k: "file", n: role.n, f: t });
+                        else pick({ k: "file", n: role.n, f: t.replace(/^\.\//, "") });
+                      };
+                      return (
+                        <div>
+                          <p className={mono}>Full file</p>
+                          <div className="mt-4">
+                            {sel.f.endsWith(".csv") ? (
+                              <div className="space-y-4">
+                                <p className="text-sm text-muted">A CSV sheet with a header row only. The team fills it in as the master timeline. Columns:</p>
+                                <div className="overflow-x-auto rounded-xl border border-border/70">
+                                  <table className="min-w-max border-collapse text-left"><thead><tr className="bg-white/5">{raw.trim().split(",").map((h) => <th key={h} className="px-3 py-2 font-mono text-[11px] font-medium text-accent">{h}</th>)}</tr></thead></table>
+                                </div>
+                                <pre className="overflow-x-auto rounded-xl border border-border/70 bg-[#0b1018]/90 p-4 font-mono text-[12px] leading-6 text-foreground/90">{raw.trim()}</pre>
+                              </div>
+                            ) : (
+                              <CaseMd src={raw} nav={nav} />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <div>
                       <p className={mono}>Other files in this folder</p>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {role.files.filter((f) => f !== sel.f).map((f) => (
+                        {filesOf(role).filter((f) => f !== sel.f).map((f) => (
                           <button key={f} type="button" onClick={() => pick({ k: "file", n: role.n, f })} className="break-all rounded-full border border-border px-3 py-1 text-left font-mono text-[11px] text-muted hover:border-accent/60 hover:text-accent-2">{f}</button>
                         ))}
                         <button type="button" onClick={() => pick({ k: "role", n: role.n })} className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 px-3 py-1 font-mono text-[11px] text-accent hover:text-accent-2"><ArrowLeft className="h-3 w-3" />Role folder</button>

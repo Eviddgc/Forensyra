@@ -3,6 +3,8 @@ import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
 import { CaseSectionNav } from "@/components/case-section-nav";
 import { CaseExplorer } from "@/components/case-explorer";
+import { CASE001_QMAP } from "@/lib/case001-qmap";
+import { CASE001_ROLES } from "@/lib/case001-roles";
 import { CopyButton } from "@/components/copy-button";
 import { CASE001_DOWNLOADS, CASE001_QUESTIONS } from "@/lib/case001-data";
 
@@ -168,6 +170,50 @@ export function CaseFileFull() {
         <SectionHead id="sec-roles" kicker="The 13 roles and their folders" title="One folder per role">
           Every role owns one folder. Click any folder or file in the explorer and its details open beside it: what it is for and what it contains.
         </SectionHead>
+        <Reveal>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className={`${card} p-5 sm:p-6`}>
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">How work moves</p>
+              <ol className="mt-4 space-y-0">
+                {[
+                  ["Evidence Custodian", "Downloads from NIST, verifies SHA-1, keeps read-only masters, issues working copies and logs every transfer."],
+                  ["The 13 roles", "Analyse their working copies, answer their assigned questions and write their report section."],
+                  ["Timeline and Reporting Analyst", "Merges every role's submission into the master timeline and the final report."],
+                  ["Lead Forensic Investigator", "Runs the review, resolves conflicts and signs off the final report."],
+                  ["60-minute review", "Each role defends its findings against the evidence."],
+                ].map(([t, d], i, a) => (
+                  <li key={t} className="flex gap-4">
+                    <div className="flex flex-col items-center">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-accent/10 font-mono text-xs text-accent-2">{i + 1}</span>
+                      {i < a.length - 1 ? <span className="my-1 w-px flex-1 bg-border-gold/40" /> : null}
+                    </div>
+                    <div className="pb-5">
+                      <p className="text-sm font-medium text-foreground">{t}</p>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{d}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className={`${card} p-5 sm:p-6`}>
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Official questions by role</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-muted">Questions each role works, from its README tasks. Some are shared. The Lead owns the complete answers.</p>
+              <ul className="mt-4 space-y-2.5">
+                {CASE001_ROLES.filter((r) => CASE001_QMAP[r.n]).map((r) => {
+                  const n = CASE001_QMAP[r.n].length;
+                  return (
+                    <li key={r.n} className="grid grid-cols-[minmax(0,9.5rem)_1fr_1.75rem] items-center gap-3 text-[12px] sm:grid-cols-[minmax(0,12rem)_1fr_1.75rem]">
+                      <span className="truncate text-muted"><span className="font-mono text-accent">{r.n}</span> {r.name}</span>
+                      <span className="h-2 overflow-hidden rounded-full bg-white/5"><span className="block h-full rounded-full bg-gradient-to-r from-accent/70 to-accent-2" style={{ width: `${Math.max((n / 61) * 100, 3)}%` }} /></span>
+                      <span className="text-right font-mono text-foreground">{n}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-4 text-[12px] text-muted">Roles 02, 03 and 12 have no questions assigned in their README.</p>
+            </div>
+          </div>
+        </Reveal>
         <Reveal>
           <CaseExplorer />
         </Reveal>
