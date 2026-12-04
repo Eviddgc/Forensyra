@@ -1,26 +1,11 @@
 import { ArrowDown, ArrowRight, ChevronDown, Download, ExternalLink, FileText, Folder, Lock } from "lucide-react";
 import { Container } from "@/components/container";
 import { Reveal } from "@/components/reveal";
+import { CaseSectionNav } from "@/components/case-section-nav";
+import { FolderControls } from "@/components/folder-controls";
 import { CopyButton } from "@/components/copy-button";
 import { CASE001_DOWNLOADS, CASE001_QUESTIONS } from "@/lib/case001-data";
-
-type Role = { n: string; name: string; folder: string; files: string[]; drives: boolean };
-
-const ROLES: Role[] = [
-  { n: "01", name: "Lead Forensic Investigator", folder: "01 - Lead Forensic Investigator", files: ["README.md", "evidence.md", "lead-only-answer-key-and-hints.md"], drives: true },
-  { n: "02", name: "Coordinator & Operations Coordinator", folder: "02 - Coordinator & Operations Coordinator", files: ["README.md", "evidence.md"], drives: true },
-  { n: "03", name: "Legal & Digital Evidence Advisor", folder: "03 - Legal & Digital Evidence Advisor", files: ["README.md", "evidence.md"], drives: true },
-  { n: "04", name: "Evidence Custodian & Chain-of-Custody Lead", folder: "04 - Evidence Custodian & Chain-of-Custody Lead", files: ["README.md", "evidence.md", "chain-of-custody-log-template.md"], drives: true },
-  { n: "05", name: "Endpoint Forensics Analyst", folder: "05 - Endpoint Forensics Analyst", files: ["README.md", "evidence.md"], drives: true },
-  { n: "06", name: "Network Forensics Analyst", folder: "06 - Network Forensics Analyst", files: ["README.md", "evidence.md"], drives: false },
-  { n: "07", name: "Memory & Malware Analysis Analyst", folder: "07 - Memory & Malware Analysis Analyst", files: ["README.md", "evidence.md"], drives: false },
-  { n: "08", name: "Threat Intelligence & OSINT Analyst", folder: "08 - Threat Intelligence & OSINT Analyst", files: ["README.md", "evidence.md"], drives: true },
-  { n: "09", name: "Timeline & Forensic Reporting Analyst", folder: "09 - Timeline & Forensic Reporting Analyst", files: ["README.md", "evidence.md", "timeline-template.csv"], drives: true },
-  { n: "10", name: "Cloud Forensics Analyst", folder: "10 - Cloud Forensics Analyst", files: ["README.md", "evidence.md"], drives: false },
-  { n: "11", name: "Multimedia Forensics Analyst", folder: "11 - Multimedia Forensics Analyst", files: ["README.md", "evidence.md"], drives: false },
-  { n: "12", name: "AI Forensics & AI Security Analyst", folder: "12 - AI Forensics & AI Security Analyst", files: ["README.md", "evidence.md"], drives: false },
-  { n: "13", name: "Mobile Device Forensics Analyst", folder: "13 - Mobile Device Forensics Analyst", files: ["README.md", "evidence.md"], drives: false },
-];
+import { CASE001_ROLES, type Case001Role } from "@/lib/case001-roles";
 
 const EVIDENCE = [
   { tag: "PC", title: "Personal computer", detail: "Windows 7 Ultimate SP1 virtual machine, NTFS, 20 GB HDD, 2 GB RAM, IP 10.11.11.129. Acquired with FTK Imager / EnCase." },
@@ -34,14 +19,6 @@ const STAGES = [
   { stage: "Stage 1", focus: "Acquisition, hashing, chain of custody; endpoint and media deep-dives begin", output: "Verified evidence store; each role's artefact notes" },
   { stage: "Stage 2", focus: "Cross-artefact correlation: e-mail + cloud + USB + CD; deleted-data recovery; anti-forensics", output: "Role finding reports (template in each folder)" },
   { stage: "Stage 3", focus: "Master timeline, visual summary, final report, 60-minute review where every role defends its findings", output: "Final case report + timeline + diagram" },
-];
-
-const TIMELINE = [
-  { t: "Onboarding", d: "Case briefing and task assignment" },
-  { t: "Stage 1", d: "Acquisition, hashing, endpoint analysis" },
-  { t: "Stage 2", d: "Cross-artefact correlation" },
-  { t: "Stage 3", d: "Timeline, report, review" },
-  { t: "Closing review", d: "60 minutes: each role defends its findings" },
 ];
 
 const FLOW = [
@@ -69,11 +46,12 @@ const POLICIES = [
   "All storage devices (HDD, SSD, USB memory stick, CD/DVD) are forbidden under the Security Checkpoint rules.",
 ];
 
-function SectionHead({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
+function SectionHead({ id, kicker, title, children }: { id: string; kicker: string; title: string; children?: React.ReactNode }) {
   return (
     <Reveal>
+      <span id={id} className="block scroll-mt-52" />
       <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">{kicker}</p>
-      <h2 id={kicker.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="font-display mt-2 scroll-mt-28 text-2xl font-medium text-foreground sm:text-3xl">
+      <h2 className="font-display mt-2 text-2xl font-medium text-foreground sm:text-3xl">
         {title}
       </h2>
       {children ? <div className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{children}</div> : null}
@@ -83,25 +61,66 @@ function SectionHead({ kicker, title, children }: { kicker: string; title: strin
 
 const card = "rounded-2xl border border-[#d4af5f]/25 bg-[#151922]/50";
 
-function RoleCard({ r }: { r: Role }) {
+const FILE_NOTE: Record<string, (r: Case001Role) => string> = {
+  "README.md": (r) => `The role brief: mission, ${r.tasks.length} tasks mapped to the official case questions, stage plan and the report section template to fill in.`,
+  "evidence.md": (r) => `Evidence manifest: the official NIST download links and SHA-1 hashes for the images this role needs (${r.evidence.join(", ")}).`,
+  "chain-of-custody-log-template.md": () => "Log sheet for one evidence item: published and verified SHA-1, then a row for every transfer, issue and return.",
+  "timeline-template.csv": () => "Master timeline sheet. Columns: datetime_utc, source_timezone, event, source_artefact, owning_role, confidence, notes.",
+  "lead-only-answer-key-and-hints.md": () => "Held by the Lead only. NIST's published hints and the official answer key, opened after the final report and closing review.",
+};
+
+function RoleFolder({ r, open }: { r: Case001Role; open?: boolean }) {
   return (
-    <div className={`${card} flex min-w-0 items-start gap-4 overflow-hidden p-5`}>
-      <span className="font-mono text-sm text-accent">{r.n}</span>
-      <div className="min-w-0">
-        <p className="font-display text-base leading-snug text-foreground">{r.name}</p>
-        <p className="mt-1 truncate font-mono text-[11px] text-muted">{r.folder}/</p>
+    <details data-role-folder open={open} className="group rounded-2xl border border-[#d4af5f]/25 bg-[#151922]/50 open:border-accent/40">
+      <summary className="flex cursor-pointer list-none items-start gap-4 p-5">
+        <Folder className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[11px] text-accent">{r.n}</p>
+          <p className="font-display text-base leading-snug text-foreground">{r.name}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{r.mission}</p>
+        </div>
+        <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted transition group-open:rotate-180" />
+      </summary>
+      <div className="space-y-6 border-t border-border/60 p-5">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Tasks</p>
+          <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted">
+            {r.tasks.map((t, i) => (
+              <li key={i} className="flex gap-3"><span className="w-4 shrink-0 text-right font-mono text-xs text-accent">{i + 1}</span><span>{t}</span></li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Inside the folder</p>
+          <div className="mt-3 overflow-hidden rounded-xl border border-border/70 bg-[#0b1018]/80 p-4 font-mono text-[12px] leading-6">
+            <p className="flex items-center gap-2 break-words text-foreground"><Folder className="h-4 w-4 shrink-0 text-accent" />{r.folder}/</p>
+            <ul className="mt-1 space-y-2.5 border-l border-border/60 pl-4">
+              {r.files.map((f) => (
+                <li key={f}>
+                  <p className="flex items-center gap-2 text-foreground">
+                    {f.startsWith("lead-only") ? <Lock className="h-3.5 w-3.5 shrink-0 text-accent" /> : <FileText className="h-3.5 w-3.5 shrink-0 text-muted" />}
+                    <span className="break-all">{f}</span>
+                  </p>
+                  <p className="mt-0.5 pl-[22px] font-sans text-[13px] leading-relaxed text-muted">{FILE_NOTE[f]?.(r) ?? ""}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
-    </div>
+    </details>
   );
 }
 
 /** The full Case File 001 page: an elevated version of the case README. */
 export function CaseFileFull() {
-  const drives = ROLES.filter((r) => r.drives);
-  const supports = ROLES.filter((r) => !r.drives);
+  const drives = CASE001_ROLES.filter((r) => r.drives);
+  const supports = CASE001_ROLES.filter((r) => !r.drives);
 
   return (
-    <Container variant="wide" className="space-y-20 overflow-x-hidden py-12 sm:py-16">
+    <Container variant="wide" className="space-y-20 py-8 sm:py-10">
+      <CaseSectionNav />
+
       {/* Case header */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal>
@@ -130,7 +149,7 @@ export function CaseFileFull() {
 
       {/* The case */}
       <section className="space-y-6">
-        <SectionHead kicker="The case" title="Who, what, and the task" />
+        <SectionHead id="sec-case" kicker="The case" title="Who, what, and the task" />
         <Reveal>
           <p className="max-w-3xl text-base leading-relaxed text-muted">
             A manager at a technology company (&lsquo;Iaman Informant&rsquo;) accepted money from a rival company&apos;s employee
@@ -158,10 +177,10 @@ export function CaseFileFull() {
 
       {/* Start here */}
       <section className="space-y-6">
-        <SectionHead kicker="Start here" title="Day one, in this order" />
+        <SectionHead id="sec-start" kicker="Start here" title="Day one, in this order" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
-            "Read the case, then open your role folder (see the folder structure below).",
+            "Read the case, then open your role folder (see the role folders below).",
             "Get your evidence through the Evidence Custodian. Verify the SHA-1 against the table below before you analyse anything, then log it.",
             "Work on copies only. Post your first notes in your role folder before Stage 2 begins.",
           ].map((t, i) => (
@@ -177,7 +196,7 @@ export function CaseFileFull() {
 
       {/* Evidence */}
       <section className="space-y-6">
-        <SectionHead kicker="Evidence" title="What the team investigates" />
+        <SectionHead id="sec-evidence" kicker="Evidence" title="What the team investigates" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {EVIDENCE.map((e, i) => (
             <Reveal key={e.tag} delay={i * 50}>
@@ -198,67 +217,46 @@ export function CaseFileFull() {
         </Reveal>
       </section>
 
-      {/* Roles */}
+      {/* Roles and folders */}
       <section className="space-y-6">
-        <SectionHead kicker="The 13 roles" title="Who does what">
-          Each role owns one folder with a README (mission, tasks mapped to the official case questions, stage plan, deliverables) and
-          an evidence manifest (exact official download links and SHA-1 hashes for the images that role needs).
+        <SectionHead id="sec-roles" kicker="The 13 roles and their folders" title="One folder per role">
+          Every role owns one folder. Open a folder to see its tasks and what each file inside it is for. The seven roles that drive the
+          case come first, then the six supporting roles.
         </SectionHead>
         <Reveal>
-          <h3 className="font-display text-lg text-foreground">Roles that drive the case</h3>
-          <p className="mt-1 text-sm text-muted">The evidence is disk and removable media, so these seven carry the investigation.</p>
+          <div className="overflow-hidden rounded-2xl border border-border-gold/40 bg-[#0b1018]/80 p-5 font-mono text-[12.5px] leading-6 sm:p-6">
+            <p className="flex items-center gap-2 text-foreground"><Folder className="h-4 w-4 text-accent" />Case-File-001/</p>
+            <ul className="mt-1 space-y-0.5 border-l border-border/70 pl-4 text-muted">
+              <li className="flex items-center gap-2"><FileText className="h-3.5 w-3.5 shrink-0" />README.md <span className="font-sans text-[12px]">the case page you are reading</span></li>
+              <li className="flex items-center gap-2"><Folder className="h-3.5 w-3.5 shrink-0" />assets/ <span className="font-sans text-[12px]">the FORENSYRA logo</span></li>
+              <li className="flex items-center gap-2"><Folder className="h-3.5 w-3.5 shrink-0 text-accent" />01 to 13 <span className="font-sans text-[12px]">one folder per role, below</span></li>
+            </ul>
+          </div>
         </Reveal>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {drives.map((r) => <RoleCard key={r.n} r={r} />)}
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 className="font-display text-lg text-foreground">Roles that drive the case</h3>
+              <p className="mt-1 text-sm text-muted">The evidence is disk and removable media, so these seven carry the investigation.</p>
+            </div>
+            <FolderControls />
+          </div>
+        </Reveal>
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+          {drives.map((r, i) => <RoleFolder key={r.n} r={r} open={i === 0} />)}
         </div>
         <Reveal>
           <h3 className="font-display pt-4 text-lg text-foreground">Supporting roles</h3>
           <p className="mt-1 text-sm text-muted">Each works the artefacts that exist on the disk and says what its specialty would add in a live case.</p>
         </Reveal>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {supports.map((r) => <RoleCard key={r.n} r={r} />)}
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+          {supports.map((r) => <RoleFolder key={r.n} r={r} />)}
         </div>
-      </section>
-
-      {/* Folder structure */}
-      <section className="space-y-6">
-        <SectionHead kicker="Folder structure" title="How the case file is organised">
-          One folder per role, thirteen in all. Each holds the role README and its evidence manifest. A few add a template.
-        </SectionHead>
-        <Reveal>
-          <div className="overflow-x-auto rounded-2xl border border-border-gold/40 bg-[#0b1018]/80 p-5 font-mono text-[12.5px] leading-6 sm:p-7">
-            <p className="flex items-center gap-2 text-foreground"><Folder className="h-4 w-4 text-accent" />Case-File-001/</p>
-            <ul className="mt-1 border-l border-border/70 pl-4">
-              <li className="flex items-center gap-2 text-muted"><FileText className="h-3.5 w-3.5" />README.md</li>
-              <li className="flex items-center gap-2 text-muted"><Folder className="h-3.5 w-3.5" />assets/</li>
-              {ROLES.map((r) => (
-                <li key={r.n} className="mt-2">
-                  <p className="flex items-center gap-2 whitespace-nowrap text-foreground">
-                    <Folder className="h-4 w-4 text-accent" />
-                    {r.folder}/
-                    <span className={`rounded-full border px-2 py-px text-[9px] uppercase tracking-[0.16em] ${r.drives ? "border-accent/40 text-accent-2" : "border-border text-muted"}`}>
-                      {r.drives ? "drives" : "supporting"}
-                    </span>
-                  </p>
-                  <ul className="ml-2 border-l border-border/50 pl-4">
-                    {r.files.map((f) => (
-                      <li key={f} className="flex items-center gap-2 whitespace-nowrap text-muted">
-                        {f.startsWith("lead-only") ? <Lock className="h-3.5 w-3.5 text-accent" /> : <FileText className="h-3.5 w-3.5" />}
-                        {f}
-                        {f.startsWith("lead-only") ? <span className="text-[9px] uppercase tracking-[0.16em] text-accent">Lead only</span> : null}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
       </section>
 
       {/* Downloads */}
       <section className="space-y-6">
-        <SectionHead kicker="Official evidence downloads and hashes" title="Verify every file before use">
+        <SectionHead id="sec-downloads" kicker="Official evidence downloads and hashes" title="Verify every file before use">
           Evidence images are not hosted on this site. Download them from the official NIST source and verify every file&apos;s SHA-1
           before use. The Evidence Custodian logs each verification in the chain-of-custody records.
         </SectionHead>
@@ -300,7 +298,7 @@ export function CaseFileFull() {
 
       {/* Questions */}
       <section className="space-y-6">
-        <SectionHead kicker="The official question list" title="61 questions">
+        <SectionHead id="sec-questions" kicker="The official question list" title="61 questions">
           These are the case questions published with the dataset. Roles answer the subset assigned in their folder README; the Lead
           owns the complete answers document. NIST&apos;s published hints and the official answer key are held by the Lead only, so the
           team works from the evidence first.
@@ -325,7 +323,7 @@ export function CaseFileFull() {
 
       {/* Plan and pace */}
       <section className="space-y-8">
-        <SectionHead kicker="Plan and pace" title="Three stages, no calendar">
+        <SectionHead id="sec-plan" kicker="Plan and pace" title="Three stages, no calendar">
           The case is self-paced. There are no fixed dates and no deadlines: the team works at its own pace and quality comes first.
           The stages set the order of work, not a calendar.
         </SectionHead>
@@ -342,20 +340,6 @@ export function CaseFileFull() {
             </Reveal>
           ))}
         </div>
-
-        <Reveal>
-          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">Stage timeline</p>
-          <ol className="relative mt-5 grid gap-6 md:grid-cols-5 md:gap-3">
-            <span aria-hidden="true" className="absolute left-[7px] top-2 hidden h-[calc(100%-1rem)] w-px bg-gradient-to-b from-accent/60 to-transparent max-md:block md:left-0 md:right-0 md:top-[7px] md:h-px md:w-full md:bg-gradient-to-r" />
-            {TIMELINE.map((t) => (
-              <li key={t.t} className="relative pl-7 md:pl-0 md:pt-7">
-                <span className="absolute left-0 top-1 h-3.5 w-3.5 rounded-full border-2 border-accent bg-background md:top-0" />
-                <p className="font-display text-base text-foreground">{t.t}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{t.d}</p>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
 
         <Reveal>
           <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">How evidence moves</p>
@@ -380,7 +364,7 @@ export function CaseFileFull() {
 
       {/* Ground rules */}
       <section className="space-y-6">
-        <SectionHead kicker="Ground rules" title="How the team works" />
+        <SectionHead id="sec-rules" kicker="Ground rules" title="How the team works" />
         <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {RULES.map((r, i) => (
             <Reveal key={i} delay={i * 50}>
@@ -395,7 +379,7 @@ export function CaseFileFull() {
 
       {/* Policies */}
       <section className="space-y-6">
-        <SectionHead kicker="Company security policies" title="What the suspect violated" />
+        <SectionHead id="sec-policies" kicker="Company security policies" title="What the suspect violated" />
         <Reveal>
           <ol className="max-w-3xl space-y-2 text-sm leading-relaxed text-muted">
             {POLICIES.map((p, i) => (
