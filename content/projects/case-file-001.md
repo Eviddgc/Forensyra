@@ -4,7 +4,7 @@ description: "Our flagship project: a complete insider-threat investigation buil
 date: 2026-10-10
 updated: 2026-12-04
 order: 1
-status: "Starts 15 Jan 2027"
+status: "Active · self-paced"
 caseType: "Real evidence · Simulation"
 pinned: true
 tags: ["Real evidence", "Simulation", "Disk", "USB", "CD", "Insider threat"]
@@ -150,13 +150,13 @@ Supporting in this case
 
 ## Plan
 
-The case starts on 15 January 2027 and the report target is 22 January 2027. These are targets, not hard deadlines: the team works at its own pace and quality comes first.
+The case is active and self-paced: there are no fixed dates and no deadlines. The stages set the order of work, and quality comes first.
 
-- **15 January 2027** — team onboarding: case briefing and task assignment
+- **Onboarding** — team briefing and task assignment
 - **Stage 1** — acquisition, hashing and endpoint analysis
 - **Stage 2** — cross-artefact correlation across USB, CD, email and cloud evidence
 - **Stage 3** — timeline, reporting and review
-- **22 January 2027** — final report target, followed by a 60-minute closing review where each role defends its findings
+- **Closing review** — a 60-minute session after the final report, where each role defends its findings
 
 ## Output
 
