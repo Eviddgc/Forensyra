@@ -43,6 +43,13 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
 
   useEffect(() => {
     if (!open) return;
+    // Warm the hidden page while the visitor types, so a correct key opens it at once
+    // even on a slow connection.
+    try {
+      router.prefetch(UNLOCKED_PATH);
+    } catch {
+      /* prefetch is a hint only */
+    }
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => inputRef.current?.focus(), 60);
@@ -55,7 +62,7 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
       window.clearTimeout(t);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, close]);
+  }, [open, close, router]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,14 +70,32 @@ export function CaseUnlock({ className, label = "Unlock the case file" }: { clas
     const digits = value.length === 3 ? `0${value}` : value;
     if (digits.length === 4 && validCodes().includes(digits)) {
       setPhase("granted");
-      if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) playReveal();
+      // Open the case first, celebrate second: mark the unlock and schedule the
+      // navigation before anything that could throw on a real device.
       try {
         sessionStorage.setItem(UNLOCK_KEY, "1");
       } catch {
         /* private mode: the page still opens for this visit */
       }
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      window.setTimeout(() => router.push(UNLOCKED_PATH), reduced ? 900 : REVEAL_MS - 250);
+      const navDelay = reduced ? 900 : REVEAL_MS - 250;
+      window.setTimeout(() => {
+        try {
+          router.push(UNLOCKED_PATH);
+        } catch {
+          window.location.assign(UNLOCKED_PATH);
+        }
+      }, navDelay);
+      // Safety net: if the client navigation stalls or fails (slow or flaky
+      // network), force a full load so the case file always opens on its own.
+      window.setTimeout(() => {
+        if (window.location.pathname !== UNLOCKED_PATH) window.location.assign(UNLOCKED_PATH);
+      }, navDelay + 5000);
+      try {
+        if (!reduced) playReveal();
+      } catch {
+        /* sound is optional and must never block the unlock */
+      }
       return;
     }
     setPhase("denied");
