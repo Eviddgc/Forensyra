@@ -48,6 +48,7 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
+  verification: { google: "VKuZj2qL3v-NMsjc0n5ko4LMaCFLKxGIWD_C1bWJnVA" },
   authors: [{ name: site.name, url: site.url }],
   openGraph: {
     type: "website",
