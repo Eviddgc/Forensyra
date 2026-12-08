@@ -880,6 +880,7 @@ export function TerminalPlayground() {
   const [proofs, setProofs] = useState<Proofs>({});
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showTour, setShowTour] = useState(false);
+  const tourPendingRef = useRef(false);
   const [card, setCard] = useState<CardData | null>(null);
   const [playerName, setPlayerName] = useState("");
   const codeRef = useRef<string>("");
@@ -938,7 +939,7 @@ export function TerminalPlayground() {
       setHintsUsed(storageGet<number>(STORAGE.hints, 0));
       setPlayerName(storageGet<string>(STORAGE.name, ""));
       codeRef.current = storageGet<string>(STORAGE.code, "");
-      if (!storageGet<boolean>(STORAGE.tour, false)) setShowTour(true);
+      tourPendingRef.current = !storageGet<boolean>(STORAGE.tour, false);
       setStats(storageGet<{ best: number; drills: number }>(STORAGE.typing, { best: 0, drills: 0 }));
     });
     return () => window.cancelAnimationFrame(frame);
@@ -2047,6 +2048,13 @@ export function TerminalPlayground() {
     runRef.current = runCommand;
   }, [runCommand]);
 
+  function maybeStartTour(e: React.PointerEvent) {
+    if (!tourPendingRef.current || showTour) return;
+    tourPendingRef.current = false;
+    e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur();
+    setShowTour(true);
+  }
   function closeTour() {
     setShowTour(false);
     storageSet(STORAGE.tour, true);
@@ -2139,6 +2147,8 @@ export function TerminalPlayground() {
   return (
     <div
       id="fx-terminal"
+      data-tour="window"
+      onPointerDownCapture={maybeStartTour}
       className="relative overflow-hidden rounded-2xl border border-border-gold/50 bg-[#0a0b10] shadow-[0_40px_80px_-40px] shadow-black/90"
     >
       {showTour ? <Tour onClose={closeTour} /> : null}
@@ -2153,7 +2163,7 @@ export function TerminalPlayground() {
           </span>
           <span className="sm:hidden">forensyra shell</span>
         </span>
-        <span className="ml-auto shrink-0 font-mono text-[10px] whitespace-nowrap text-muted/60">
+        <span data-tour="badges" className="ml-auto shrink-0 rounded px-1 font-mono text-[10px] whitespace-nowrap text-muted/60">
           {badges.length}/{BADGES.length} badges
         </span>
       </div>
@@ -2219,6 +2229,7 @@ export function TerminalPlayground() {
       ) : null}
 
       <form
+        data-tour="input"
         onSubmit={(event) => {
           event.preventDefault();
           const submitted = value;
@@ -2291,6 +2302,7 @@ export function TerminalPlayground() {
       </form>
 
       <div
+        data-tour="keys"
         className="border-t border-border/60 bg-background/50 px-3 py-2 sm:hidden"
         aria-label="Quick keys"
       >
@@ -2333,7 +2345,7 @@ export function TerminalPlayground() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/40 px-4 py-3">
+      <div data-tour="chips" className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/40 px-4 py-3">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted/70">
           try
         </span>
@@ -2342,6 +2354,7 @@ export function TerminalPlayground() {
             <button
               key={chip}
               type="button"
+              data-tour={`chip-${chip}`}
               onClick={() => {
                 setValue("");
                 void runCommand(chip);
