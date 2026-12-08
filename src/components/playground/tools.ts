@@ -80,3 +80,32 @@ export function epochConvert(input: string): string[] | null {
     `unix  ${Math.floor(date.getTime() / 1000)}`,
   ];
 }
+
+/** Windows FILETIME (100ns ticks since 1601) to rows. */
+export function filetimeConvert(input: string): string[] | null {
+  if (!/^\d{15,19}$/.test(input.trim())) return null;
+  const ms = Number(BigInt(input.trim()) / BigInt(10000)) - 11644473600000;
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return null;
+  return epochConvert(String(Math.floor(ms / 1000)));
+}
+
+/** Lowest bit of one channel from a list of numbers (triples when channel is set). */
+export function lsbBits(numbers: number[], channel: number): string {
+  return numbers.filter((_, i) => i % 3 === channel - 1).map((n) => String(n & 1)).join("");
+}
+
+export function binDecode(bits: string): string | null {
+  const clean = bits.replace(/[^01]/g, "");
+  if (clean.length < 8) return null;
+  let out = "";
+  for (let i = 0; i + 8 <= clean.length; i += 8) out += String.fromCharCode(parseInt(clean.slice(i, i + 8), 2));
+  return out;
+}
+
+export function xorHex(keyHex: string, dataHex: string): string | null {
+  const key = parseHexBytes(keyHex);
+  const data = parseHexBytes(dataHex);
+  if (!key || !data || key.length === 0) return null;
+  return data.map((b, i) => String.fromCharCode(b ^ key[i % key.length])).join("");
+}

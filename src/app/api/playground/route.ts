@@ -6,21 +6,29 @@ import { EVIDENCE, HASHES, HINTS } from "@/lib/playground-data";
  *
  * The browser never receives answers. Evidence text, the salted SHA-256 answer
  * hashes and the hints live only in src/lib/playground-data.ts (server bundle).
- * Ops: evidence, submit, hint, board-get, board-post.
+ * Ops: evidence, submit, hint, score, board, newsave, resume.
  *
  * Stateless: a correct answer returns a proof token (HMAC of mission and stage).
  * Later evidence files and the final case demand the earlier proofs.
  *
  * Environment (all optional):
  *   PLAYGROUND_SECRET            HMAC key for proof tokens
- *   UPSTASH_REDIS_REST_URL/TOKEN free Redis for the global leaderboard
+ *   UPSTASH_REDIS_REST_URL/TOKEN free Redis for leaderboard and resume saves
+ *
+ * Resume saves: a short code points to server-held progress (proofs, hints,
+ * name). Progress is written by this route on every correct answer and hint,
+ * so it can be neither forged nor rolled back by the client. Without Redis
+ * (local dev) an in-memory map stands in.
  */
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const SECRET = process.env.PLAYGROUND_SECRET ?? "forensyra-playground-v1-default-secret";
-const STAGE_POINTS = 100;
+const LEVEL_OF: Record<string, number> = { m1: 1, m2: 1, m3: 2, m4: 2, m5: 3, m6: 3, m7: 4, m8: 4, m9: 5, m10: 5 };
+const LEVEL_POINTS = [50, 100, 150, 200, 300];
+const SAVE_TTL = 60 * 60 * 24 * 90;
+const memSaves = new Map<string, string>();
 const FINAL_POINTS = 500;
 const HINT_COST = 25;
 const MAX_BODY = 8_000;
@@ -69,7 +77,7 @@ function totalScore(proofs: Proofs, hints: number): { score: number; complete: b
   for (const [m, stages] of Object.entries(HASHES)) {
     if (m === "ctf") continue;
     stages.forEach((_, i) => {
-      if (validProof(m, i + 1, proofs?.[m]?.[i])) score += STAGE_POINTS;
+      if (validProof(m, i + 1, proofs?.[m]?.[i])) score += LEVEL_POINTS[(LEVEL_OF[m] ?? 1) - 1];
       else complete = false;
     });
   }
@@ -92,6 +100,66 @@ async function redis(command: Array<string | number>): Promise<unknown> {
   if (!res.ok) return null;
   const data = (await res.json()) as { result?: unknown };
   return data.result ?? null;
+}
+
+const resumeHits = new Map<string, number[]>();
+function resumeLimited(ip: string): boolean {
+  const now = Date.now();
+  const list = (resumeHits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW);
+  list.push(now);
+  resumeHits.set(ip, list);
+  if (resumeHits.size > 5000) resumeHits.clear();
+  return list.length > 10;
+}
+
+interface SaveState {
+  name: string;
+  proofs: Proofs;
+  hints: number;
+  ts: number;
+}
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function newCode(): string {
+  const bytes = crypto.randomBytes(8);
+  const chars = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+  return `${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+function normCode(input: unknown): string | null {
+  const raw = String(input ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (raw.length !== 8 || ![...raw].every((c) => CODE_ALPHABET.includes(c))) return null;
+  return `${raw.slice(0, 4)}-${raw.slice(4)}`;
+}
+async function loadSave(code: string | null): Promise<SaveState | null> {
+  if (!code) return null;
+  const key = `fx:save:${code}`;
+  const raw = process.env.UPSTASH_REDIS_REST_URL ? ((await redis(["GET", key])) as string | null) : (memSaves.get(key) ?? null);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as SaveState;
+  } catch {
+    return null;
+  }
+}
+async function storeSave(code: string, state: SaveState): Promise<void> {
+  const key = `fx:save:${code}`;
+  const value = JSON.stringify({ ...state, ts: Date.now() });
+  if (process.env.UPSTASH_REDIS_REST_URL) await redis(["SET", key, value, "EX", SAVE_TTL]);
+  else memSaves.set(key, value);
+}
+function cleanProofs(input: Proofs): Proofs {
+  const out: Proofs = {};
+  for (const [m, stages] of Object.entries(HASHES)) {
+    const list: string[] = [];
+    for (let i = 0; i < stages.length; i++) {
+      if (!validProof(m, i + 1, input?.[m]?.[i])) break;
+      list.push(input[m][i]);
+    }
+    if (list.length) out[m] = list;
+  }
+  return out;
+}
+function cleanName(v: unknown): string {
+  return String(v ?? "").replace(/[^A-Za-z0-9 _.-]/g, "").trim().slice(0, 20);
 }
 
 export async function POST(request: Request) {
@@ -130,7 +198,7 @@ export async function POST(request: Request) {
       return json({ ok: false, error: "earlier stage not cleared" }, 403);
     }
     if (mission === "ctf") {
-      const need = ["m1", "m2", "m3", "m4", "m5"];
+      const need = Object.keys(LEVEL_OF);
       if (!need.every((m) => HASHES[m].every((_, i) => hasProof(proofs, `${m}.${i + 1}`)))) {
         return json({ ok: false, error: "close missions m1 to m5 first" }, 403);
       }
@@ -139,7 +207,16 @@ export async function POST(request: Request) {
     const { salt, hashes } = stages[stage - 1];
     const ok = hashes.includes(sha(`${salt}:${answer}`));
     if (!ok) return json({ ok: false });
-    return json({ ok: true, proof: proofFor(mission, stage), stages: stages.length });
+    const proof = proofFor(mission, stage);
+    const code = normCode(body.code);
+    const saved = await loadSave(code);
+    if (code && saved) {
+      const list = [...(saved.proofs[mission] ?? [])];
+      list[stage - 1] = proof;
+      saved.proofs[mission] = list;
+      await storeSave(code, saved);
+    }
+    return json({ ok: true, proof, stages: stages.length, saved: Boolean(saved) });
   }
 
   if (op === "hint") {
@@ -151,16 +228,47 @@ export async function POST(request: Request) {
     if (!set || !Number.isInteger(level) || level < 1 || level > set.length) {
       return json({ ok: false, error: "no more hints" }, 404);
     }
-    return json({ ok: true, hint: set[level - 1], cost: HINT_COST, remaining: set.length - level });
+    const code = normCode(body.code);
+    const saved = await loadSave(code);
+    let hints: number | undefined;
+    if (code && saved) {
+      saved.hints += 1;
+      hints = saved.hints;
+      await storeSave(code, saved);
+    }
+    return json({ ok: true, hint: set[level - 1], cost: HINT_COST, remaining: set.length - level, hints });
   }
 
   if (op === "score") {
-    const name = String(body.name ?? "").replace(/[^A-Za-z0-9 _.-]/g, "").trim().slice(0, 20);
-    if (name.length < 2) return json({ ok: false, error: "name needs 2 to 20 letters or digits" }, 400);
-    const { score, complete } = totalScore(proofs, Number(body.hints ?? 0));
+    const code = normCode(body.code);
+    const saved = await loadSave(code);
+    if (!saved) return json({ ok: false, error: "no save found for your resume code" }, 403);
+    const { score, complete } = totalScore(saved.proofs, saved.hints);
     if (!complete) return json({ ok: false, error: "finish every stage and the final case first" }, 403);
-    const stored = await redis(["ZADD", "fx:playground:board", "GT", score, name]);
+    const stored = await redis(["ZADD", "fx:playground:board", "GT", score, saved.name]);
     return json({ ok: true, score, global: stored !== null });
+  }
+
+  if (op === "newsave") {
+    const name = cleanName(body.name);
+    if (name.length < 2) return json({ ok: false, error: "name needs 2 to 20 letters or digits" }, 400);
+    const code = newCode();
+    const state: SaveState = {
+      name,
+      proofs: cleanProofs(proofs),
+      hints: Math.min(Math.max(Math.floor(Number(body.hints ?? 0)) || 0, 0), 200),
+      ts: Date.now(),
+    };
+    await storeSave(code, state);
+    return json({ ok: true, code, persistent: Boolean(process.env.UPSTASH_REDIS_REST_URL) });
+  }
+
+  if (op === "resume") {
+    if (resumeLimited(ip)) return json({ ok: false, error: "too many tries, wait a minute" }, 429);
+    const code = normCode(body.code);
+    const saved = await loadSave(code);
+    if (!code || !saved) return json({ ok: false, error: "no save found for that code" }, 404);
+    return json({ ok: true, code, name: saved.name, proofs: cleanProofs(saved.proofs), hints: saved.hints });
   }
 
   if (op === "board") {

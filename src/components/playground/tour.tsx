@@ -7,7 +7,7 @@ const STEPS = [
   { title: "Look around", body: "Try ls, cd cases and cat README.md. Tab completes names. On a phone, use the key bar under the input." },
   { title: "Use the tools", body: "hash, base64, hex, epoch and magic all run in your browser. Real analysis, real output." },
   { title: "Take a mission", body: "missions lists the cases. mission m1 opens one. Answers are checked on the server and are not in the page. Hints cost points." },
-  { title: "Finish and share", body: "Close all five, crack the final case, then run certificate and share to get your card." },
+  { title: "Finish and share", body: "Close all ten, crack the final case, then run certificate and share to get your card." },
 ];
 
 export function Tour({ onClose }: { onClose: () => void }) {

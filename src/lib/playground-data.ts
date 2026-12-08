@@ -20,9 +20,9 @@ export const EVIDENCE: Record<string, EvidenceFile> = {
       "INTAKE SHEET — image digests, SHA-256 (simulated)",
       "",
       "usb-a.img  818263fe28e6c9ddb65663ae785c8bafa00e8ec62d6678a29c5b7ce701af9804",
-      "usb-b.img  5a92ecf6d3a7dd39dfca0bc8056d281a7444d2931bdc74ed9bf33134b87bcbce",
+      "usb-b.img  737287bb1383a4131136feaa83c5f4faa6dcba35dcc7c8584d8ff9346dcac312",
       "cd-c.iso   57b324540cad3bbc27a39ec932228b20b1b482aebf7e24447d7a6342c3e894f2",
-      "usb-d.img  44ef53240cda592458a970bf7c3e9537ba3c246c94fbdbd1c0218a36a3ef9bb3",
+      "usb-d.img  f9683f8d4674e76052fae4cb4c6470711f28090b9d8c5317f72bcce8d6da2b15",
       "",
       "Only one digest fingerprints the seized evidence. Verify before you trust."
     ]
@@ -121,170 +121,357 @@ export const EVIDENCE: Record<string, EvidenceFile> = {
       "Date: Sun, 29 Nov 2026 22:03:12 +0000",
       "X-Mailer: plainsend 2.1",
       "",
-      "same place as before. the name is wrapped twice so the gateway",
+      "same place and hour as before. wrapped twice so the gateway",
       "does not flag it:",
       "",
-      "  NmU2ZjcyNzQ2ODJkNjc2MTc0NjUyZDZjNmY2MzZiNjU3MjJkMzc=",
+      "  NmU2ZjcyNzQ2ODJkNjc2MTc0NjUyZDZjNmY2MzZiNjU3MjJkMzcyMDQwMjAzMTM3MzkzNjMwMzkzNjM3MzAzMA==",
       "",
       "(simulated training excerpt — not real mail)"
     ]
   },
-  "mail/footer.bin": {
-    "requires": "m4.2",
+  "memory/pslist.txt": {
     "lines": [
-      "-- footer block, recovered after decode --",
-      "pickup window opens (unix epoch, UTC): 1796096700",
-      "bring nothing. leave nothing."
+      "PSLIST — memory image, workstation r-kapoor-ws (simulated)",
+      "PID    PPID   NAME            START (UTC)",
+      "4      0      System          2026-11-29T03:10:02Z",
+      "540    4      smss.exe        2026-11-29T03:10:03Z",
+      "612    540    services.exe    2026-11-29T03:10:09Z",
+      "788    612    svchost.exe     2026-11-29T03:10:11Z",
+      "904    612    svchost.exe     2026-11-29T03:10:12Z",
+      "1012   612    svchost.exe     2026-11-29T03:10:13Z",
+      "2088   540    winlogon.exe    2026-11-29T03:11:40Z",
+      "2144   2088   explorer.exe    2026-11-29T03:11:44Z",
+      "3012   2144   chrome.exe      2026-11-29T12:30:20Z",
+      "3880   2144   svchost.exe     2026-11-29T21:48:30Z",
+      "4012   3880   cmd.exe         2026-11-29T21:49:02Z",
+      "4100   2144   notepad.exe     2026-11-29T21:55:10Z",
+      "5120   612    svchost.exe     2026-11-29T21:47:05Z",
+      "note: on a healthy Windows host, svchost.exe is started by services.exe."
     ]
   },
-  "image/carve-0x1f400.hex": {
+  "memory/netscan.txt": {
     "lines": [
-      "CARVE @ 0x1f400 — extension on disk: .jpg (simulated)",
-      "00000000  25 50 44 46 2d 31 2e 37 0a 25 e2 e3 cf d3 0a 31  |%PDF-1.7.%.....1|",
-      "00000010  20 30 20 6f 62 6a 0a 3c 3c 2f 54 79 70 65 2f 43  | 0 obj.<</Type/C|",
-      "00000020  61 74 61 6c 6f 67 3e 3e 0a 70 61 79 72 6f 6c 6c  |atalog>>.payroll|",
-      "00000030  20 65 78 63 65 72 70 74 3a 20 74 6f 74 61 6c 73  | excerpt: totals|",
-      "00000040  20 77 69 74 68 68 65 6c 64                       | withheld|"
+      "NETSCAN (simulated)",
+      "PROTO  LOCAL              FOREIGN              STATE        PID",
+      "TCP    10.0.0.42:49790    198.51.100.23:80     TIME_WAIT    3880",
+      "TCP    10.0.0.42:49812    198.51.100.77:4443   ESTABLISHED  3880",
+      "TCP    10.0.0.42:50011    203.0.113.9:443      ESTABLISHED  3012",
+      "TCP    10.0.0.42:50040    203.0.113.9:443      ESTABLISHED  3012",
+      "TCP    10.0.0.42:445      10.0.0.5:51022       ESTABLISHED  904",
+      "TCP    10.0.0.42:49999    192.0.2.14:8080      CLOSED       5120"
     ]
   },
-  "image/journal.txt": {
+  "memory/cmdline.txt": {
+    "requires": "m8.1",
     "lines": [
-      "FS JOURNAL — unlink records (simulated)",
-      "",
-      "epoch=1795986627  unlink inode 4390  (cache tmp)",
-      "epoch=1795990127  unlink inode 4412  (user file)",
-      "epoch=1795990547  unlink inode 4419  (thumbnail)",
-      "",
-      "only inode 4412 held the data that matters; see slack.hex."
+      "CMDLINE (simulated)",
+      "PID 3880  svchost.exe -k netsvcs -x emJiYWpyeXktMzc=",
+      "PID 4012  cmd.exe /c whoami",
+      "PID 5120  svchost.exe -k netsvcs -p",
+      "the -x value is wrapped twice: base64 first, then a classic shift cipher."
     ]
   },
-  "image/slack.hex": {
-    "requires": "m5.1",
+  "net/dns.txt": {
     "lines": [
-      "SLACK DIRECTORY RECORDS (simulated)",
-      "",
-      "INO 4390  name(utf-16le): 7e 00 74 00 6d 00 70 00 30 00 30 00 34 00 32 00",
-      "INO 4412  name(utf-16le): 70 00 61 00 79 00 72 00 6f 00 6c 00 6c 00 2d 00 71 00 34 00 2e 00 70 00 64 00 66 00",
-      "INO 4419  name(utf-16le): 74 00 68 00 75 00 6d 00 62 00 73 00 2e 00 64 00 62 00",
-      "",
-      "names are UTF-16LE: every other byte is 00. `hex -d` can read it."
+      "DNS LOG — resolver, epoch seconds (simulated)",
+      "EPOCH       CLIENT      QNAME                              ANSWER",
+      "1795989000  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795989300  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795989600  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795989900  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795990200  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795990500  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795990800  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795991100  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795991400  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795991700  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795992000  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795992300  10.0.0.42   update-check.cdn-sync.example        203.0.113.88",
+      "1795989040  10.0.0.5    pool.ntp.example                   192.0.2.123",
+      "1795990064  10.0.0.5    pool.ntp.example                   192.0.2.123",
+      "1795991088  10.0.0.5    pool.ntp.example                   192.0.2.123",
+      "1795992112  10.0.0.5    pool.ntp.example                   192.0.2.123",
+      "1795993136  10.0.0.5    pool.ntp.example                   192.0.2.123",
+      "1795994160  10.0.0.5    pool.ntp.example                   192.0.2.123",
+      "1795989077   10.0.0.21   cdn-sync-assets.example            203.0.113.99",
+      "1795989910  10.0.0.21   cdn-sync-assets.example            203.0.113.99",
+      "1795990203 10.0.0.42   wiki.example                       192.0.2.50"
+    ]
+  },
+  "net/flows.txt": {
+    "lines": [
+      "FLOWS — outbound, epoch seconds (simulated)",
+      "EPOCH       SRC         DST               PROTO  BYTES_OUT  BYTES_IN",
+      "1795989005  10.0.0.42   203.0.113.88:443  tcp    4096       512",
+      "1795989305  10.0.0.42   203.0.113.88:443  tcp    4096       480",
+      "1795989330  10.0.0.21   203.0.113.88:443  tcp    900        300",
+      "1795989400  10.0.0.42   203.0.113.99:443  tcp    8000       4000",
+      "1795989605  10.0.0.42   203.0.113.88:443  tcp    4096       520",
+      "1795989581  10.0.0.42   203.0.113.88:443  tcp    15728640   600",
+      "1795989701  10.0.0.42   203.0.113.88:443  tcp    31457280   700",
+      "1795990001  10.0.0.5    192.0.2.123:123   tcp    76         76"
+    ]
+  },
+  "registry/run-keys.txt": {
+    "lines": [
+      "AUTORUNS EXPORT (simulated)",
+      "HIVE  NAME               SIGNER               COMMAND",
+      "HKCU  OneDrive           Microsoft (valid)    \"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe\" /background",
+      "HKCU  Teams              Microsoft (valid)    \"C:\\Users\\r.kapoor\\AppData\\Local\\Microsoft\\Teams\\Update.exe\" --processStart Teams.exe",
+      "HKCU  WinUpdateHelper    (unsigned)           \"C:\\Users\\r.kapoor\\AppData\\Roaming\\Microsoft\\Crypto\\upd32.exe\" -s",
+      "HKCU  WinSvcCache       (unsigned)           \"C:\\Users\\r.kapoor\\AppData\\Local\\Temp\\svccache.exe\"",
+      "HKLM  SecurityHealth     Microsoft (valid)    \"%windir%\\system32\\SecurityHealthSystray.exe\""
+    ]
+  },
+  "registry/userassist.txt": {
+    "lines": [
+      "USERASSIST (values are ROT13 encoded, as Windows stores them) (simulated)",
+      "P:\\Cebtenz Svyrf\\Zvpebfbsg Bssvpr\\ebbg\\Bssvpr16\\JVAJBEQ.RKR   count=31  focus=5400s",
+      "P:\\Hfref\\e.xncbbe\\NccQngn\\Ebnzvat\\Zvpebfbsg\\Pelcgb\\hcq32.byq   count=2  focus=12s",
+      "P:\\Hfref\\e.xncbbe\\NccQngn\\Ebnzvat\\Zvpebfbsg\\Pelcgb\\hcq32.rkr   count=7  focus=640s",
+      "P:\\Jvaqbjf\\Flfgrz32\\abgrcnq.rkr   count=4  focus=90s",
+      "P:\\Hfref\\e.xncbbe\\NccQngn\\Ybpny\\Grzc\\fippnpur.rkr   count=1  focus=3s",
+      "decode with: rot13 <text>",
+      "unsigned autoruns exist; the one that actually ran repeatedly is the one that matters."
+    ]
+  },
+  "registry/key-meta.txt": {
+    "requires": "m7.1",
+    "lines": [
+      "KEY METADATA (simulated)",
+      "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "LastWrite (FILETIME, 100ns ticks since 1601-01-01 UTC): 134404624150000000",
+      "tool: filetime <number>"
+    ]
+  },
+  "mobile/messages.txt": {
+    "lines": [
+      "MESSAGES EXPORT — handset, local time +05:30 (simulated)",
+      "ID  WHEN                 CONTACT         DELETED  BODY",
+      "21  2026-11-29 18:02:11  +14155550177    1        pizza at 8? thin crust please",
+      "22  2026-11-29 20:15:40  +14155550133    0        did you send the quarterly slides",
+      "23  2026-11-29 21:50:05  +14155550142    1        pin dropped: 28.6139,77.2090 come alone",
+      "24  2026-11-29 22:30:12  +14155550133    0        thanks, got them",
+      "25  2026-11-30 00:05:09  +14155550177    0        ok see you there"
+    ]
+  },
+  "mobile/photos-exif.txt": {
+    "lines": [
+      "EXIF DUMP (simulated)",
+      "FILE          GPS                  DateTimeOriginal      OffsetTime",
+      "IMG_5519.jpg  28.6193,77.2090      2026-11-29 19:40:02   +05:30",
+      "IMG_5520.jpg  28.6139,77.2900      2026-11-29 20:11:48   +05:30",
+      "IMG_5521.jpg  28.6139,77.2090      2026-11-30 03:12:40   +05:30",
+      "IMG_5522.jpg  19.0760,72.8777      2026-11-30 09:30:15   +05:30",
+      "note: EXIF time is the phone's local clock, not UTC."
+    ]
+  },
+  "cloud/allowlist.txt": {
+    "lines": [
+      "ALLOWED SOURCE RANGES (simulated)",
+      "10.0.0.0/8       office and VPN",
+      "198.51.100.0/24  partner integration",
+      "everything else is outside policy"
+    ]
+  },
+  "cloud/audit.jsonl": {
+    "lines": [
+      "CLOUD AUDIT LOG, JSON lines (simulated)",
+      "{\"eventTime\":\"2026-11-29T21:30:01Z\",\"eventName\":\"ListBuckets\",\"accessKeyId\":\"AKIAEXAMPLE3KQ77\",\"sourceIPAddress\":\"10.0.0.5\"}",
+      "{\"eventTime\":\"2026-11-29T21:31:10Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLE3KQ77\",\"sourceIPAddress\":\"10.0.0.5\",\"bucket\":\"fx-public-site\",\"key\":\"index.html\"}",
+      "{\"eventTime\":\"2026-11-29T21:52:00Z\",\"eventName\":\"ListBuckets\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\"}",
+      "{\"eventTime\":\"2026-11-29T21:52:30Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-public-site\",\"key\":\"logo.png\"}",
+      "{\"eventTime\":\"2026-11-29T21:52:41Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-public-site\",\"key\":\"about.html\"}",
+      "{\"eventTime\":\"2026-11-29T21:53:10Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2026/roster.xlsx\"}",
+      "{\"eventTime\":\"2026-11-29T21:53:20Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2026/q3.pdf\"}",
+      "{\"eventTime\":\"2026-11-29T21:53:44Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2026/q4.pdf\",\"errorCode\":\"AccessDenied\"}",
+      "{\"eventTime\":\"2026-11-29T21:53:55Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2026/roster.xlsx\"}",
+      "{\"eventTime\":\"2026-11-29T21:54:02Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2026/bonus.csv\"}",
+      "{\"eventTime\":\"2026-11-29T21:54:31Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2025/roster.xlsx\"}",
+      "{\"eventTime\":\"2026-11-29T21:55:00Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2025/q4.pdf\"}",
+      "{\"eventTime\":\"2026-11-29T21:55:19Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"2024/summary.pdf\"}",
+      "{\"eventTime\":\"2026-11-29T21:55:50Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\",\"sourceIPAddress\":\"192.0.2.66\",\"bucket\":\"fx-payroll-archive\",\"key\":\"legal/hold.pdf\",\"errorCode\":\"AccessDenied\"}",
+      "{\"eventTime\":\"2026-11-29T22:10:00Z\",\"eventName\":\"GetObject\",\"accessKeyId\":\"AKIAEXAMPLE9ZV10\",\"sourceIPAddress\":\"198.51.100.5\",\"bucket\":\"fx-public-site\",\"key\":\"index.html\"}"
+    ]
+  },
+  "image/pixels.txt": {
+    "lines": [
+      "PIXEL DUMP — first 32 pixels of row 0, R,G,B per pixel (simulated)",
+      "146,37,50  81,93,139  145,231,86  188,175,1  247,116,215  252,173,22  231,231,168  195,208,187  202,175,40  30,3,172  169,131,126  197,1,59  185,66,177  65,216,87  166,163,48  171,232,23  136,186,137  90,221,82  95,112,40  81,184,126  160,0,33  31,237,188  118,60,200  257,18,34  196,19,190  227,65,0  233,86,42  52,194,26  70,240,24  164,90,25  196,179,109  39,67,222",
+      "a colleague noted: the carrier is the red channel's lowest bit."
+    ]
+  },
+  "image/meta.txt": {
+    "lines": [
+      "IMAGE COMMENT (simulated)",
+      "comment: key=42   (note from the sender, unverified)"
+    ]
+  },
+  "image/payload.hex": {
+    "requires": "m10.1",
+    "lines": [
+      "PAYLOAD (simulated)",
+      "2c 3b 2f 36 2e 77 63 77 3f 3b 29 2e",
+      "single-byte xor. tool: xor <key hex> <hex bytes>"
     ]
   }
 };
 export const HASHES: Record<string, Array<{ salt: string; hashes: string[] }>> = {
   "m1": [
     {
-      "salt": "4c431dd87e028184",
+      "salt": "45034396a10d41ee",
       "hashes": [
-        "3aebf3e72c3018fc0efd6e59f0c13343131775b2638a3c275df8e85bcadc038c"
+        "69064e69749e86d801eb869a8023f77a25a30c97c330582502aafa97a98ae4a8"
       ]
     },
     {
-      "salt": "ee39307859649ef2",
+      "salt": "771067536c6f352b",
       "hashes": [
-        "8650a36699a9bc31c6381a4bc6e0d9c8a62c0d5f8407836f0658973575da73ee"
-      ]
-    },
-    {
-      "salt": "8c51210d7bb32d1d",
-      "hashes": [
-        "61085dcafbce2de2bce37652c4f4cfabab9badb3fd778b70995ed014006092e3"
+        "6b14e13d1f1b5729cdd768c0521e8ed91f6252113ffa58216ec6827d45e35554"
       ]
     }
   ],
   "m2": [
     {
-      "salt": "1679a296ec34d4c9",
+      "salt": "096a2c30ff60a9c9",
       "hashes": [
-        "5313c2c7b9e9eb6d8d6f64387ba373035cae9197964ddc1e4e29dcfeaa3ebea3"
+        "757f448c7d5425bebb39043eb6402ebf5b2ed0b33750159f7bdb20cfd81f7a3a",
+        "31d3f7c0fb63e7968f4b7375d85ba44710acde012ca302eda31015f3ec794ca7",
+        "8c2f7a63a3179d93a1de70835d7f82c3344eff5fc18aa95f88d15cf10cef3790"
       ]
     },
     {
-      "salt": "1b73c4d59a3c683d",
+      "salt": "c12f1425f2b5953e",
       "hashes": [
-        "05472eef0173af1c5f9f64e20f4e19cbda8e05abd1bb9d89a1c35e138c40848d"
-      ]
-    },
-    {
-      "salt": "984f527d1c5f0999",
-      "hashes": [
-        "85ed7b97205097547642338b1d519981223fc520494c50183d57f1cf8984fc82"
+        "210183ec1a4e042a74fbb8fda30982bb7b0b253e2bcda2bf2f808f513df26f50"
       ]
     }
   ],
   "m3": [
     {
-      "salt": "1a0f6ac3684dbd49",
+      "salt": "18bbbc9f7fdc0ce2",
       "hashes": [
-        "0ab76a461b5de00b65fc201e3bc7ebc89885e00c34a91f0ff3f989d7f445bc5d",
-        "078e47bc364aad3a2aef20de63772a96b9802f136c26287a2d515f79632046e7",
-        "118912e72b73d24a89c358a3a4a768457ca820e38a643b34543f715043dceda2"
+        "6796a7cd1f9501ba3bf56c4d976bf034a7c4f3f4f285a92520d68bffe1cfde5c"
       ]
     },
     {
-      "salt": "913ccde8ee0e66ad",
+      "salt": "7b1707dbcefa13ec",
       "hashes": [
-        "a49a92116dded863fb86cdee709f8ea53e07fd5d952cd68cc0d68aa3957ab4f5",
-        "d29f78c366089d319e546c89b365e32d77bac45091475ffc9610f6b36f15cfe5"
-      ]
-    },
-    {
-      "salt": "23b0fa71565792fc",
-      "hashes": [
-        "615d52df92ee1eff01284e32c39a3271eac02be823384bb42bdb84dadd1cb2e0",
-        "0803a10838cf4d1884548801856424f807ac182f0ce145719fbdcaf097d828dd",
-        "939e6e53bba03cf6fe68967bada238ea77cde776d54f94d979f3233f3bba0f31"
+        "4535e687b61e36ffbe5c4a8b34bcd14cb95f86e2a18a68c9929ed151ad2b4ef6"
       ]
     }
   ],
   "m4": [
     {
-      "salt": "45e08579c2cc30c3",
+      "salt": "8e5713d7dce87d2c",
       "hashes": [
-        "851f729de03501c488cae0f9c6ca52f2c41846fe221f9033fcb661b3b8c336ea"
+        "5bf560498d42534c7632e6966698a068bcacb7b13332927f7ed4871711846e27",
+        "e34d0b38bc0e52b9f397f17e36eb27b337ecb8bfeee5e099c718039fc295d3e3",
+        "e5f0a4078595d654648d234041411faf2ad88166d3095efb1e09f99e7ea655fc"
       ]
     },
     {
-      "salt": "13802194e706448c",
+      "salt": "0f6bd7e4440ea937",
       "hashes": [
-        "24110ba65df6d8b2911ae0a24df9fb68bd96306939a85baf3d18a945a37ad1ce"
-      ]
-    },
-    {
-      "salt": "f3a8211e4e5ae58c",
-      "hashes": [
-        "297e1dfcf9f17b59558896b2e1aef7251a1ce27d734d0c9951e45a3aa282ee0f",
-        "ad4fb019fc0e993afbaaf8a2676cd7a7bc3a90273f37200ba33e80fc0161940c",
-        "9e6ab9132906e996494886a218b4c7cf32b2c89f48882ad7e384c93b78ac619a"
+        "ec9800e89f37d3bfe3c6b866a2685b0ab37f7d36a0c9ac1a6a43d1cb85fed1b1",
+        "34fad2b8b81766520c2f2b1833d1b48dc6b448de291f5523c4a8956fa8635c83",
+        "fa05c6c8cf0144d17d017b100a30fc1700674e2aee029f9f1d48fe421d906a59"
       ]
     }
   ],
   "m5": [
     {
-      "salt": "a0be4c8330bb2e12",
+      "salt": "03266aef01945d21",
       "hashes": [
-        "7de746d0da130cdecfabf8f9ebded6e31939d092192def0f4f4bff7527d01cfe"
+        "b3216656014d106b43159eeb42097885778e383d041d6c6cb77713cffa24d120"
       ]
     },
     {
-      "salt": "9f1a3f0c4953bf0f",
+      "salt": "8b76832780f272fd",
       "hashes": [
-        "59a23650f3867d9946347869a344ff43389cf732a5ee5d5a34cc23f4ff1e8bec"
+        "6416cf7612b4e59f5bccbec10aad5178cc8a6011dfb5885da84e084a84a909af",
+        "0110f59ab172ef8bf39556bc09a3201e5666a4263e2686134fdd5aee8b0026cd",
+        "ef26d7e5ad9bc075a6c2252721867d4cb5cfd5a44e2a84b03a6e0529a83e56c6"
+      ]
+    }
+  ],
+  "m6": [
+    {
+      "salt": "eab7a782e14c5def",
+      "hashes": [
+        "aa1dd107433b52e6c03d5cc1e8a2ca5c8a0847ca44cebf80737fb668b48a3f7a"
       ]
     },
     {
-      "salt": "c15e6c4cb4d9f1ce",
+      "salt": "0e37fd1eedd1b581",
       "hashes": [
-        "7094da9fa4af1f6277c94f758624d66758b4f3e098e215a4f86e51d3f4939f93",
-        "eae5d30cdfc5e11b56cecccf92c270e11179bf449d9c641e92fa04a8e8654686"
+        "b18f19e12b18387dcebaacad51a979e972577b99028811e0b4e66697dcb39aa5"
+      ]
+    }
+  ],
+  "m7": [
+    {
+      "salt": "ed712c49edfff710",
+      "hashes": [
+        "97a1eb6f63b0b5b8354c0215da95fd65d4d5009110e852de0467c53341505839"
+      ]
+    },
+    {
+      "salt": "3fd7ef8d02a62815",
+      "hashes": [
+        "618a0a02acba69a29c5c3391f80304deb2124c00928cba0225f0e93b4fb42ab6",
+        "e1762027f1a36f7389b5ae7a2edb5c9b613ec7d8679ffd0a402cdb76cb14ec48"
+      ]
+    }
+  ],
+  "m8": [
+    {
+      "salt": "6fec2365ca508cac",
+      "hashes": [
+        "2fc61ba617a469b2c5d903d5d0930c20cddb0b7ecb705b98629aeae2b7dfa246"
+      ]
+    },
+    {
+      "salt": "a057b000a629657d",
+      "hashes": [
+        "32d01e0eb24d98a00e89b418b83a750663c12a6d83ada28a5727ab40251da8e4"
+      ]
+    }
+  ],
+  "m9": [
+    {
+      "salt": "487237c967791df8",
+      "hashes": [
+        "5b3486e29ffd16cf20ac9b1698bd6af4f1632f7b6b92f15d901fffb6a98ba6d0"
+      ]
+    },
+    {
+      "salt": "1fc24a0cb1d0fefb",
+      "hashes": [
+        "fc2e136775ee1344855fa7ba5bc917a6a23f8cd04ef993fa002fd7ea6e9fa9e7"
+      ]
+    }
+  ],
+  "m10": [
+    {
+      "salt": "f5f8fb669f216682",
+      "hashes": [
+        "d966077725b9fd1da945fc884e8e4cd7022d05465a4c72a304e95aeb53b9c574",
+        "e9fcdbbaa694bb09bf232c34ab864ef693eca98fe23a53d5bb913b16e6bf2c07"
+      ]
+    },
+    {
+      "salt": "e4c0c2915d341010",
+      "hashes": [
+        "dd44c72c3d07eebf30784b8476f52340e5d829211e1fdeba7c948ad40a550a3e"
       ]
     }
   ],
   "ctf": [
     {
-      "salt": "1be6e9650a192503",
+      "salt": "548b6fd79cafdb4b",
       "hashes": [
-        "47abc1cc7ae745f8817254dd82d679eabcb6f2e2539b54baa15842c3a3f039f1"
+        "a2229f981722bc0cfae97ee415277adf63eaf643c35e2e3fba4b5bdde89e4e23"
       ]
     }
   ]
@@ -292,78 +479,108 @@ export const HASHES: Record<string, Array<{ salt: string; hashes: string[] }>> =
 export const HINTS: Record<string, string[][]> = {
   "m1": [
     [
-      "Hash both phrases from seed-notes.txt and compare each digest to hashes.txt.",
-      "A phrase that was voided cannot fingerprint anything. Read the amendment."
+      "The log is UTC. Convert to IST before judging quiet hours.",
+      "Service accounts and failed external attempts are not the answer."
     ],
     [
-      "Look for the sign-out nobody witnessed.",
-      "Chain of custody breaks where a countersign is missing."
-    ],
-    [
-      "Use the hash command on: <your stage 1 answer>|<your stage 2 answer>. Submit the first 8 characters of the digest.",
-      "Case does not matter, but the separator does."
+      "Find the session closed line for the same pid as the accepted login. Subtract the times.",
+      "Answer is whole minutes."
     ]
   ],
   "m2": [
     [
-      "The log is UTC. Convert to IST before judging quiet hours: epoch or add 5h30m.",
-      "Service accounts and failed external attempts are not the answer."
+      "Filter by DELETED=1 and by what the body contains.",
+      "A deleted pizza order is not the clue."
     ],
     [
-      "The pid sits in square brackets on the Accepted line.",
-      "Not the Failed line before it. The Accepted one."
-    ],
-    [
-      "Find the session closed line for the same pid. Subtract.",
-      "Answer is whole minutes."
+      "Match the coordinates exactly, every digit. Near misses are decoys.",
+      "Answer is the file name."
     ]
   ],
   "m3": [
     [
-      "The session window from m2 is in UTC. Which mounts fall inside it?",
-      "Cross-check each serial with assets.csv. Authorised devices in the window are noise."
+      "Hash both phrases from seed-notes.txt and compare each digest to hashes.txt.",
+      "A voided phrase cannot fingerprint anything. Read the amendment."
     ],
     [
-      "setupapi.log records the first install. Use that line, not the mount table.",
-      "UTC, HH:MM."
+      "Find the sign-out nobody countersigned. Then hash <image label>|<that person>.",
+      "Submit the first 8 characters of the digest."
+    ]
+  ],
+  "m4": [
+    [
+      "Use the m1 session window in UTC. Which mounts fall inside it?",
+      "Authorised devices in the window are noise. Cross-check assets.csv."
     ],
     [
       "Only the rogue drive letter counts. Skip failed copies.",
       "Add KB, divide by 1024."
     ]
   ],
-  "m4": [
+  "m5": [
     [
       "The bottom-most Received line is the earliest hop.",
       "The From name is cosmetic."
     ],
     [
-      "Two layers. First base64, then hex. Try: base64 -d <text>, then hex -d <result>.",
-      "Do both. A single decode leaves digits."
-    ],
-    [
-      "Use epoch <number>, then convert UTC to IST.",
-      "Format HH:MM, 24 hour."
+      "Two layers: base64 -d, then hex -d. The result ends in a number.",
+      "epoch <number>, then convert UTC to IST. HH:MM."
     ]
   ],
-  "m5": [
+  "m6": [
     [
-      "magic <first bytes> names the real format. The extension lies.",
-      "Read the first 4 bytes of the carve."
+      "Look for a domain queried at a steady interval. epoch deltas help.",
+      "NTP also beats on a schedule. It is not the update-style domain."
     ],
     [
-      "Only inode 4412 matters. Decode that record with hex -d.",
-      "Remove the 00 pairs and the rest is ASCII."
+      "Sum BYTES_OUT from 10.0.0.42 to the beacon IP only.",
+      "Other hosts and other IPs are noise."
+    ]
+  ],
+  "m7": [
+    [
+      "Real software is signed. Then check which unsigned entry the rot13-encoded UserAssist shows running repeatedly.",
+      "Answer is the value name."
     ],
     [
-      "epoch <number> for the inode 4412 unlink record. Give UTC HH:MM:SS.",
-      "No date, just the time."
+      "filetime <number> converts ticks to a date. Give UTC HH:MM:SS.",
+      "key-meta.txt is sealed until stage 1."
+    ]
+  ],
+  "m8": [
+    [
+      "Find the svchost.exe whose parent is not services.exe. Then read its ESTABLISHED line in netscan.",
+      "Answer format: ip:port."
+    ],
+    [
+      "Two decodes on the -x value: base64 -d first, then rot13.",
+      "cmdline.txt is sealed until the previous mission is done."
+    ]
+  ],
+  "m9": [
+    [
+      "Compare source IPs with allowlist.txt. Partner ranges are allowed.",
+      "Answer is the access key id."
+    ],
+    [
+      "Count distinct objects, not events. AccessDenied events carry an errorCode.",
+      "Only the payroll bucket matters."
+    ]
+  ],
+  "m10": [
+    [
+      "lsb -c 1 <all the numbers> pulls the red channel's lowest bits. Then bin -d <bits>.",
+      "The message names the key."
+    ],
+    [
+      "xor <key hex> <hex bytes> decodes the payload.",
+      "Ignore the unverified comment in meta.txt."
     ]
   ],
   "ctf": [
     [
-      "Combine the five stage-3 answers: hash <a>|<b>|<c>|<d>|<e> in m1..m5 order. Flag is FX{ first 12 hex chars }.",
-      "Use the canonical forms: 8 chars, minutes, MB, HH:MM, HH:MM:SS."
+      "Join the ten stage-2 answers in order m1..m10 with a pipe. Hash that. Flag is FX{ first 12 hex }.",
+      "Use the canonical forms you submitted."
     ]
   ]
 };

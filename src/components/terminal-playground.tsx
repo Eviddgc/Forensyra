@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import { epochConvert, hexDecode, hexdump, magic, parseHexBytes, rot13 } from "./playground/tools";
+import { binDecode, epochConvert, filetimeConvert, hexDecode, hexdump, lsbBits, magic, parseHexBytes, rot13, xorHex } from "./playground/tools";
 import { Tour } from "./playground/tour";
 import { ShareModal, type CardData } from "./playground/share-card";
 
@@ -75,6 +75,10 @@ const HELP_GROUPS: Array<{ head: string; rows: Array<[string, string]> }> = [
       ["epoch <n>", "Unix time to UTC and IST"],
       ["magic <bytes>", "Identify a file by its first bytes"],
       ["rot13 <text>", "Classic shift cipher"],
+      ["filetime <n>", "Windows FILETIME to date"],
+      ["lsb -c 1 <nums>", "Lowest bit of a colour channel"],
+      ["bin -d <bits>", "Binary to text"],
+      ["xor <key> <hex>", "Single or multi byte XOR decode"],
       ["tools", "List the curated DFIR toolkit"],
       ["datasets", "List practice evidence"],
     ],
@@ -96,6 +100,8 @@ const HELP_GROUPS: Array<{ head: string; rows: Array<[string, string]> }> = [
       ["submit <id> <ans>", "Answer a stage (checked on the server)"],
       ["hint <id>", "Buy a hint for 25 points"],
       ["score", "Your points"],
+      ["code", "Show your resume code"],
+      ["resume <code>", "Continue on any device"],
       ["leaderboard", "Rankings; 'leaderboard join <name>'"],
       ["certificate <name>", "Your finished-case certificate"],
       ["share", "Make a share card"],
@@ -147,6 +153,12 @@ const COMMAND_NAMES = [
   "share",
   "tour",
   "hex",
+  "code",
+  "resume",
+  "filetime",
+  "lsb",
+  "bin",
+  "xor",
   "epoch",
   "magic",
   "rot13",
@@ -300,14 +312,14 @@ const TOOL_DOC: Record<string, string[]> = {
 const TRAINING_README = [
   "CASE 001 — TRAINING EVIDENCE (SIMULATED)",
   "",
-  "Five missions, three stages each, then a final case.",
+  "Ten missions in five levels (Easy to Master), two stages each, then a final case.",
   "Every file here is a simulated training excerpt. Not real evidence.",
   "Evidence is served from the server as you read it. Answers are never",
   "in the page: the server checks them. Some files stay sealed until you",
   "clear the stage that opens them.",
   "",
   "'missions' lists them, 'mission <id>' opens one, 'submit <id> <answer>'",
-  "checks it, 'hint <id>' costs 25 points.",
+  "checks it, 'hint <id>' costs 25 points. 'code' shows your resume code.",
 ];
 
 const rf = (name: string, folder: string): FSFile => ({
@@ -339,8 +351,13 @@ const FS: FSDir = {
             { kind: "dir", name: "intake", children: [rf("seed-notes.txt", "intake"), rf("hashes.txt", "intake"), rf("custody-log.txt", "intake")] },
             { kind: "dir", name: "logs", children: [rf("tz-note.txt", "logs"), rf("auth.log", "logs")] },
             { kind: "dir", name: "devices", children: [rf("assets.csv", "devices"), rf("mount-table.txt", "devices"), rf("setupapi.log", "devices"), rf("copy-journal.txt", "devices")] },
-            { kind: "dir", name: "mail", children: [rf("message.eml", "mail"), rf("footer.bin", "mail")] },
-            { kind: "dir", name: "image", children: [rf("carve-0x1f400.hex", "image"), rf("journal.txt", "image"), rf("slack.hex", "image")] },
+            { kind: "dir", name: "mail", children: [rf("message.eml", "mail")] },
+            { kind: "dir", name: "mobile", children: [rf("messages.txt", "mobile"), rf("photos-exif.txt", "mobile")] },
+            { kind: "dir", name: "net", children: [rf("dns.txt", "net"), rf("flows.txt", "net")] },
+            { kind: "dir", name: "registry", children: [rf("run-keys.txt", "registry"), rf("userassist.txt", "registry"), rf("key-meta.txt", "registry")] },
+            { kind: "dir", name: "memory", children: [rf("pslist.txt", "memory"), rf("netscan.txt", "memory"), rf("cmdline.txt", "memory")] },
+            { kind: "dir", name: "cloud", children: [rf("allowlist.txt", "cloud"), rf("audit.jsonl", "cloud")] },
+            { kind: "dir", name: "image", children: [rf("pixels.txt", "image"), rf("meta.txt", "image"), rf("payload.hex", "image")] },
           ],
         },
       ],
@@ -501,15 +518,20 @@ const BADGES: BadgeDef[] = [
   { id: "hasher", name: "Integrity Audit", hint: "hash 3 times" },
   { id: "fast-hands", name: "Swift Strokes", hint: "30+ wpm in a drill" },
   { id: "sharp-eye", name: "Precision Tool", hint: "95% accuracy at 40+wpm" },
-  { id: "m1", name: "Chain of Custody", hint: "mission m1" },
-  { id: "m2", name: "Night Watch", hint: "mission m2" },
-  { id: "m3", name: "Removable Truth", hint: "mission m3" },
-  { id: "m4", name: "Dead Drop", hint: "mission m4" },
-  { id: "m5", name: "Cover Tracks", hint: "mission m5" },
-  { id: "m6", name: "Case Cracker", hint: "complete missions m1–m5" },
+  { id: "m1", name: "Night Watch", hint: "Easy: mission m1" },
+  { id: "m2", name: "Pocket Truth", hint: "Easy: mission m2" },
+  { id: "m3", name: "Chain of Custody", hint: "Medium: mission m3" },
+  { id: "m4", name: "Removable Truth", hint: "Medium: mission m4" },
+  { id: "m5", name: "Dead Drop", hint: "Hard: mission m5" },
+  { id: "m6", name: "Beacon Hunter", hint: "Hard: mission m6" },
+  { id: "m7", name: "Hive Reader", hint: "Expert: mission m7" },
+  { id: "m8", name: "Ghost Hunter", hint: "Expert: mission m8" },
+  { id: "m9", name: "Cloud Walker", hint: "Master: mission m9" },
+  { id: "m10", name: "Unseen", hint: "Master: mission m10" },
+  { id: "sweep", name: "Case Cracker", hint: "complete missions m1 to m10" },
   { id: "ctf", name: "Glass Harp", hint: "crack the final case" },
   { id: "unaided", name: "Unaided", hint: "finish everything with zero hints" },
-  { id: "toolsmith", name: "Toolsmith", hint: "use hex, epoch and magic" },
+  { id: "toolsmith", name: "Toolsmith", hint: "use hex, epoch, magic, filetime, lsb, xor" },
   { id: "sudo", name: "Privilege Denied", hint: "try sudo" },
   { id: "treasure", name: "Hidden Treasure", hint: "cat the secret file" },
 ];
@@ -517,110 +539,102 @@ const BADGES: BadgeDef[] = [
 interface MissionDef {
   id: string;
   title: string;
+  level: number;
   stages: string[][];
 }
 
+const LEVELS = ["Easy", "Medium", "Hard", "Expert", "Master"];
+const LEVEL_POINTS = [50, 100, 150, 200, 300];
+
 const MISSIONS: MissionDef[] = [
   {
-    id: "m1",
-    title: "Chain of Custody",
+    id: "m1", title: "Night Watch", level: 1,
     stages: [
-      [
-        "Four images came in. The intake sheet lists one SHA-256 each,",
-        "but only one fingerprints the seized evidence. Folder: intake/.",
-        "Stage 1: which image label is the real evidence?",
-      ],
-      [
-        "Chains break where a signature is missing.",
-        "Stage 2: who signed out the real image and broke the chain?",
-      ],
-      [
-        "Stage 3: hash '<stage 1 answer>|<stage 2 answer>' and submit the",
-        "first 8 characters of the digest.",
-      ],
+      ["The file server was touched while the office slept. Folder: logs/.", "Read the time note first. Logs are UTC, the office is IST.", "Stage 1: which person (not a service account) signed in during quiet hours?"],
+      ["Stage 2: how many minutes did that person's quiet-hours session last?"],
     ],
   },
   {
-    id: "m2",
-    title: "Night Watch",
+    id: "m2", title: "Pocket Evidence", level: 1,
     stages: [
-      [
-        "The file server was touched while the office slept. Folder: logs/.",
-        "Read the time note before you judge anything.",
-        "Stage 1: which person (not a service account) signed in during quiet hours?",
-      ],
-      ["Stage 2: the sshd process id of that accepted session."],
-      ["Stage 3: how many minutes did that session last?"],
+      ["A seized handset. Folder: mobile/.", "Stage 1: which number sent the deleted message that carries coordinates?"],
+      ["Stage 2: which photo was taken at exactly those coordinates? Give the file name."],
     ],
   },
   {
-    id: "m3",
-    title: "Removable Truth",
+    id: "m3", title: "Chain of Custody", level: 2,
     stages: [
-      [
-        "Use the m2 session window (UTC). Folder: devices/.",
-        "Stage 1: serial of the unregistered drive mounted inside that window.",
-      ],
-      ["Stage 2: when did Windows first see that drive? UTC, HH:MM."],
-      ["Stage 3: how many MB reached that drive successfully? Whole number."],
+      ["Four images came in. Folder: intake/. One digest fingerprints the seized evidence.", "Stage 1: which image label is the real evidence?"],
+      ["Chains break where a signature is missing.", "Stage 2: hash '<image label>|<person who broke the chain>' and submit the first 8 characters of the digest."],
     ],
   },
   {
-    id: "m4",
-    title: "Dead Drop",
+    id: "m4", title: "Removable Truth", level: 2,
     stages: [
-      [
-        "A suspicious mail sits in mail/. The From name is theatre.",
-        "Stage 1: which workstation really sent it?",
-      ],
-      [
-        "The drop location is wrapped twice. Peel both layers.",
-        "Stage 2: where is the drop?",
-      ],
-      [
-        "Decoding unseals mail/footer.bin.",
-        "Stage 3: when does the pickup window open? IST, HH:MM.",
-      ],
+      ["Use the m1 session window (UTC). Folder: devices/.", "Stage 1: serial of the unregistered drive mounted inside that window."],
+      ["Stage 2: how many MB reached that drive successfully? Whole number."],
     ],
   },
   {
-    id: "m5",
-    title: "Cover Tracks",
+    id: "m5", title: "Dead Drop", level: 3,
     stages: [
-      [
-        "Something was wiped from the seized image. Folder: image/.",
-        "The carved fragment says .jpg. Trust the bytes, not the name.",
-        "Stage 1: what is the real file type? One word.",
-      ],
-      [
-        "Clearing stage 1 unseals image/slack.hex.",
-        "Stage 2: the name of the file in the inode that held the data.",
-      ],
-      ["Stage 3: what time was it unlinked? UTC, HH:MM:SS."],
+      ["A suspicious mail sits in mail/. The From name is theatre.", "Stage 1: which workstation really sent it?"],
+      ["The body is wrapped twice and ends in a number.", "Stage 2: when does the pickup window open? IST, HH:MM."],
     ],
   },
   {
-    id: "ctf",
-    title: "Final Case: Glass Harp",
+    id: "m6", title: "Packet Whisper", level: 3,
+    stages: [
+      ["Network logs in net/: DNS and flows, epoch times.", "Stage 1: which domain beacons on a steady rhythm?"],
+      ["Stage 2: how many bytes did the infected host (10.0.0.42) send to that domain's IP? Count only that host and that IP."],
+    ],
+  },
+  {
+    id: "m7", title: "Registry Hive", level: 4,
+    stages: [
+      ["Autoruns and UserAssist in registry/. Signed software is not the problem.", "Stage 1: which unsigned autorun value actually ran repeatedly?"],
+      ["Clearing stage 1 unseals registry/key-meta.txt.", "Stage 2: when was the Run key last written? UTC, HH:MM:SS."],
+    ],
+  },
+  {
+    id: "m8", title: "Ghost Process", level: 4,
+    stages: [
+      ["A memory image in memory/. Healthy Windows starts svchost.exe from services.exe.", "Stage 1: which ip:port does the impostor svchost talk to (ESTABLISHED)?"],
+      ["Clearing stage 1 unseals memory/cmdline.txt.", "Stage 2: what is the campaign name hidden in its command line?"],
+    ],
+  },
+  {
+    id: "m9", title: "Cloud Trace", level: 5,
+    stages: [
+      ["Cloud audit in cloud/. Partner ranges are allowed. Everything else is not.", "Stage 1: which access key id acted from outside policy?"],
+      ["Stage 2: how many distinct objects did that key successfully take from the payroll bucket?"],
+    ],
+  },
+  {
+    id: "m10", title: "Hidden in Plain Sight", level: 5,
+    stages: [
+      ["An innocent image in image/. A colleague says the red channel carries something.", "Stage 1: what is the hidden XOR key? Two hex characters."],
+      ["Clearing stage 1 unseals image/payload.hex.", "Stage 2: decode the payload. What does it say?"],
+    ],
+  },
+  {
+    id: "ctf", title: "Final Case: Glass Harp", level: 5,
     stages: [
       [
-        "Open only after m1 to m5. Join your five stage-3 answers with '|'",
-        "in order: m1|m2|m3|m4|m5 (canonical forms as submitted).",
+        "Open only after m1 to m10. Join your ten stage-2 answers with '|'",
+        "in order: m1|m2|...|m10 (exactly as you submitted them).",
         "Hash that string. Flag = FX{ + first 12 hex characters + }.",
         "submit ctf FX{...}",
       ],
     ],
   },
-  {
-    id: "m6",
-    title: "Full Sweep",
-    stages: [],
-  },
 ];
 
-const POINTS_STAGE = 100;
 const POINTS_FINAL = 500;
 const HINT_COST = 25;
+function stagePoints(m: MissionDef): number {
+  return m.id === "ctf" ? POINTS_FINAL : LEVEL_POINTS[m.level - 1];
+}
 
 /* ------------------------------------------------------------------ *
  *  Storage
@@ -636,6 +650,7 @@ const STORAGE = {
   tour: "fx-terminal-tour-v1",
   name: "fx-terminal-name",
   sealed: "fx-terminal-cleared-v3",
+  code: "fx-terminal-code",
 } as const;
 
 interface MissionState {
@@ -643,7 +658,7 @@ interface MissionState {
   steps: Record<string, boolean[]>;
 }
 
-const MISSION_BADGE_IDS = ["m1", "m2", "m3", "m4", "m5", "m6"];
+const MISSION_BADGE_IDS = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10"];
 type Proofs = Record<string, string[]>;
 
 function storageGet<T>(key: string, fallback: T): T {
@@ -691,6 +706,7 @@ export function TerminalPlayground() {
   const [showTour, setShowTour] = useState(false);
   const [card, setCard] = useState<CardData | null>(null);
   const [playerName, setPlayerName] = useState("");
+  const codeRef = useRef<string>("");
   const [askName, setAskName] = useState<string | null>(null);
   const runRef = useRef<((c: string) => Promise<void>) | null>(null);
   const remoteCache = useRef<Map<string, string[]>>(new Map());
@@ -745,6 +761,7 @@ export function TerminalPlayground() {
       setProofs(storageGet<Proofs>(STORAGE.proofs, {}));
       setHintsUsed(storageGet<number>(STORAGE.hints, 0));
       setPlayerName(storageGet<string>(STORAGE.name, ""));
+      codeRef.current = storageGet<string>(STORAGE.code, "");
       if (!storageGet<boolean>(STORAGE.tour, false)) setShowTour(true);
       setStats(storageGet<{ best: number; drills: number }>(STORAGE.typing, { best: 0, drills: 0 }));
     });
@@ -823,7 +840,7 @@ export function TerminalPlayground() {
     const res = await fetch("/api/playground", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, proofs: proofsRef.current }),
+      body: JSON.stringify({ code: codeRef.current, ...payload, proofs: proofsRef.current }),
     });
     return (await res.json()) as Record<string, unknown> & { ok?: boolean; error?: string };
   }, []);
@@ -838,7 +855,7 @@ export function TerminalPlayground() {
     let score = 0;
     MISSIONS.forEach((m) => {
       const n = clearedCount(m.id);
-      score += m.id === "ctf" ? n * POINTS_FINAL : n * POINTS_STAGE;
+      score += m.id === "ctf" ? n * POINTS_FINAL : n * stagePoints(m);
     });
     return Math.max(0, score - HINT_COST * hintsRef.current);
   }, [clearedCount]);
@@ -855,6 +872,22 @@ export function TerminalPlayground() {
       certified: badgesRef.current.includes("ctf"),
     };
   }, [computeScore, missionDone]);
+
+  const ensureCode = useCallback(async (): Promise<string> => {
+    if (codeRef.current) return codeRef.current;
+    if (!nameRef.current) return "";
+    try {
+      const res = await api({ op: "newsave", name: nameRef.current, hints: hintsRef.current });
+      if (res.ok && typeof res.code === "string") {
+        codeRef.current = res.code;
+        storageSet(STORAGE.code, res.code);
+        return res.code;
+      }
+    } catch {
+      /* offline: keep local save only */
+    }
+    return "";
+  }, [api]);
 
   const readNode = useCallback(
     async (node: FSFile): Promise<string[]> => {
@@ -893,6 +926,16 @@ export function TerminalPlayground() {
         storageSet(STORAGE.name, clean);
         setAskName(null);
         push({ kind: "success", text: `welcome, ${clean}. your score and leaderboard entry use this name.` });
+        codeRef.current = "";
+        const code = await ensureCode();
+        if (code) {
+          push(
+            { kind: "accent", text: `resume code: ${code}` },
+            { kind: "output", text: "progress saves on this device and on the server. on any device: resume " + code },
+          );
+        } else {
+          push({ kind: "output", text: "server save unavailable right now. progress stays on this device." });
+        }
         window.setTimeout(() => void runRef.current?.(`mission ${next}`), 0);
         return;
       }
@@ -1237,7 +1280,7 @@ export function TerminalPlayground() {
             `  user     visitor@forensyra`,
             `  cwd      /${cwd}`,
             `  badges   ${badges.length}/${BADGES.length}`,
-            `  missions   ${missionCount}/5 complete`,
+            `  missions   ${missionCount}/10 complete`,
             `  drills   ${stats.drills}   best ${stats.best} wpm`,
             `  uptime   ${secs}s`,
             "",
@@ -1275,13 +1318,18 @@ export function TerminalPlayground() {
         }
 
         case "missions": {
-          out("DFIR missions");
-          MISSIONS.forEach((m) => {
-            const n = clearedCount(m.id);
-            const done = m.stages.length > 0 ? n >= m.stages.length : MISSIONS.filter((x) => x.id !== "m6" && x.id !== "ctf").every(missionDone);
-            const marker = done ? "✔" : n > 0 ? "◐" : "·";
-            out(`  [${marker}]  ${m.id.padEnd(4)} ${m.title}${m.stages.length > 1 ? `  (${n}/${m.stages.length})` : ""}`);
+          out("DFIR missions: 5 levels, 2 missions each, 2 stages each");
+          LEVELS.forEach((lvl, li) => {
+            out("", `  ${lvl.toUpperCase()}  (${LEVEL_POINTS[li]} pts per stage)`);
+            MISSIONS.filter((m) => m.level === li + 1 && m.id !== "ctf").forEach((m) => {
+              const n = clearedCount(m.id);
+              const marker = n >= m.stages.length ? "✔" : n > 0 ? "◐" : "·";
+              out(`    [${marker}] ${m.id.padEnd(4)} ${m.title.padEnd(22)} ${n}/${m.stages.length}`);
+            });
           });
+          const finalDef = MISSIONS.find((m) => m.id === "ctf");
+          const fn = finalDef ? clearedCount("ctf") : 0;
+          out("", `  FINAL  (500 pts)`, `    [${fn ? "✔" : "·"}] ctf  Glass Harp (needs m1 to m10)`);
           out("", `score ${computeScore()} · hints used ${hintsRef.current}`, "open: mission <id> · answer: submit <id> <answer> · hint: hint <id> (-25)");
           return;
         }
@@ -1296,10 +1344,6 @@ export function TerminalPlayground() {
             out(`mission: unknown "${argument}". List: missions`);
             return;
           }
-          if (def.id === "m6") {
-            out("mission m6 closes itself once m1 to m5 are done.");
-            return;
-          }
           if (!nameRef.current) {
             setAskName(def.id);
             out("before the first mission: what name should go on your score and the leaderboard?", "type a name (2 to 20 characters) and press Enter.");
@@ -1307,7 +1351,7 @@ export function TerminalPlayground() {
           }
           openMission(def.id);
           const n = clearedCount(def.id);
-          out(`mission ${def.id} — ${def.title}`, "");
+          out(`mission ${def.id} — ${def.title}  [${def.id === "ctf" ? "FINAL" : LEVELS[def.level - 1]} · ${stagePoints(def)} pts/stage]`, "");
           if (n >= def.stages.length) {
             out("  every stage cleared.");
           } else {
@@ -1345,6 +1389,7 @@ export function TerminalPlayground() {
           }
           setBusy(true);
           try {
+            await ensureCode();
             const res = await api({ op: "submit", mission: def.id, stage: n + 1, answer });
             if (res.ok && typeof res.proof === "string") {
               const list = [...(proofsRef.current[def.id] ?? [])];
@@ -1353,16 +1398,18 @@ export function TerminalPlayground() {
               setProofs(proofsRef.current);
               storageSet(STORAGE.proofs, proofsRef.current);
               hintLevels.current[`${def.id}.${n + 1}`] = 0;
-              push({ kind: "success", text: `stage ${n + 1} cleared  (+${def.id === "ctf" ? POINTS_FINAL : POINTS_STAGE} pts)` });
+              push({ kind: "success", text: `stage ${n + 1} cleared  (+${stagePoints(def)} pts)` });
+              if (codeRef.current) push({ kind: "accent", text: `progress saved · resume code ${codeRef.current}` });
               if (n + 1 >= def.stages.length) {
                 award(def.id);
                 push({ kind: "success", text: `mission ${def.id} closed — ${def.title}` });
                 const core = MISSIONS.filter((m) => m.stages.length > 0 && m.id !== "ctf");
-                if (core.every(missionDone)) window.setTimeout(() => award("m6"), 120);
+                if (core.every(missionDone)) window.setTimeout(() => award("sweep"), 120);
                 if (def.id === "ctf" && hintsRef.current === 0) window.setTimeout(() => award("unaided"), 240);
                 if (def.id === "ctf") {
                   out("", `case cracked, ${nameRef.current}. posting your score to the leaderboard …`);
                   try {
+                    await ensureCode();
                     const posted = await api({ op: "score", name: nameRef.current, hints: hintsRef.current });
                     if (posted.ok) push({ kind: "success", text: `score ${String(posted.score)} ${posted.global ? "posted to the global board" : "verified (global board off, kept on this device)"}` });
                     else push({ kind: "error", text: `leaderboard: ${posted.error ?? "refused"}` });
@@ -1402,10 +1449,11 @@ export function TerminalPlayground() {
           const level = (hintLevels.current[k] ?? 0) + 1;
           setBusy(true);
           try {
+            await ensureCode();
             const res = await api({ op: "hint", mission: def.id, stage: n + 1, level });
             if (res.ok && typeof res.hint === "string") {
               hintLevels.current[k] = level;
-              const used = hintsRef.current + 1;
+              const used = typeof res.hints === "number" ? Math.max(res.hints as number, hintsRef.current) : hintsRef.current + 1;
               hintsRef.current = used;
               setHintsUsed(used);
               storageSet(STORAGE.hints, used);
@@ -1434,6 +1482,7 @@ export function TerminalPlayground() {
             }
             setBusy(true);
             try {
+              await ensureCode();
               const res = await api({ op: "score", name, hints: hintsRef.current });
               if (res.ok) {
                 push({ kind: "success", text: `score ${String(res.score)} ${res.global ? "posted to the global board" : "verified (global board not switched on, kept locally)"}` });
@@ -1496,6 +1545,104 @@ export function TerminalPlayground() {
           setCard(buildCard());
           return;
 
+        case "code":
+          if (codeRef.current) out(`resume code: ${codeRef.current}`, `on any device: resume ${codeRef.current}`);
+          else out("no resume code yet. start a mission and enter your name.");
+          return;
+
+        case "resume": {
+          if (!argument) {
+            out("usage: resume <code>   example: resume ABCD-2345");
+            return;
+          }
+          setBusy(true);
+          try {
+            const res = await api({ op: "resume", code: argument });
+            if (res.ok && res.proofs && typeof res.code === "string") {
+              const restored = res.proofs as Proofs;
+              proofsRef.current = restored;
+              setProofs(restored);
+              storageSet(STORAGE.proofs, restored);
+              hintsRef.current = Number(res.hints ?? 0);
+              setHintsUsed(hintsRef.current);
+              storageSet(STORAGE.hints, hintsRef.current);
+              const nm = String(res.name ?? "");
+              nameRef.current = nm;
+              setPlayerName(nm);
+              storageSet(STORAGE.name, nm);
+              codeRef.current = res.code;
+              storageSet(STORAGE.code, res.code);
+              const opened = MISSIONS.filter((m) => (restored[m.id] ?? []).length > 0).map((m) => m.id);
+              openedMissionsRef.current = Array.from(new Set([...openedMissionsRef.current, ...opened]));
+              setOpenedMissions(openedMissionsRef.current);
+              persistMissions();
+              remoteCache.current.clear();
+              MISSIONS.forEach((m) => {
+                if (clearedCount(m.id) >= m.stages.length) award(m.id);
+              });
+              const core = MISSIONS.filter((m) => m.id !== "ctf");
+              if (core.every(missionDone)) award("sweep");
+              if (missionDone(MISSIONS[MISSIONS.length - 1]) && hintsRef.current === 0) award("unaided");
+              push({ kind: "success", text: `welcome back, ${nm}. score ${computeScore()} · hints used ${hintsRef.current}` });
+              out("run: missions   to see where you stopped");
+            } else {
+              push({ kind: "error", text: `resume: ${res.error ?? "not found"}` });
+            }
+          } catch {
+            push({ kind: "error", text: "resume: server unreachable. Try again." });
+          } finally {
+            setBusy(false);
+          }
+          return;
+        }
+
+        case "filetime": {
+          const rows = filetimeConvert(argument);
+          if (!rows) {
+            out("usage: filetime <18-digit FILETIME>");
+            return;
+          }
+          toolsUsed.current.add("filetime");
+          out(...rows);
+          if (["hex", "epoch", "magic", "filetime", "lsb", "xor"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          return;
+        }
+
+        case "lsb": {
+          const m = /^-c\s*([123])\s+(.*)$/.exec(argument);
+          const channel = m ? Number(m[1]) : 1;
+          const nums = (m ? m[2] : argument).split(/[^0-9]+/).filter(Boolean).map(Number);
+          if (nums.length < 8) {
+            out("usage: lsb -c <1|2|3> <r,g,b numbers...>   lowest bit of one channel");
+            return;
+          }
+          toolsUsed.current.add("lsb");
+          push({ kind: "success", text: lsbBits(nums, channel) });
+          if (["hex", "epoch", "magic", "filetime", "lsb", "xor"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          return;
+        }
+
+        case "bin": {
+          const payload = argument.replace(/^-d\s+/, "");
+          const text = binDecode(payload);
+          if (text === null) out("usage: bin -d <bits>   binary to text (needs 8+ bits)");
+          else push({ kind: "success", text });
+          return;
+        }
+
+        case "xor": {
+          const [k, ...restHex] = argument.split(/\s+/);
+          const text = k && restHex.length ? xorHex(k, restHex.join(" ")) : null;
+          if (text === null) {
+            out("usage: xor <key hex> <hex bytes>   example: xor 5a 2c 3b");
+            return;
+          }
+          toolsUsed.current.add("xor");
+          push({ kind: "success", text });
+          if (["hex", "epoch", "magic", "filetime", "lsb", "xor"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          return;
+        }
+
         case "tour":
           setShowTour(true);
           return;
@@ -1521,7 +1668,7 @@ export function TerminalPlayground() {
               out(...hexdump(payload));
             }
           }
-          if (["hex", "epoch", "magic"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          if (["hex", "epoch", "magic", "filetime", "lsb", "xor"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
           return;
         }
 
@@ -1533,7 +1680,7 @@ export function TerminalPlayground() {
           }
           toolsUsed.current.add("epoch");
           out(...rows);
-          if (["hex", "epoch", "magic"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          if (["hex", "epoch", "magic", "filetime", "lsb", "xor"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
           return;
         }
 
@@ -1545,7 +1692,7 @@ export function TerminalPlayground() {
           }
           toolsUsed.current.add("magic");
           out(`signature ${bytes.slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join(" ")}  =>  ${magic(bytes)}`);
-          if (["hex", "epoch", "magic"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          if (["hex", "epoch", "magic", "filetime", "lsb", "xor"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
           return;
         }
 
@@ -1622,7 +1769,7 @@ export function TerminalPlayground() {
         }
       }
     },
-    [api, askName, award, badges, buildCard, bumpCommands, checkCommands, clearedCount, computeScore, cwd, history, missionDone, openMission, push, readNode, router, stats, typing],
+    [api, askName, ensureCode, award, badges, buildCard, bumpCommands, checkCommands, clearedCount, computeScore, cwd, history, missionDone, openMission, push, readNode, router, stats, typing],
   );
 
   /* ---------------- tab completion ---------------- */
