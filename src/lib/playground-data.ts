@@ -6,7 +6,7 @@ export interface EvidenceFile { lines: string[]; requires?: string }
 export const EVIDENCE: Record<string, EvidenceFile> = {
   "intake/seed-notes.txt": {
     "lines": [
-      "SEED PHRASE REGISTER — case 001 training intake (simulated)",
+      "SEED PHRASE REGISTER — Can you ? training intake (simulated)",
       "",
       "2026-11-29 18:05Z  phrase v1: gl4ssharp",
       "2026-11-30 07:30Z  phrase v2: gl4ssharp-7",

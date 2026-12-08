@@ -306,11 +306,11 @@ const TOOL_DOC: Record<string, string[]> = {
 };
 
 /* ------------------------------------------------------------------ *
- *  Case 001 training evidence — simulated excerpts for the missions
+ *  "Can you ?" training evidence — simulated excerpts for the missions
  * ------------------------------------------------------------------ */
 
 const TRAINING_README = [
-  "CASE 001 — TRAINING EVIDENCE (SIMULATED)",
+  "CAN YOU ? — TRAINING EVIDENCE (SIMULATED)",
   "",
   "Ten missions in five levels (Easy to Master), four chained stages each, then a final case. Each answer is a clue that unseals the next file.",
   "Every file here is a simulated training excerpt. Not real evidence.",
@@ -727,7 +727,7 @@ const STORY: Record<string, Story> = {
   m10: { tag: "a secret inside a picture", title: "Unseen",
     brief: "An ordinary image. Look closer at the red channel, at the lowest bit of every pixel.",
     teasers: ["The key. Decode what is hidden inside.", "A vault name. Open its ledger.", "A single code word. One more page remains."],
-    twist: "The last page names the city. Case 001 is almost closed." },
+    twist: "The last page names the city. The case is almost closed." },
 };
 
 /* Clear stage cards: goal, where to look, exactly what to submit. Examples are format-only fakes. */

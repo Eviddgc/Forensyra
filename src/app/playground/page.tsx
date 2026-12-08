@@ -144,7 +144,7 @@ export default function PlaygroundPage() {
               <div>
                 <p className="font-display text-base font-semibold text-foreground">Honest by design</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  Nothing here connects to a system. Case 001 is simulated training evidence written for this playground, and the info commands draw on the same public content the rest of the site is built on. No real data, no real systems, nothing touches your device. The one real thing is the math: <code>hash</code> computes a genuine SHA-256 in your browser with the Web Crypto API, so your input never leaves the page.
+                  Nothing here connects to a system. &quot;Can you ?&quot; is simulated training evidence written for this playground, and the info commands draw on the same public content the rest of the site is built on. No real data, no real systems, nothing touches your device. The one real thing is the math: <code>hash</code> computes a genuine SHA-256 in your browser with the Web Crypto API, so your input never leaves the page.
                 </p>
               </div>
             </div>

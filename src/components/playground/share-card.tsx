@@ -128,7 +128,7 @@ function seal(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, 
   ctx.fillStyle = GOLD_LIGHT;
   ctx.textAlign = "center";
   ctx.font = `700 ${Math.round(r * 0.15)}px ${mono}`;
-  ctx.fillText(d.certified ? "CASE 001" : "FIELD", cx, cy + r * 0.27);
+  ctx.fillText(d.certified ? "CAN YOU ?" : "FIELD", cx, cy + r * 0.27);
   ctx.fillStyle = "#b8b3a4";
   ctx.font = `600 ${Math.round(r * 0.085)}px ${mono}`;
   ctx.fillText(d.certified ? "CRACKED" : "REPORT", cx, cy + r * 0.41);
@@ -317,8 +317,8 @@ export function ShareModal({ data, onClose }: { data: CardData; onClose: () => v
       : "Most people read about digital forensics. I am working a case right now. \u{1F50D}",
     "",
     done
-      ? `I finished Forensyra Case 001 "Glass Harp": ${data.missions}/${data.missionTotal} DFIR missions across 5 levels, from log triage to memory forensics, registry artifacts, cloud audit trails and steganography.`
-      : `I am working through Forensyra Case 001: ${data.missions}/${data.missionTotal} DFIR missions so far across 5 levels, from log triage to memory forensics and steganography.`,
+      ? `I finished the Forensyra "Can you ?" case and its final case, "Glass Harp": ${data.missions}/${data.missionTotal} DFIR missions across 5 levels, from log triage to memory forensics, registry artifacts, cloud audit trails and steganography.`
+      : `I am working through the Forensyra "Can you ?" case: ${data.missions}/${data.missionTotal} DFIR missions so far across 5 levels, from log triage to memory forensics and steganography.`,
     "",
     `\u{1F3C6} Rank: ${tier(data)}`,
     `\u{1F4CA} Score: ${data.score}/${data.maxScore}`,
