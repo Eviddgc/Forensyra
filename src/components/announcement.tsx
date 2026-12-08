@@ -55,7 +55,7 @@ export function Announcement({
         aria-live="polite"
         className="fx-glass-nav flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-[11px] sm:gap-4 sm:px-5 sm:text-[12.5px]"
       >
-        <p className="flex min-w-0 flex-1 items-center justify-center gap-2.5 sm:justify-start sm:gap-3">
+        <p className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 sm:flex-nowrap sm:justify-start sm:gap-3">
           <span className="relative flex h-1.5 w-1.5 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_2px] shadow-accent/50" />
@@ -78,7 +78,7 @@ export function Announcement({
           </span>
           <span
             key={`m-${index}`}
-            className="min-w-0 flex-1 overflow-hidden animate-[fx-notice-fade_500ms_ease-out] sm:hidden"
+            className="min-w-0 basis-full overflow-hidden animate-[fx-notice-fade_500ms_ease-out] sm:hidden"
             style={{
               maskImage:
                 "linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent)",

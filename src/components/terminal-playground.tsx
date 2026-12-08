@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
  * ------------------------------------------------------------------ */
 
 interface Line {
-  kind: "input" | "output" | "error" | "success" | "accent";
+  kind: "input" | "output" | "error" | "success" | "accent" | "banner";
   text: string;
 }
 
@@ -86,6 +86,7 @@ const HELP_GROUPS: Array<{ head: string; rows: Array<[string, string]> }> = [
       ["type", "Typing drill — speed + accuracy"],
       ["missions", "List the DFIR missions"],
       ["mission <id>", "Open a mission (try: mission m1)"],
+      ["submit <id> <flag>", "Close a mission with its flag"],
       ["badges", "Show the badge locker"],
       ["neofetch", "System + badge summary"],
       ["sudo *", "Try your luck 🙂"],
@@ -125,6 +126,7 @@ const COMMAND_NAMES = [
   "sha256sum",
   "stat",
   "strings",
+  "submit",
   "tools",
   "tree",
   "type",
@@ -226,7 +228,8 @@ type FSNode = FSFile | FSDir;
 
 const CASE001 = [
   "CASE FILE 001 — The Data Leakage Investigation",
-  "Status: planning",
+  "Status: active · self-paced",
+  "The founding team is working the case now.",
   "Source: NIST CFReDS public practice images (about 6 GB)",
   "Evidence: Windows 7 PC image, two USB images, one CD image,",
   "          seed files and reference hash lists.",
@@ -265,6 +268,83 @@ const TOOL_DOC: Record<string, string[]> = {
   ],
 };
 
+/* ------------------------------------------------------------------ *
+ *  Case 001 training evidence — simulated excerpts for the missions
+ * ------------------------------------------------------------------ */
+
+const TRAINING_README = [
+  "CASE 001 — TRAINING EVIDENCE (SIMULATED)",
+  "",
+  "Every file in this folder is a simulated training excerpt built",
+  "for the playground missions. It is not real evidence.",
+  "",
+  "Work the missions: 'missions' lists them, 'mission <id>' opens one,",
+  "and 'submit <id> <flag>' closes it.",
+];
+
+const SEED_PHRASE = [
+  "SEED PHRASE — case 001 training intake (simulated)",
+  "",
+  "gl4ssharp",
+  "",
+  "The seed phrase fingerprints the true seized image.",
+];
+
+const INTAKE_HASHES = [
+  "INTAKE SHEET — image digests, SHA-256 (simulated)",
+  "",
+  "usb-a.img  eab6b44832e2ab8b04b87440acb3232d9e3aa4fdfb99251aa0eb319afb39f408",
+  "usb-b.img  818263fe28e6c9ddb65663ae785c8bafa00e8ec62d6678a29c5b7ce701af9804",
+  "cd-c.iso   961520843411dcbbb76ec0635e6be54a5879bfd7b3030f0699fdd9349206d8e0",
+  "",
+  "One digest must match the seed phrase. Verify before you trust.",
+];
+
+const AUTH_LOG = [
+  "Nov 29 09:02:11 fileserver sshd[511]: Accepted password for a.mehta from 10.0.0.14 port 52011",
+  "Nov 29 12:44:03 fileserver sshd[640]: Accepted password for s.iyer from 10.0.0.21 port 52204",
+  "Nov 30 02:58:40 fileserver sshd[872]: Failed password for admin from 185.220.14.9 port 39120",
+  "Nov 30 03:02:17 fileserver sshd[872]: Failed password for admin from 185.220.14.9 port 39144",
+  "Nov 30 03:11:56 fileserver sshd[881]: Failed password for r.kapoor from 10.0.0.42 port 51102",
+  "Nov 30 03:17:42 fileserver sshd[881]: Accepted password for r.kapoor from 10.0.0.42 port 51122",
+  "Nov 30 03:41:09 fileserver sshd[884]: Accepted password for r.kapoor from 10.0.0.42 port 51190",
+  "Nov 30 08:55:31 fileserver sshd[902]: Accepted password for a.mehta from 10.0.0.14 port 52310",
+  "Nov 30 09:40:18 fileserver sshd[917]: Accepted password for s.iyer from 10.0.0.21 port 52488",
+  "(simulated training excerpt — not a real log)",
+];
+
+const USB_HISTORY = [
+  "MOUNT TABLE — removable devices (simulated)",
+  "",
+  "2026-11-24T10:02Z  mount    KINGSTON_9A2207BC  asset tag IT-114 (authorised backup)",
+  "2026-11-27T16:31Z  mount    KINGSTON_9A2207BC  asset tag IT-114 (authorised backup)",
+  "2026-11-30T03:19Z  mount    SANDISK_4C530119   no asset tag on file",
+  "2026-11-30T03:41Z  unmount  SANDISK_4C530119",
+];
+
+const MAIL_EXCERPT = [
+  "From: r.kapoor <r.kapoor@example.net>",
+  "To: undisclosed-recipients",
+  "Subject: notes",
+  "Date: Mon, 30 Nov 2026 03:33:10 +0530",
+  "",
+  "same place as before. the name is encoded so the mail gateway",
+  "does not flag it:",
+  "",
+  "  bm9ydGgtZ2F0ZS1sb2NrZXItNw==",
+  "",
+  "(simulated training excerpt — not real mail)",
+];
+
+const IMAGE_FRAGMENT = [
+  " corrupted sector — partial carve",
+  ". .. . 7f 45 4c 46 .. .. . f0 9d",
+  "journal: rm transfer.log  (03:41:07Z)",
+  "slack space: ...deleted: transfer.log...",
+  "end of fragment",
+  "(simulated training excerpt — not a real image)",
+];
+
 const FS: FSDir = {
   kind: "dir",
   name: "/",
@@ -279,6 +359,19 @@ const FS: FSDir = {
         { kind: "file", name: "case-file-001.md", content: CASE001 },
         { kind: "file", name: "case-file-002.md", content: CASE002 },
         { kind: "file", name: "case-file-003.md", content: CASE003 },
+        {
+          kind: "dir",
+          name: "001-training",
+          children: [
+            { kind: "file", name: "README.txt", content: TRAINING_README },
+            { kind: "file", name: "seed-phrase.txt", content: SEED_PHRASE },
+            { kind: "file", name: "hashes.txt", content: INTAKE_HASHES },
+            { kind: "file", name: "auth.log", content: AUTH_LOG },
+            { kind: "file", name: "usb-history.txt", content: USB_HISTORY },
+            { kind: "file", name: "mail.eml", content: MAIL_EXCERPT },
+            { kind: "file", name: "image-fragment.bin", content: IMAGE_FRAGMENT },
+          ],
+        },
       ],
     },
     {
@@ -339,7 +432,6 @@ const FS: FSDir = {
       content: [
         "You found the hidden file! Nice one, investigator.",
         "Use: open apply",
-        "…and mention 'terminal explorer' to stand out.",
       ],
     },
   ],
@@ -439,16 +531,14 @@ const BADGES: BadgeDef[] = [
   { id: "fast-hands", name: "Swift Strokes", hint: "30+ wpm in a drill" },
   { id: "sharp-eye", name: "Precision Tool", hint: "95% accuracy at 40+wpm" },
   { id: "m1", name: "Chain of Custody", hint: "mission m1" },
-  { id: "m2", name: "Scene Documentation", hint: "mission m2" },
-  { id: "m3", name: "Field Kit", hint: "mission m3" },
-  { id: "m4", name: "Typing Analyst", hint: "mission m4" },
-  { id: "m5", name: "Cipher Cutter", hint: "mission m5" },
+  { id: "m2", name: "Night Watch", hint: "mission m2" },
+  { id: "m3", name: "Removable Truth", hint: "mission m3" },
+  { id: "m4", name: "Dead Drop", hint: "mission m4" },
+  { id: "m5", name: "Cover Tracks", hint: "mission m5" },
   { id: "m6", name: "Case Cracker", hint: "complete missions m1–m5" },
   { id: "sudo", name: "Privilege Denied", hint: "try sudo" },
   { id: "treasure", name: "Hidden Treasure", hint: "cat the secret file" },
 ];
-
-const ENCODED = "cHJlc2VydmUgdGhlIHRyYWNl"; // "preserve the trace"
 
 interface HitContext {
   key: string;
@@ -465,88 +555,122 @@ interface MissionDef {
   title: string;
   brief: string[];
   steps: MissionStep[];
+  answers?: string[];
 }
 
 const MISSIONS: MissionDef[] = [
   {
     id: "m1",
-    title: "Evidence Integrity",
+    title: "Chain of Custody",
     brief: [
-      "Before you analyse anything, prove your chain of custody.",
-      "Steps:",
-      "  1. hash <anything>            (e.g. hash forensyra)",
-      "  2. sha256sum <same thing>     (confirm the digest is stable)",
-      "Done automatically when both run in this session.",
+      "Three images came in from the checkpoint. The intake sheet",
+      "(cases/001-training/hashes.txt) lists one SHA-256 per image, but",
+      "only one digest truly matches the seed phrase on file",
+      "(cases/001-training/seed-phrase.txt).",
+      "Prove which image is the real seized evidence.",
+      "Close it with: submit m1 <image label>",
     ],
     steps: [
-      { label: "Run hash on some input", hit: (c) => c.key === "hash" },
-      { label: "Verify with sha256sum", hit: (c) => c.key === "sha256sum" },
+      {
+        label: "Hash the seed phrase",
+        hit: (c) =>
+          (c.key === "hash" || c.key === "sha256sum") &&
+          c.arg.trim().toLowerCase() === "gl4ssharp",
+      },
+      { label: "Submit the matching image label", hit: (c) => c.key === "@flag" && c.arg === "m1" },
     ],
+    answers: ["usb-b.img", "usb-b"],
   },
   {
     id: "m2",
-    title: "Scene Documentation",
+    title: "Night Watch",
     brief: [
-      "A scene isn't mapped until you know where everything lives.",
-      "Steps:",
-      "  1. ls",
-      "  2. tree",
-      "  3. cat README.md",
+      "The file server was touched while the office slept.",
+      "The authentication log lives at cases/001-training/auth.log.",
+      "Find the account that signed in during the quiet hours.",
+      "Close it with: submit m2 <account>",
     ],
     steps: [
-      { label: "Run ls", hit: (c) => c.key === "ls" },
-      { label: "Run tree", hit: (c) => c.key === "tree" },
-      { label: "Read README.md", hit: (c) => c.key === "cat" && /readme/i.test(c.arg) },
+      {
+        label: "Read the authentication log",
+        hit: (c) =>
+          (c.key === "cat" || c.key === "grep" || c.key === "strings" || c.key === "find") &&
+          /auth\.log/i.test(c.arg),
+      },
+      { label: "Name the quiet-hours account", hit: (c) => c.key === "@flag" && c.arg === "m2" },
     ],
+    answers: ["r.kapoor"],
   },
   {
     id: "m3",
-    title: "Know Your Tooling",
+    title: "Removable Truth",
     brief: [
-      "The right tool chosen with intent beats tool sprawl.",
-      "Steps:",
-      "  1. tools",
-      "  2. roles",
-      "  3. open case001",
+      "Minutes after the quiet-hours login, a drive with no asset",
+      "tag was mounted. The mount table is cases/001-training/usb-history.txt.",
+      "Name the serial of the drive that had no business being there.",
+      "Close it with: submit m3 <serial>",
     ],
     steps: [
-      { label: "List the toolkit", hit: (c) => c.key === "tools" },
-      { label: "List the roles", hit: (c) => c.key === "roles" },
-      { label: "Open Case File 001", hit: (c) => c.key === "open" && /case001/i.test(c.arg) },
+      {
+        label: "Read the USB mount history",
+        hit: (c) =>
+          (c.key === "cat" || c.key === "grep" || c.key === "strings" || c.key === "find") &&
+          /usb-history/i.test(c.arg),
+      },
+      { label: "Name the rogue serial", hit: (c) => c.key === "@flag" && c.arg === "m3" },
     ],
+    answers: ["4c530119", "sandisk_4c530119"],
   },
   {
     id: "m4",
-    title: "Typing Under Pressure",
-    brief: ["Reports are typed, not spoken. Hit 30+ wpm in a drill.", "  Run: type"],
+    title: "Dead Drop",
+    brief: [
+      "The seized mail excerpt (cases/001-training/mail.eml) carries",
+      "an attachment name somebody did not want readable.",
+      "Bring it back to plain text and tell us where the drop happens.",
+      "Close it with: submit m4 <place>",
+    ],
     steps: [
       {
-        label: "Score 30+ wpm",
-        hit: (c) => c.key === "@typing-done" && (c.wpm ?? 0) >= 30,
+        label: "Read the mail excerpt",
+        hit: (c) =>
+          (c.key === "cat" || c.key === "grep" || c.key === "strings" || c.key === "find") &&
+          /mail\.eml/i.test(c.arg),
       },
+      {
+        label: "Decode the hidden name",
+        hit: (c) =>
+          c.key === "base64" && c.arg.includes("bm9ydGgtZ2F0ZS1sb2NrZXItNw=="),
+      },
+      { label: "Submit the drop location", hit: (c) => c.key === "@flag" && c.arg === "m4" },
     ],
+    answers: ["north-gate-locker-7", "locker-7"],
   },
   {
     id: "m5",
-    title: "Cipher Cutter",
+    title: "Cover Tracks",
     brief: [
-      "Someone encoded a message before they shared it.",
-      "  Decode it with:   base64 -d cHJlc2VydmUgdGhlIHRyYWNl",
+      "At 03:41 something was wiped from the seized image.",
+      "A fragment survived: cases/001-training/image-fragment.bin.",
+      "Recover the name of what was deleted.",
+      "Close it with: submit m5 <filename>",
     ],
     steps: [
       {
-        label: "Decode cHJlc2VydmUgdGhlIHRyYWNl",
+        label: "Carve the surviving fragment",
         hit: (c) =>
-          c.key === "base64" &&
-          c.arg.toLowerCase().replace(/^(-d\s+)/i, "").trim() === ENCODED,
+          (c.key === "strings" || c.key === "cat" || c.key === "grep") &&
+          /image-fragment/i.test(c.arg),
       },
+      { label: "Submit the deleted filename", hit: (c) => c.key === "@flag" && c.arg === "m5" },
     ],
+    answers: ["transfer.log"],
   },
   {
     id: "m6",
     title: "Full Sweep",
     brief: [
-      "Complete m1, m2, m3, m4 and m5 — then you earn the Case Cracker badge.",
+      "Close missions m1, m2, m3, m4 and m5 to earn the Case Cracker badge.",
     ],
     steps: [],
   },
@@ -558,9 +682,17 @@ const MISSIONS: MissionDef[] = [
 
 const STORAGE = {
   badges: "fx-terminal-badges",
-  missions: "fx-terminal-missions",
+  missions: "fx-terminal-missions-v2",
+  migrated: "fx-terminal-v2-migrated",
   typing: "fx-terminal-typing",
 } as const;
+
+interface MissionState {
+  opened: string[];
+  steps: Record<string, boolean[]>;
+}
+
+const MISSION_BADGE_IDS = ["m1", "m2", "m3", "m4", "m5", "m6"];
 
 function storageGet<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -588,7 +720,7 @@ function storageSet(key: string, value: unknown): void {
 export function TerminalPlayground() {
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>(() => [
-    ...BANNER.map((text) => ({ kind: "accent" as const, text })),
+    ...BANNER.map((text) => ({ kind: "banner" as const, text })),
     { kind: "output" as const, text: "" },
     {
       kind: "output" as const,
@@ -603,6 +735,7 @@ export function TerminalPlayground() {
   const [busy, setBusy] = useState(false);
   const [badges, setBadges] = useState<string[]>([]);
   const [missionProgress, setMissionProgress] = useState<Record<string, boolean[]>>({});
+  const [openedMissions, setOpenedMissions] = useState<string[]>([]);
   const [stats, setStats] = useState<{ best: number; drills: number }>({ best: 0, drills: 0 });
   const [rowCount, setRowCount] = useState(0);
   const uniqueCommandsRef = useRef<Set<string>>(new Set());
@@ -617,23 +750,47 @@ export function TerminalPlayground() {
   /* refs mirroring latest state so callbacks stay stable */
   const badgesRef = useRef(badges);
   const missionProgressRef = useRef(missionProgress);
+  const openedMissionsRef = useRef(openedMissions);
   const statsRef = useRef(stats);
   useEffect(() => {
     badgesRef.current = badges;
     missionProgressRef.current = missionProgress;
+    openedMissionsRef.current = openedMissions;
     statsRef.current = stats;
-  }, [badges, missionProgress, stats]);
+  }, [badges, missionProgress, openedMissions, stats]);
 
   /* ---------------- persistence hydration ---------------- */
   useEffect(() => {
     // Deferred so the state read happens after paint, not during render.
     const frame = window.requestAnimationFrame(() => {
       mountedRef.current = Date.now();
-      setBadges(storageGet<string[]>(STORAGE.badges, []));
-      setMissionProgress(storageGet<Record<string, boolean[]>>(STORAGE.missions, {}));
+      const storedBadges = storageGet<string[]>(STORAGE.badges, []);
+      if (!storageGet<boolean>(STORAGE.migrated, false)) {
+        // v2: missions were redesigned and now only count after being opened.
+        // Mission badges earned under the old rules reset so they can be earned for real.
+        const kept = storedBadges.filter((b) => !MISSION_BADGE_IDS.includes(b));
+        setBadges(kept);
+        storageSet(STORAGE.badges, kept);
+        storageSet(STORAGE.migrated, true);
+      } else {
+        setBadges(storedBadges);
+      }
+      const missionState = storageGet<MissionState>(STORAGE.missions, { opened: [], steps: {} });
+      setMissionProgress(missionState.steps);
+      setOpenedMissions(missionState.opened);
       setStats(storageGet<{ best: number; drills: number }>(STORAGE.typing, { best: 0, drills: 0 }));
     });
     return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  /* ---------------- responsive placeholder ---------------- */
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
 
   /* ---------------- auto-scroll ---------------- */
@@ -663,6 +820,23 @@ export function TerminalPlayground() {
     [push],
   );
 
+  const persistMissions = useCallback(() => {
+    storageSet(STORAGE.missions, {
+      opened: openedMissionsRef.current,
+      steps: missionProgressRef.current,
+    });
+  }, []);
+
+  const openMission = useCallback(
+    (id: string) => {
+      if (openedMissionsRef.current.includes(id)) return;
+      openedMissionsRef.current = [...openedMissionsRef.current, id];
+      setOpenedMissions(openedMissionsRef.current);
+      persistMissions();
+    },
+    [persistMissions],
+  );
+
   const completeStep = useCallback(
     (missionId: string, index: number, total: number) => {
       const existing = missionProgressRef.current[missionId] ?? new Array(total).fill(false);
@@ -674,7 +848,7 @@ export function TerminalPlayground() {
         [missionId]: next,
       };
       setMissionProgress(missionProgressRef.current);
-      storageSet(STORAGE.missions, missionProgressRef.current);
+      persistMissions();
       push({
         kind: "accent",
         text: `   ↳ step ${index + 1} ✓  (${next.filter(Boolean).length}/${total})`,
@@ -692,7 +866,7 @@ export function TerminalPlayground() {
         }
       }
     },
-    [award, push],
+    [award, persistMissions, push],
   );
 
   const bumpCommands = useCallback(
@@ -710,10 +884,16 @@ export function TerminalPlayground() {
   const checkCommands = useCallback(
     (ctx: HitContext) => {
       MISSIONS.forEach((mission) => {
-        mission.steps.forEach((step, index) => {
-          if ((missionProgressRef.current[mission.id]?.[index] ?? false)) return;
-          if (step.hit(ctx)) completeStep(mission.id, index, mission.steps.length);
-        });
+        if (mission.steps.length === 0) return;
+        // Missions only count once they have been opened with `mission <id>`.
+        if (!openedMissionsRef.current.includes(mission.id)) return;
+        const progress = missionProgressRef.current[mission.id] ?? [];
+        // Steps complete in order: only the next unfinished step can be hit.
+        const nextIndex = mission.steps.findIndex((_, i) => !progress[i]);
+        if (nextIndex === -1) return;
+        if (mission.steps[nextIndex].hit(ctx)) {
+          completeStep(mission.id, nextIndex, mission.steps.length);
+        }
       });
     },
     [completeStep],
@@ -1034,7 +1214,8 @@ export function TerminalPlayground() {
         }
 
         case "banner":
-          out(...BANNER, "");
+          push(...BANNER.map((text) => ({ kind: "banner" as const, text })));
+          out("");
           return;
 
         case "neofetch": {
@@ -1044,8 +1225,8 @@ export function TerminalPlayground() {
             const steps = missionProgress[m.id];
             return Array.isArray(steps) && steps.length === m.steps.length && steps.every(Boolean);
           }).length;
+          push(...BANNER.map((text) => ({ kind: "banner" as const, text })));
           out(
-            ...BANNER,
             "",
             `  user     visitor@forensyra`,
             `  cwd      /${cwd}`,
@@ -1095,7 +1276,7 @@ export function TerminalPlayground() {
             const marker = done ? "✔" : steps?.some(Boolean) ? "◐" : "·";
             out(`  [${marker}]  ${m.id}  ${m.title}`);
           });
-          out("", "open with: mission <id>");
+          out("", "open with: mission <id> · close with: submit <id> <flag>");
           return;
         }
 
@@ -1109,13 +1290,23 @@ export function TerminalPlayground() {
             out(`mission: unknown "${argument}". List: missions`);
             return;
           }
+          openMission(def.id);
           const steps = missionProgress[def.id];
+          const doneCount = def.steps.filter((_, i) => steps?.[i]).length;
           out(
             `mission ${def.id} — ${def.title}`,
             "",
             ...def.brief,
             "",
-            `progress: ${steps?.filter(Boolean).length ?? 0}/${def.steps.length || "locked"}`,
+            ...(def.steps.length
+              ? def.steps.map((step, i) => {
+                  if (steps?.[i]) return `  ✓ ${step.label}`;
+                  if (i === doneCount) return `  → ${step.label}`;
+                  return "  ?  revealed as you advance";
+                })
+              : []),
+            "",
+            `progress: ${doneCount}/${def.steps.length || "meta"}`,
           );
           return;
         }
@@ -1160,6 +1351,43 @@ export function TerminalPlayground() {
           return;
         }
 
+        case "submit": {
+          const [missionId, ...flagParts] = argument.split(/\s+/);
+          const flag = flagParts.join(" ").trim().toLowerCase();
+          if (!missionId || !flag) {
+            out("usage: submit <mission> <flag>", "example: submit m1 usb-b.img");
+            return;
+          }
+          const def = MISSIONS.find((m) => m.id === missionId.toLowerCase());
+          if (!def) {
+            out(`submit: unknown mission "${missionId}". List: missions`);
+            return;
+          }
+          if (!def.answers || def.answers.length === 0) {
+            out(`mission ${def.id} closes itself once m1–m5 are done.`);
+            return;
+          }
+          if (!openedMissionsRef.current.includes(def.id)) {
+            out(`open the mission first: mission ${def.id}`);
+            return;
+          }
+          const progress = missionProgressRef.current[def.id] ?? [];
+          if (progress[def.steps.length - 1]) {
+            out(`mission ${def.id} is already closed.`);
+            return;
+          }
+          if (def.answers.includes(flag)) {
+            push({ kind: "success", text: `flag accepted — closing mission ${def.id}.` });
+            checkCommands({ key: "@flag", arg: def.id });
+          } else {
+            push({
+              kind: "error",
+              text: "flag rejected — the evidence says otherwise. keep digging.",
+            });
+          }
+          return;
+        }
+
         case "sudo":
           out(
             "sudo: this is a simulated shell. Nothing is hidden from you.",
@@ -1188,7 +1416,7 @@ export function TerminalPlayground() {
         }
       }
     },
-    [award, badges, bumpCommands, checkCommands, cwd, history, missionProgress, push, router, stats, typing],
+    [award, badges, bumpCommands, checkCommands, cwd, history, missionProgress, openMission, push, router, stats, typing],
   );
 
   /* ---------------- tab completion ---------------- */
@@ -1291,6 +1519,8 @@ export function TerminalPlayground() {
 
   function lineClass(kind: Line["kind"]): string {
     switch (kind) {
+      case "banner":
+        return "whitespace-pre text-[7.5px] leading-[1.35] text-accent sm:text-[12.5px]";
       case "input":
         return "text-foreground";
       case "error":
@@ -1314,7 +1544,10 @@ export function TerminalPlayground() {
         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-warning/70" />
         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-success/70" />
         <span className="ml-2 max-w-[55%] truncate font-mono text-[11px] text-muted">
-          forensyra://simulated-shell — {cwd ? `~/${cwd}` : "~"}
+          <span className="hidden sm:inline">
+            forensyra://simulated-shell — {cwd ? `~/${cwd}` : "~"}
+          </span>
+          <span className="sm:hidden">forensyra shell</span>
         </span>
         <span className="ml-auto shrink-0 font-mono text-[10px] whitespace-nowrap text-muted/60">
           {badges.length}/{BADGES.length} badges
@@ -1326,7 +1559,7 @@ export function TerminalPlayground() {
         aria-live="polite"
         aria-label="Terminal output"
         onClick={() => inputRef.current?.focus()}
-        className="h-[22rem] cursor-text overflow-y-auto px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:h-[26rem]"
+        className="h-[22rem] cursor-text overflow-auto px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:h-[26rem]"
       >
         {lines.map((line, index) => (
           <p key={`${index}-${line.text.slice(0, 24)}`} className={lineClass(line.kind)}>
@@ -1438,8 +1671,12 @@ export function TerminalPlayground() {
           spellCheck={false}
           placeholder={
             typing
-              ? "start typing the drill text…"
-              : "type a command, press Enter (tab completes)"
+              ? isMobile
+                ? "start typing…"
+                : "start typing the drill text…"
+              : isMobile
+                ? "type a command"
+                : "type a command, press Enter (tab completes)"
           }
           aria-describedby="fx-terminal-hint"
           className="flex-1 bg-transparent font-mono text-[12.5px] text-foreground placeholder:text-muted/50 focus:outline-none"
