@@ -3,11 +3,12 @@
 import { useState } from "react";
 
 const STEPS = [
-  { title: "Welcome to the shell", body: "This is a simulated forensic terminal. Nothing here touches a real system. Type a command and press Enter." },
-  { title: "Look around", body: "Try ls, cd cases and cat README.md. Tab completes names. On a phone, use the key bar under the input." },
-  { title: "Use the tools", body: "hash, base64, hex, epoch and magic all run in your browser. Real analysis, real output." },
-  { title: "Take a mission", body: "missions lists the cases. mission m1 opens one. Answers are checked on the server and are not in the page. Hints cost points." },
-  { title: "Finish and share", body: "Close all ten, crack the final case, then run certificate and share to get your card." },
+  { title: "Welcome, investigator", body: "This is a simulated forensic lab. Nothing here touches a real system. Type a command and press Enter. On a phone, use the key bar under the input." },
+  { title: "Look around", body: "ls, cd and cat open files. Tab completes names. hash, base64, hex, epoch, rot13 and more run in your browser as real tools." },
+  { title: "How a mission works", body: "Type missions, then mission m1. Each mission has 4 chained stages. Every answer is a clue that unseals the next file, so you follow the trail, not a list of questions." },
+  { title: "What you earn", body: "Points for each stage, more on harder levels. A mission badge when all 4 stages fall, a rank badge when a whole level is done, and a title for each case. Hints exist but cost 25 points." },
+  { title: "Badges to chase", body: "Night Owl · Drive Whisperer · Beacon Breaker · Ghost Hunter · Unseen · Grandmaster ✦✦✦✦✦ · Glass Harp ♛. Run badges any time to see your progress, like 2/4." },
+  { title: "Finish and share", body: "Crack all ten missions and the final case Glass Harp to unlock your certificate. Run certificate, then share to post your digital badge card. Your resume code saves progress across devices." },
 ];
 
 export function Tour({ onClose }: { onClose: () => void }) {

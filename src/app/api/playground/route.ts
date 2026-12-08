@@ -200,7 +200,7 @@ export async function POST(request: Request) {
     if (mission === "ctf") {
       const need = Object.keys(LEVEL_OF);
       if (!need.every((m) => HASHES[m].every((_, i) => hasProof(proofs, `${m}.${i + 1}`)))) {
-        return json({ ok: false, error: "close missions m1 to m5 first" }, 403);
+        return json({ ok: false, error: "close all ten missions first" }, 403);
       }
     }
     const answer = norm(String(body.answer ?? "")).slice(0, 200);

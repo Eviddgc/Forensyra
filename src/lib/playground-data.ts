@@ -20,9 +20,9 @@ export const EVIDENCE: Record<string, EvidenceFile> = {
       "INTAKE SHEET — image digests, SHA-256 (simulated)",
       "",
       "usb-a.img  818263fe28e6c9ddb65663ae785c8bafa00e8ec62d6678a29c5b7ce701af9804",
-      "usb-b.img  737287bb1383a4131136feaa83c5f4faa6dcba35dcc7c8584d8ff9346dcac312",
+      "usb-b.img  c980dc7d886ead7b16c75bf524728244be73befdfccfd5c81071fc0b5bbff65d",
       "cd-c.iso   57b324540cad3bbc27a39ec932228b20b1b482aebf7e24447d7a6342c3e894f2",
-      "usb-d.img  f9683f8d4674e76052fae4cb4c6470711f28090b9d8c5317f72bcce8d6da2b15",
+      "usb-d.img  5aa7895e3e53eb3f8260ce733d3d5bd4170c9718a32c6dd20cf1471db941ec6b",
       "",
       "Only one digest fingerprints the seized evidence. Verify before you trust."
     ]
@@ -297,7 +297,7 @@ export const EVIDENCE: Record<string, EvidenceFile> = {
   "image/pixels.txt": {
     "lines": [
       "PIXEL DUMP — first 32 pixels of row 0, R,G,B per pixel (simulated)",
-      "146,37,50  81,93,139  145,231,86  188,175,1  247,116,215  252,173,22  231,231,168  195,208,187  202,175,40  30,3,172  169,131,126  197,1,59  185,66,177  65,216,87  166,163,48  171,232,23  136,186,137  90,221,82  95,112,40  81,184,126  160,0,33  31,237,188  118,60,200  257,18,34  196,19,190  227,65,0  233,86,42  52,194,26  70,240,24  164,90,25  196,179,109  39,67,222",
+      "214,114,87  165,228,151  165,108,54  22,119,19  217,84,157  68,148,210  53,153,91  225,229,165  88,76,103  220,55,42  127,11,161  181,169,177  91,198,225  241,195,97  64,82,86  101,39,175  102,30,55  34,81,25  209,49,95  129,143,224  128,191,3  139,219,162  88,114,226  227,97,225  128,200,218  125,100,4  243,17,130  92,46,15  102,138,236  68,190,134  56,177,1  97,56,192",
       "a colleague noted: the carrier is the red channel's lowest bit."
     ]
   },
@@ -314,164 +314,508 @@ export const EVIDENCE: Record<string, EvidenceFile> = {
       "2c 3b 2f 36 2e 77 63 77 3f 3b 29 2e",
       "single-byte xor. tool: xor <key hex> <hex bytes>"
     ]
+  },
+  "logs/shell-history.txt": {
+    "requires": "m1.2",
+    "lines": [
+      "BASH HISTORY — r.kapoor on fileserver, times UTC (simulated)",
+      "",
+      "2026-11-29 21:47:40  cd /srv/hr",
+      "2026-11-29 21:48:02  tar czf /tmp/.c/notes-old.tgz /srv/hr/notes",
+      "2026-11-29 21:49:15  tar czf /tmp/.c/pq4.tgz /srv/hr/payroll",
+      "2026-11-29 21:50:31  ls -la /tmp/.c",
+      "2026-11-29 21:51:03  rm /tmp/.c/notes-old.tgz",
+      "2026-11-29 21:51:30  history -c",
+      "",
+      "the shell was told to forget. one archive survived the cleanup."
+    ]
+  },
+  "logs/egress.log": {
+    "requires": "m1.3",
+    "lines": [
+      "EGRESS LOG — outbound copies from fileserver, times UTC (simulated)",
+      "",
+      "2026-11-29 20:05:11  scp  svc-backup  weekly.7z   -> 10.0.0.5",
+      "2026-11-29 21:52:08  scp  r.kapoor    pq4.tgz     -> 203.0.113.50",
+      "2026-11-29 21:52:44  scp  r.kapoor    notes.txt   -> 10.0.0.14",
+      "2026-11-30 03:30:19  scp  a.mehta     report.pdf  -> 198.51.100.9",
+      "",
+      "answer with the address that received the archive from the last stage."
+    ]
+  },
+  "mobile/contacts.txt": {
+    "requires": "m2.2",
+    "lines": [
+      "CONTACTS (simulated)",
+      "+14155550177  Pizza Corner",
+      "+14155550133  Priya (work)",
+      "+14155550142  Marcus Vale",
+      "+14155550188  Dentist Reception"
+    ]
+  },
+  "mobile/calls.txt": {
+    "requires": "m2.3",
+    "lines": [
+      "CALL LOG — handset, durations in seconds (simulated)",
+      "ID  WHEN                 NUMBER         DIR       SECS",
+      "1   2026-11-29 18:30:00  +14155550177   outgoing  41",
+      "2   2026-11-29 19:55:12  +14155550142   incoming  94",
+      "3   2026-11-29 21:10:30  +14155550133   outgoing  300",
+      "4   2026-11-29 22:41:02  +14155550142   outgoing  212",
+      "5   2026-11-30 01:12:44  +14155550142   incoming  66",
+      "6   2026-11-30 02:00:00  +14155550188   missed    0",
+      "",
+      "add up every call with the number from the earlier clue."
+    ]
+  },
+  "intake/courier-slips.txt": {
+    "requires": "m3.2",
+    "lines": [
+      "COURIER SLIPS (simulated)",
+      "",
+      "2026-11-29 18:10Z  cd-c.iso   courier: SwiftRun   seal: SL-30044  signed: o.verma",
+      "2026-11-30 02:15Z  cd-c.iso   courier: SwiftRun   seal: SL-40817  signed: t.nair  [no countersign]",
+      "2026-11-30 07:01Z  usb-b.img  courier: in-house   seal: SL-40990  signed: o.verma",
+      "",
+      "the seal number of the transfer that broke the chain is the next clue."
+    ]
+  },
+  "intake/seal-register.txt": {
+    "requires": "m3.3",
+    "lines": [
+      "SEAL REGISTER (simulated)",
+      "",
+      "SL-30044  intact     checked 2026-11-29 19:40Z by o.verma",
+      "SL-40817  BROKEN     found   2026-11-30 09:12Z by m.rao   replaced with SL-50219",
+      "SL-40990  intact     checked 2026-11-30 07:44Z by o.verma",
+      "",
+      "the broken seal was replaced. which seal now closes the bag?"
+    ]
+  },
+  "devices/lnk-records.txt": {
+    "requires": "m4.2",
+    "lines": [
+      "SHORTCUT (LNK) RECORDS — opened files, times UTC (simulated)",
+      "21:52Z  D:\\backup\\weekly.7z           opened by r.kapoor",
+      "21:56Z  E:\\a\\roster-final.xlsx        opened by r.kapoor",
+      "22:03Z  E:\\a\\wire-instructions.docx   opened by r.kapoor",
+      "22:05Z  E:\\a\\payroll-q4.pdf           opened by r.kapoor",
+      "22:06Z  E:\\a\\vendor-contracts.zip     opened by r.kapoor",
+      "",
+      "compare with copy-journal.txt: one opened document was never copied there."
+    ]
+  },
+  "devices/checkout.csv": {
+    "requires": "m4.3",
+    "lines": [
+      "serial,borrower,date,returned",
+      "KINGSTON_9A2207BC,a.mehta,2026-08-14,no",
+      "SANDISK_4C530119,i.bhatt,2026-11-26,no",
+      "VERBATIM_55C0DE19,s.iyer,2026-10-05,yes"
+    ]
+  },
+  "mail/locker-cam.txt": {
+    "requires": "m5.2",
+    "lines": [
+      "LOCKER CAMERA — north gate locker 7, badge swipes, IST (simulated)",
+      "2026-12-01 08:40  B-1004  door",
+      "2026-12-01 09:14  B-3377  door",
+      "2026-12-01 09:16  B-2291  locker-7 open",
+      "2026-12-01 09:31  B-1004  door",
+      "",
+      "who opened locker 7 inside the pickup window (09:15 to 09:20)?"
+    ]
+  },
+  "mail/badge-roster.csv": {
+    "requires": "m5.3",
+    "lines": [
+      "badge,name,dept",
+      "B-1004,a.mehta,IT",
+      "B-2291,p.deshmukh,Facilities",
+      "B-3377,s.iyer,Finance"
+    ]
+  },
+  "net/tls-certs.txt": {
+    "requires": "m6.2",
+    "lines": [
+      "TLS CERTIFICATES SEEN (simulated)",
+      "IP              SELF-SIGNED  COMMON NAME",
+      "203.0.113.9     no           mail.example.net",
+      "203.0.113.88    yes          api-gw-sync.example",
+      "203.0.113.99    no           cdn-sync-assets.example",
+      "",
+      "give the common name the beacon IP presented."
+    ]
+  },
+  "net/passive-dns.txt": {
+    "requires": "m6.3",
+    "lines": [
+      "PASSIVE DNS — everything that ever pointed at 203.0.113.88 (simulated)",
+      "update-check.cdn-sync.example",
+      "api-gw-sync.example",
+      "api-gw-sync.example",
+      "sync-node-7.example",
+      "dl-cache-4.example",
+      "dl-cache-4.example",
+      "relay-eu.example",
+      "",
+      "how many distinct domains? repeats count once."
+    ]
+  },
+  "registry/prefetch.txt": {
+    "requires": "m7.2",
+    "lines": [
+      "PREFETCH — UPD32.EXE run times as FILETIME, shuffled (simulated)",
+      "run: 134404637210000000",
+      "run: 134404624400000000",
+      "run: 134404631430000000",
+      "tool: filetime <number>. when did it run FIRST? UTC, HH:MM:SS."
+    ]
+  },
+  "registry/amcache.txt": {
+    "requires": "m7.3",
+    "lines": [
+      "AMCACHE ENTRY (simulated)",
+      "path: C:\\Users\\r.kapoor\\AppData\\Roaming\\Microsoft\\Crypto\\upd32.exe",
+      "PE link time (unix epoch): 1793607240",
+      "tool: epoch <number>. give the date, UTC, YYYY-MM-DD."
+    ]
+  },
+  "memory/handles.txt": {
+    "requires": "m8.2",
+    "lines": [
+      "HANDLES — PID 3880 (simulated)",
+      "File   \\Windows\\System32\\en-US\\svchost.exe.mui   read",
+      "File   \\Users\\Public\\cache.dat                     write",
+      "File   \\Windows\\Fonts\\arial.ttf                    read",
+      "Mutant Global\\fx-moon-lock                          -",
+      "which file is open for write? file name only."
+    ]
+  },
+  "memory/malfind.txt": {
+    "requires": "m8.3",
+    "lines": [
+      "MALFIND — suspicious memory regions (simulated)",
+      "PID 4100  start 0x00400000  size 0x2000    PAGE_READWRITE",
+      "PID 3880  start 0x01a40000  size 0x40000   PAGE_EXECUTE_READWRITE",
+      "PID 3012  start 0x02f10000  size 0x10000   PAGE_EXECUTE_READ",
+      "how many bytes is the RWX region in PID 3880? decimal. tool: hex"
+    ]
+  },
+  "cloud/iam-changes.txt": {
+    "requires": "m9.2",
+    "lines": [
+      "IAM CHANGE EVENTS (simulated)",
+      "{\"eventTime\":\"2026-11-20T10:02:00Z\",\"eventName\":\"CreateAccessKey\",\"userName\":\"svc-reports\",\"accessKeyId\":\"AKIAEXAMPLEHD42X\"}",
+      "{\"eventTime\":\"2026-11-21T09:00:00Z\",\"eventName\":\"CreateAccessKey\",\"userName\":\"svc-backup\",\"accessKeyId\":\"AKIAEXAMPLE3KQ77\"}",
+      "which IAM user owns the outside key?"
+    ]
+  },
+  "cloud/policy-log.txt": {
+    "requires": "m9.3",
+    "lines": [
+      "POLICY EVENTS (simulated)",
+      "{\"eventTime\":\"2026-11-20T10:05:00Z\",\"eventName\":\"AttachUserPolicy\",\"userName\":\"svc-reports\",\"policyName\":\"PayrollReadAll\"}",
+      "{\"eventTime\":\"2026-11-21T09:03:00Z\",\"eventName\":\"AttachUserPolicy\",\"userName\":\"svc-backup\",\"policyName\":\"BackupWrite\"}",
+      "which policy was attached to the user from the earlier clue? name only."
+    ]
+  },
+  "image/vault-ledger.txt": {
+    "requires": "m10.2",
+    "lines": [
+      "LEDGER (simulated)",
+      "vault-3-west   code: aGFyYm9y",
+      "vault-9-east   code: bGFudGVybg==",
+      "vault-2-north  code: b3JjaGFyZA==",
+      "the payload names the vault. decode its code. tool: base64 -d"
+    ]
+  },
+  "image/last-page.txt": {
+    "requires": "m10.3",
+    "lines": [
+      "LAST PAGE (simulated)",
+      "meeting city (shifted): xbpuv",
+      "tool: rot13 <text>"
+    ]
   }
 };
 export const HASHES: Record<string, Array<{ salt: string; hashes: string[] }>> = {
   "m1": [
     {
-      "salt": "45034396a10d41ee",
+      "salt": "56ca8285327f2239",
       "hashes": [
-        "69064e69749e86d801eb869a8023f77a25a30c97c330582502aafa97a98ae4a8"
+        "e6ee18b730764294b481b4a4bf3ed33b4d4d64193af1d786f351175830f64a75"
       ]
     },
     {
-      "salt": "771067536c6f352b",
+      "salt": "3d4caab4c54c59e2",
       "hashes": [
-        "6b14e13d1f1b5729cdd768c0521e8ed91f6252113ffa58216ec6827d45e35554"
+        "bb30268361a7009707ca2e356c4cfdd39960f9e69a5b70c8624f3db0139e9b4f"
+      ]
+    },
+    {
+      "salt": "f58a1f5ae8dcc843",
+      "hashes": [
+        "5062640c6c72844442e7560eb08cfba10713f37d65e579e8303e09cc417dc839"
+      ]
+    },
+    {
+      "salt": "24b47861634f9a2d",
+      "hashes": [
+        "ee9f7f8613c8979b70fd0b1404b8c512e8bd3301f135368af0a1166dc55b8ade"
       ]
     }
   ],
   "m2": [
     {
-      "salt": "096a2c30ff60a9c9",
+      "salt": "803407865cbfcd11",
       "hashes": [
-        "757f448c7d5425bebb39043eb6402ebf5b2ed0b33750159f7bdb20cfd81f7a3a",
-        "31d3f7c0fb63e7968f4b7375d85ba44710acde012ca302eda31015f3ec794ca7",
-        "8c2f7a63a3179d93a1de70835d7f82c3344eff5fc18aa95f88d15cf10cef3790"
+        "1857f64dbd2a3254ec1ed372f38e405143c2465d804f9804651c2e3806cfd90b",
+        "3b4cf9f9fa4e32e06d44be447bd12126842c8e30a4fec648c2f69e19c4248bab",
+        "befd2c93ccf94bb68d387e812f72df3e7493ab9ea6f4fb659f118164d1ed80e4"
       ]
     },
     {
-      "salt": "c12f1425f2b5953e",
+      "salt": "6a57d8f06672d133",
       "hashes": [
-        "210183ec1a4e042a74fbb8fda30982bb7b0b253e2bcda2bf2f808f513df26f50"
+        "5115d842706bbd9e13f3915a93c2c7871ac15aeabe0ae8f8c6906cd0002287a5"
+      ]
+    },
+    {
+      "salt": "9aeba4d433e0e8f1",
+      "hashes": [
+        "daa03191ce9f383b8aba4cfdd0b4f9fa33e1e8bd91b514c46d4fe9feb5c289e9"
+      ]
+    },
+    {
+      "salt": "b43e0bbbe5a2b864",
+      "hashes": [
+        "b9b81ed93bb1c4c2f8f97e18df222f8b85021d740bd5fe22ca552610df06940f"
       ]
     }
   ],
   "m3": [
     {
-      "salt": "18bbbc9f7fdc0ce2",
+      "salt": "da2d5db7469ac013",
       "hashes": [
-        "6796a7cd1f9501ba3bf56c4d976bf034a7c4f3f4f285a92520d68bffe1cfde5c"
+        "1517791eedc7e6d2e98e9e77c26b292ea14a5ff463e93b0699a02461c00e12d7"
       ]
     },
     {
-      "salt": "7b1707dbcefa13ec",
+      "salt": "9ec3062dfece1c8f",
       "hashes": [
-        "4535e687b61e36ffbe5c4a8b34bcd14cb95f86e2a18a68c9929ed151ad2b4ef6"
+        "26aa9cb7479e4d0e6637e2ecaad9a27a87e21ca0bbb9b2ac017196ef9ed5fd93"
+      ]
+    },
+    {
+      "salt": "4b5e82e5c4456a33",
+      "hashes": [
+        "967f1493607f07568739aac10a9a0b5553c2e6937e206014eb34c9eaa48d81ae"
+      ]
+    },
+    {
+      "salt": "10fb84d2a4774c40",
+      "hashes": [
+        "7b0064c2c5c17a5c3c3a50c66dbb3f551add7b3b8503c07c8effc857f7674eaf"
       ]
     }
   ],
   "m4": [
     {
-      "salt": "8e5713d7dce87d2c",
+      "salt": "ff0b6e1f6bace025",
       "hashes": [
-        "5bf560498d42534c7632e6966698a068bcacb7b13332927f7ed4871711846e27",
-        "e34d0b38bc0e52b9f397f17e36eb27b337ecb8bfeee5e099c718039fc295d3e3",
-        "e5f0a4078595d654648d234041411faf2ad88166d3095efb1e09f99e7ea655fc"
+        "02d7cf7e3678f58aca25f5576ad86d9a49666170e6d9b568da656661a5791716",
+        "3bb0efaecf699972a5084ce7ba290ff904a4c4bfaaaef722f8b39c4e27161da5",
+        "513ee1474f2915edef3f72910beb653886e7329664a0c76aaf50e37e956862e7"
       ]
     },
     {
-      "salt": "0f6bd7e4440ea937",
+      "salt": "57655c1bdbde6e02",
       "hashes": [
-        "ec9800e89f37d3bfe3c6b866a2685b0ab37f7d36a0c9ac1a6a43d1cb85fed1b1",
-        "34fad2b8b81766520c2f2b1833d1b48dc6b448de291f5523c4a8956fa8635c83",
-        "fa05c6c8cf0144d17d017b100a30fc1700674e2aee029f9f1d48fe421d906a59"
+        "8fcde041b872c4e646c8deb1fff5ac3d0c1b39252b7a42f6a59d2668e1239117",
+        "f2490c81829d7865bc349598f80a90679d132a1e18a7dfbf9ca0a06ffd1ed3aa",
+        "2ff7d02d46dc973f4a39dd35b1c37160a24efb9ac297ae1ba682f8c334ea2a9f"
+      ]
+    },
+    {
+      "salt": "190d36dfc9f3c9bd",
+      "hashes": [
+        "61e3158834714f45537ddbe21ad2019d4e57639e631f0c9b119ee0bc16d077b9"
+      ]
+    },
+    {
+      "salt": "915ec3d7f43db5b5",
+      "hashes": [
+        "7c0fb3c4dd82f4327644ad4478b69972d9eb18c8b3c75c012e23797ac90fbf30"
       ]
     }
   ],
   "m5": [
     {
-      "salt": "03266aef01945d21",
+      "salt": "3b2946738664847d",
       "hashes": [
-        "b3216656014d106b43159eeb42097885778e383d041d6c6cb77713cffa24d120"
+        "b4ba23c6d232f7548681627e564b5455ad02e11567a950912292151d1ce46f60"
       ]
     },
     {
-      "salt": "8b76832780f272fd",
+      "salt": "5532f9b1a17f1f73",
       "hashes": [
-        "6416cf7612b4e59f5bccbec10aad5178cc8a6011dfb5885da84e084a84a909af",
-        "0110f59ab172ef8bf39556bc09a3201e5666a4263e2686134fdd5aee8b0026cd",
-        "ef26d7e5ad9bc075a6c2252721867d4cb5cfd5a44e2a84b03a6e0529a83e56c6"
+        "acd9c21e857f7db6398d054acda52ae89108b3c1c6b4d4de6329ae2056ede8eb",
+        "8ba86cbf6dbf315192c4d683f50cee7d8e50a70073dc42dc0444e4667a784702",
+        "44efb9a86f06b30c81ffcaa7c263cd77dce3d8964c783bb107346cf04b6e9691"
+      ]
+    },
+    {
+      "salt": "460aa8ea945026be",
+      "hashes": [
+        "5e95c03ec2ed2976a3097765750b2ee10f0f2c9c0e1547cc67aa3c13b0d20b0c"
+      ]
+    },
+    {
+      "salt": "a27db62c320161b1",
+      "hashes": [
+        "f5c0f4881825f950b8aa30980711b5ce1a2c76b4719e1c1d90d5775296a54aae"
       ]
     }
   ],
   "m6": [
     {
-      "salt": "eab7a782e14c5def",
+      "salt": "09eefdd23c20639f",
       "hashes": [
-        "aa1dd107433b52e6c03d5cc1e8a2ca5c8a0847ca44cebf80737fb668b48a3f7a"
+        "2fac9be2c09c0ad12f7b2f2ae00b15cde02ffb656f7e89a734964fc9cb0f439d"
       ]
     },
     {
-      "salt": "0e37fd1eedd1b581",
+      "salt": "c1c41241e495f23f",
       "hashes": [
-        "b18f19e12b18387dcebaacad51a979e972577b99028811e0b4e66697dcb39aa5"
+        "da92b2dbbc96ba6b4efc3859d041e268451d29e89ee4206baad09e0da5f8ebad"
+      ]
+    },
+    {
+      "salt": "129b6174080c523c",
+      "hashes": [
+        "82808ecaa48634a3fb6a0d69bdc73a757d3ffb701a1f6832e98615cc19c8f46d"
+      ]
+    },
+    {
+      "salt": "5ada2cfae4920ca9",
+      "hashes": [
+        "e85460c9a544b3769a98af1600c85c8b703eeeec7855115da2ee47437573fb98"
       ]
     }
   ],
   "m7": [
     {
-      "salt": "ed712c49edfff710",
+      "salt": "799adc6bcd89d35b",
       "hashes": [
-        "97a1eb6f63b0b5b8354c0215da95fd65d4d5009110e852de0467c53341505839"
+        "f020a30b5ca1f938730a54bdaa805ce3b3352533d2cc8161fdf1fc48dac302fb"
       ]
     },
     {
-      "salt": "3fd7ef8d02a62815",
+      "salt": "93eb405d310d5f7c",
       "hashes": [
-        "618a0a02acba69a29c5c3391f80304deb2124c00928cba0225f0e93b4fb42ab6",
-        "e1762027f1a36f7389b5ae7a2edb5c9b613ec7d8679ffd0a402cdb76cb14ec48"
+        "950c8615d0cce7df0dbb50a3ab68aad01bc9bd8f8df200a122832fc6f5cf503d",
+        "9ffa4a2107bf167640a7da4e3fc0f2b9defc82e4ffda5c13b889a895f27f9337"
+      ]
+    },
+    {
+      "salt": "4be1a3c841ca00ee",
+      "hashes": [
+        "80896186507a8f55c28da3e6887f75d940929d7fd610fb322c13e429bc127398",
+        "3024186e6016d7821f6a0b5cdf71af0493b763b75c58b9a369b2aa393dc0ae51"
+      ]
+    },
+    {
+      "salt": "f55270cec3f34672",
+      "hashes": [
+        "638384491ed8e15e819c7df0b2b5fb7e50d53582562e4a526f0613ff30457940"
       ]
     }
   ],
   "m8": [
     {
-      "salt": "6fec2365ca508cac",
+      "salt": "123184495eadc395",
       "hashes": [
-        "2fc61ba617a469b2c5d903d5d0930c20cddb0b7ecb705b98629aeae2b7dfa246"
+        "17687fa30a97663ff38ad7aeb39d1b4bb2fa624f5e4129ff1d00d0b2fcab2804"
       ]
     },
     {
-      "salt": "a057b000a629657d",
+      "salt": "dea8b7a9f66bc0bb",
       "hashes": [
-        "32d01e0eb24d98a00e89b418b83a750663c12a6d83ada28a5727ab40251da8e4"
+        "e8629903f71cd063687c4100313a5db67b08d94c6e183fdb96cf36a49d62bf8b"
+      ]
+    },
+    {
+      "salt": "783e18fcd716d406",
+      "hashes": [
+        "f7d39808abf219fb0ab196c65045bd01fb17356fd39762902a759e824df09211"
+      ]
+    },
+    {
+      "salt": "7a112a90cbfb8f18",
+      "hashes": [
+        "e2dbd1564a87da89bab2ee60bc91ba101ef7852d489e7955bfe77dbc44a14f0c"
       ]
     }
   ],
   "m9": [
     {
-      "salt": "487237c967791df8",
+      "salt": "92512fc3c8a5f094",
       "hashes": [
-        "5b3486e29ffd16cf20ac9b1698bd6af4f1632f7b6b92f15d901fffb6a98ba6d0"
+        "a6be3b1d1865b1eb4a31bc728a71bddfdd17aba5ec1dd20819230b4b91c9064b"
       ]
     },
     {
-      "salt": "1fc24a0cb1d0fefb",
+      "salt": "9f35e09f1418dd8c",
       "hashes": [
-        "fc2e136775ee1344855fa7ba5bc917a6a23f8cd04ef993fa002fd7ea6e9fa9e7"
+        "275a4531c668802068d7bd3cd9e27bf46b0c8a870b5820bd49a5b99db42e9fba"
+      ]
+    },
+    {
+      "salt": "dd1412cf1b31b93a",
+      "hashes": [
+        "09829756b4182ceb140cfeb61c5da0a9384d2af52689440e5fb5c16db1e4ace3"
+      ]
+    },
+    {
+      "salt": "553be5c0086dc507",
+      "hashes": [
+        "29624e4010adfe1112869587defaf9ab8984dfc2e2dd292cd368073d2785742a"
       ]
     }
   ],
   "m10": [
     {
-      "salt": "f5f8fb669f216682",
+      "salt": "31d6100673047e72",
       "hashes": [
-        "d966077725b9fd1da945fc884e8e4cd7022d05465a4c72a304e95aeb53b9c574",
-        "e9fcdbbaa694bb09bf232c34ab864ef693eca98fe23a53d5bb913b16e6bf2c07"
+        "46275601cd11c3f1e5a39e02cb9ea9efb0004ccb7cb1b3d6f4c204e664fdb6e5",
+        "b8d24980d8b0b60bab670073ef16120da451f764da7d25aedc2e03923e45e869"
       ]
     },
     {
-      "salt": "e4c0c2915d341010",
+      "salt": "3ae550e7544c43a8",
       "hashes": [
-        "dd44c72c3d07eebf30784b8476f52340e5d829211e1fdeba7c948ad40a550a3e"
+        "bd50448844cd28af2d04c577feaa24d383eb642ab1c226c90029a7dcb2651f44"
+      ]
+    },
+    {
+      "salt": "601c3509d9d52068",
+      "hashes": [
+        "beb2119210dcf58882e553c18c2f251c60b78afaaad2929537551d66bb2c82ac"
+      ]
+    },
+    {
+      "salt": "f5943abe27c531bd",
+      "hashes": [
+        "6edde472c4ab442b136e493d82042c93111221f79fb5bfb85e5c6d5e3a76a0eb"
       ]
     }
   ],
   "ctf": [
     {
-      "salt": "548b6fd79cafdb4b",
+      "salt": "52b70d6158eb7e4a",
       "hashes": [
-        "a2229f981722bc0cfae97ee415277adf63eaf643c35e2e3fba4b5bdde89e4e23"
+        "ff70dfd19896e56b2ca31bd4c2e15fcf54436f0963263a3fe514fff79151b68d"
       ]
     }
   ]
@@ -485,6 +829,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Find the session closed line for the same pid as the accepted login. Subtract the times.",
       "Answer is whole minutes."
+    ],
+    [
+      "Open logs/shell-history.txt. Two archives were made. One was deleted.",
+      "Answer is the file name only."
+    ],
+    [
+      "Match the archive name in egress.log. Ignore internal 10.x destinations.",
+      "Answer is an IP address."
     ]
   ],
   "m2": [
@@ -495,6 +847,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Match the coordinates exactly, every digit. Near misses are decoys.",
       "Answer is the file name."
+    ],
+    [
+      "contacts.txt maps numbers to names. Use the number from stage 1.",
+      "Answer is the saved name."
+    ],
+    [
+      "Add the SECS of every call with that number, in and out.",
+      "Missed calls count as zero."
     ]
   ],
   "m3": [
@@ -505,6 +865,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Find the sign-out nobody countersigned. Then hash <image label>|<that person>.",
       "Submit the first 8 characters of the digest."
+    ],
+    [
+      "courier-slips.txt: find the transfer with no countersign. Read its seal.",
+      "Answer looks like SL-12345."
+    ],
+    [
+      "seal-register.txt: that seal is broken. Which seal replaced it?",
+      "Answer looks like SL-12345."
     ]
   ],
   "m4": [
@@ -515,6 +883,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Only the rogue drive letter counts. Skip failed copies.",
       "Add KB, divide by 1024."
+    ],
+    [
+      "Compare lnk-records.txt with copy-journal.txt. Only E: matters.",
+      "Answer is a file name."
+    ],
+    [
+      "checkout.csv is keyed by serial. Use the serial from stage 1.",
+      "Answer is the borrower id."
     ]
   ],
   "m5": [
@@ -525,6 +901,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Two layers: base64 -d, then hex -d. The result ends in a number.",
       "epoch <number>, then convert UTC to IST. HH:MM."
+    ],
+    [
+      "Convert stage 2 to the minute: the pickup window opens then. Check the cam log.",
+      "Answer looks like B-1234."
+    ],
+    [
+      "badge-roster.csv maps badge ids to names.",
+      "Answer is the name."
     ]
   ],
   "m6": [
@@ -535,6 +919,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Sum BYTES_OUT from 10.0.0.42 to the beacon IP only.",
       "Other hosts and other IPs are noise."
+    ],
+    [
+      "tls-certs.txt: use the IP the infected host beaconed to (you found its domain earlier).",
+      "Answer is a domain."
+    ],
+    [
+      "Count unique lines in passive-dns.txt. A repeat is one domain.",
+      "Answer is a number."
     ]
   ],
   "m7": [
@@ -545,6 +937,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "filetime <number> converts ticks to a date. Give UTC HH:MM:SS.",
       "key-meta.txt is sealed until stage 1."
+    ],
+    [
+      "Convert each FILETIME with the filetime tool. The smallest number is the first run.",
+      "Answer HH:MM:SS UTC."
+    ],
+    [
+      "epoch <number> gives the date. Use UTC.",
+      "Answer YYYY-MM-DD."
     ]
   ],
   "m8": [
@@ -555,6 +955,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Two decodes on the -x value: base64 -d first, then rot13.",
       "cmdline.txt is sealed until the previous mission is done."
+    ],
+    [
+      "handles.txt: look at the access column.",
+      "Answer is a file name only."
+    ],
+    [
+      "malfind.txt: PID 3880, read the size. hex 40000 gives the decimal.",
+      "Answer is a decimal number."
     ]
   ],
   "m9": [
@@ -565,6 +973,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "Count distinct objects, not events. AccessDenied events carry an errorCode.",
       "Only the payroll bucket matters."
+    ],
+    [
+      "iam-changes.txt: match the key id from stage 1.",
+      "Answer is the user name."
+    ],
+    [
+      "policy-log.txt: find the user from stage 3.",
+      "Answer is the policy name."
     ]
   ],
   "m10": [
@@ -575,6 +991,14 @@ export const HINTS: Record<string, string[][]> = {
     [
       "xor <key hex> <hex bytes> decodes the payload.",
       "Ignore the unverified comment in meta.txt."
+    ],
+    [
+      "vault-ledger.txt: the payload from stage 2 names the vault. base64 -d its code.",
+      "Answer is one word."
+    ],
+    [
+      "last-page.txt: rot13 the shifted word.",
+      "Answer is a city name."
     ]
   ],
   "ctf": [

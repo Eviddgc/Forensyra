@@ -312,7 +312,7 @@ const TOOL_DOC: Record<string, string[]> = {
 const TRAINING_README = [
   "CASE 001 — TRAINING EVIDENCE (SIMULATED)",
   "",
-  "Ten missions in five levels (Easy to Master), two stages each, then a final case.",
+  "Ten missions in five levels (Easy to Master), four chained stages each, then a final case. Each answer is a clue that unseals the next file.",
   "Every file here is a simulated training excerpt. Not real evidence.",
   "Evidence is served from the server as you read it. Answers are never",
   "in the page: the server checks them. Some files stay sealed until you",
@@ -349,15 +349,15 @@ const FS: FSDir = {
           children: [
             { kind: "file", name: "README.txt", content: TRAINING_README },
             { kind: "dir", name: "intake", children: [rf("seed-notes.txt", "intake"), rf("hashes.txt", "intake"), rf("custody-log.txt", "intake")] },
-            { kind: "dir", name: "logs", children: [rf("tz-note.txt", "logs"), rf("auth.log", "logs")] },
-            { kind: "dir", name: "devices", children: [rf("assets.csv", "devices"), rf("mount-table.txt", "devices"), rf("setupapi.log", "devices"), rf("copy-journal.txt", "devices")] },
-            { kind: "dir", name: "mail", children: [rf("message.eml", "mail")] },
-            { kind: "dir", name: "mobile", children: [rf("messages.txt", "mobile"), rf("photos-exif.txt", "mobile")] },
-            { kind: "dir", name: "net", children: [rf("dns.txt", "net"), rf("flows.txt", "net")] },
-            { kind: "dir", name: "registry", children: [rf("run-keys.txt", "registry"), rf("userassist.txt", "registry"), rf("key-meta.txt", "registry")] },
-            { kind: "dir", name: "memory", children: [rf("pslist.txt", "memory"), rf("netscan.txt", "memory"), rf("cmdline.txt", "memory")] },
-            { kind: "dir", name: "cloud", children: [rf("allowlist.txt", "cloud"), rf("audit.jsonl", "cloud")] },
-            { kind: "dir", name: "image", children: [rf("pixels.txt", "image"), rf("meta.txt", "image"), rf("payload.hex", "image")] },
+            { kind: "dir", name: "logs", children: [rf("tz-note.txt", "logs"), rf("auth.log", "logs"), rf("shell-history.txt", "logs"), rf("egress.log", "logs")] },
+            { kind: "dir", name: "devices", children: [rf("assets.csv", "devices"), rf("mount-table.txt", "devices"), rf("setupapi.log", "devices"), rf("copy-journal.txt", "devices"), rf("lnk-records.txt", "devices"), rf("checkout.csv", "devices")] },
+            { kind: "dir", name: "mail", children: [rf("message.eml", "mail"), rf("locker-cam.txt", "mail"), rf("badge-roster.csv", "mail")] },
+            { kind: "dir", name: "mobile", children: [rf("messages.txt", "mobile"), rf("photos-exif.txt", "mobile"), rf("contacts.txt", "mobile"), rf("calls.txt", "mobile")] },
+            { kind: "dir", name: "net", children: [rf("dns.txt", "net"), rf("flows.txt", "net"), rf("tls-certs.txt", "net"), rf("passive-dns.txt", "net")] },
+            { kind: "dir", name: "registry", children: [rf("run-keys.txt", "registry"), rf("userassist.txt", "registry"), rf("key-meta.txt", "registry"), rf("prefetch.txt", "registry"), rf("amcache.txt", "registry")] },
+            { kind: "dir", name: "memory", children: [rf("pslist.txt", "memory"), rf("netscan.txt", "memory"), rf("cmdline.txt", "memory"), rf("handles.txt", "memory"), rf("malfind.txt", "memory")] },
+            { kind: "dir", name: "cloud", children: [rf("allowlist.txt", "cloud"), rf("audit.jsonl", "cloud"), rf("iam-changes.txt", "cloud"), rf("policy-log.txt", "cloud")] },
+            { kind: "dir", name: "image", children: [rf("pixels.txt", "image"), rf("meta.txt", "image"), rf("payload.hex", "image"), rf("vault-ledger.txt", "image"), rf("last-page.txt", "image")] },
           ],
         },
       ],
@@ -513,23 +513,28 @@ interface BadgeDef {
 }
 
 const BADGES: BadgeDef[] = [
-  { id: "first-steps", name: "Persistence", hint: "run 10 commands" },
-  { id: "explorer", name: "Cartographer", hint: "use 8 different commands" },
-  { id: "hasher", name: "Integrity Audit", hint: "hash 3 times" },
+  { id: "first-steps", name: "Persistence", hint: "run 25 commands" },
+  { id: "explorer", name: "Cartographer", hint: "use 12 different commands" },
+  { id: "hasher", name: "Integrity Audit", hint: "hash 5 times" },
   { id: "fast-hands", name: "Swift Strokes", hint: "30+ wpm in a drill" },
   { id: "sharp-eye", name: "Precision Tool", hint: "95% accuracy at 40+wpm" },
-  { id: "m1", name: "Night Watch", hint: "Easy: mission m1" },
-  { id: "m2", name: "Pocket Truth", hint: "Easy: mission m2" },
-  { id: "m3", name: "Chain of Custody", hint: "Medium: mission m3" },
-  { id: "m4", name: "Removable Truth", hint: "Medium: mission m4" },
-  { id: "m5", name: "Dead Drop", hint: "Hard: mission m5" },
-  { id: "m6", name: "Beacon Hunter", hint: "Hard: mission m6" },
-  { id: "m7", name: "Hive Reader", hint: "Expert: mission m7" },
-  { id: "m8", name: "Ghost Hunter", hint: "Expert: mission m8" },
-  { id: "m9", name: "Cloud Walker", hint: "Master: mission m9" },
-  { id: "m10", name: "Unseen", hint: "Master: mission m10" },
-  { id: "sweep", name: "Case Cracker", hint: "complete missions m1 to m10" },
-  { id: "ctf", name: "Glass Harp", hint: "crack the final case" },
+  { id: "m1", name: "Night Owl", hint: "Easy: clear all 4 stages of m1" },
+  { id: "m2", name: "Pocket Detective", hint: "Easy: clear all 4 stages of m2" },
+  { id: "m3", name: "Keeper of the Chain", hint: "Medium: clear all 4 stages of m3" },
+  { id: "m4", name: "Drive Whisperer", hint: "Medium: clear all 4 stages of m4" },
+  { id: "m5", name: "Dead Drop Cracker", hint: "Hard: clear all 4 stages of m5" },
+  { id: "m6", name: "Beacon Breaker", hint: "Hard: clear all 4 stages of m6" },
+  { id: "m7", name: "Hive Mind", hint: "Expert: clear all 4 stages of m7" },
+  { id: "m8", name: "Ghost Hunter", hint: "Expert: clear all 4 stages of m8" },
+  { id: "m9", name: "Cloud Walker", hint: "Master: clear all 4 stages of m9" },
+  { id: "m10", name: "Unseen", hint: "Master: clear all 4 stages of m10" },
+  { id: "lv1", name: "Rookie Sleuth ✦", hint: "clear both Easy missions (8 stages)" },
+  { id: "lv2", name: "Analyst ✦✦", hint: "clear both Medium missions (8 stages)" },
+  { id: "lv3", name: "Hunter ✦✦✦", hint: "clear both Hard missions (8 stages)" },
+  { id: "lv4", name: "Expert ✦✦✦✦", hint: "clear both Expert missions (8 stages)" },
+  { id: "lv5", name: "Grandmaster ✦✦✦✦✦", hint: "clear both Master missions (8 stages)" },
+  { id: "sweep", name: "Case Cracker ★", hint: "complete missions m1 to m10" },
+  { id: "ctf", name: "Glass Harp ♛", hint: "crack the final case" },
   { id: "unaided", name: "Unaided", hint: "finish everything with zero hints" },
   { id: "toolsmith", name: "Toolsmith", hint: "use hex, epoch, magic, filetime, lsb, xor" },
   { id: "sudo", name: "Privilege Denied", hint: "try sudo" },
@@ -621,14 +626,106 @@ const MISSIONS: MissionDef[] = [
     id: "ctf", title: "Final Case: Glass Harp", level: 5,
     stages: [
       [
-        "Open only after m1 to m10. Join your ten stage-2 answers with '|'",
-        "in order: m1|m2|...|m10 (exactly as you submitted them).",
+        "Open only after m1 to m10. Join your ten stage-4 answers (the last stage of each mission) with '|'",
+        "in order: m1|m2|...|m10, exactly as you submitted them (lowercase).",
         "Hash that string. Flag = FX{ + first 12 hex characters + }.",
         "submit ctf FX{...}",
       ],
     ],
   },
 ];
+
+
+const EXTRA_STAGES: Record<string, string[][]> = {
+  m1: [
+    ["Stage 2 cleared. New file open: logs/shell-history.txt.", "Stage 3: he tried to hide his tracks. Which archive survived the cleanup? File name."],
+    ["New file open: logs/egress.log.", "Stage 4: which IP address received that archive?"],
+  ],
+  m2: [
+    ["Stage 2 cleared. New file open: mobile/contacts.txt.", "Stage 3: what name is saved for the number from stage 1?"],
+    ["New file open: mobile/calls.txt.", "Stage 4: how many seconds did he spend on calls with that contact, in and out? Whole number."],
+  ],
+  m3: [
+    ["Stage 2 cleared. New file open: intake/courier-slips.txt.", "Stage 3: which seal number sat on the transfer that broke the chain?"],
+    ["New file open: intake/seal-register.txt.", "Stage 4: that seal was replaced. Which seal number now closes the bag?"],
+  ],
+  m4: [
+    ["Stage 2 cleared. New file open: devices/lnk-records.txt.", "Stage 3: which document was opened from the rogue drive but never copied? File name."],
+    ["New file open: devices/checkout.csv.", "Stage 4: who borrowed the rogue drive? Give the user id."],
+  ],
+  m5: [
+    ["Stage 2 cleared. New file open: mail/locker-cam.txt.", "Stage 3: who opened locker 7 inside the pickup window? Badge id."],
+    ["New file open: mail/badge-roster.csv.", "Stage 4: whose badge is that? User id."],
+  ],
+  m6: [
+    ["Stage 2 cleared. New file open: net/tls-certs.txt.", "Stage 3: which common name did the beacon IP present?"],
+    ["New file open: net/passive-dns.txt.", "Stage 4: how many distinct domains ever pointed at that IP? Repeats count once."],
+  ],
+  m7: [
+    ["Stage 2 cleared. New file open: registry/prefetch.txt.", "Stage 3: when did the malware run FIRST? UTC, HH:MM:SS."],
+    ["New file open: registry/amcache.txt.", "Stage 4: on what date was the malware built? UTC, YYYY-MM-DD."],
+  ],
+  m8: [
+    ["Stage 2 cleared. New file open: memory/handles.txt.", "Stage 3: which file did the impostor open for writing? File name only."],
+    ["New file open: memory/malfind.txt.", "Stage 4: how many bytes is the injected RWX region of that process? Decimal."],
+  ],
+  m9: [
+    ["Stage 2 cleared. New file open: cloud/iam-changes.txt.", "Stage 3: which IAM user owns the outside key?"],
+    ["New file open: cloud/policy-log.txt.", "Stage 4: which policy was attached to that user? Name only."],
+  ],
+  m10: [
+    ["Stage 2 cleared. New file open: image/vault-ledger.txt.", "Stage 3: the payload named a vault. Decode its ledger code. One word."],
+    ["New file open: image/last-page.txt.", "Stage 4: the last page names the meeting city. Decode it."],
+  ],
+};
+MISSIONS.forEach((m) => {
+  if (EXTRA_STAGES[m.id]) m.stages.push(...EXTRA_STAGES[m.id]);
+});
+
+
+interface Story { tag: string; brief: string; teasers: string[]; twist: string; title: string }
+const STORY: Record<string, Story> = {
+  m1: { tag: "someone worked while the office slept", title: "Night Owl",
+    brief: "03:20. The alarm never rang. Yet the file server shows a human at the keyboard. Find who, and follow them.",
+    teasers: ["A name. Now see what that person was doing.", "They tried to wipe their trail. One file survived.", "The archive left the building. Where did it land?"],
+    twist: "The destination is the same gateway that sent the strange mail. This is bigger than one login." },
+  m2: { tag: "a phone that was meant to be wiped", title: "Pocket Detective",
+    brief: "A handset was seized in a hurry. The owner deleted one message. The deleted ones always matter.",
+    teasers: ["A number. A photo hides at those coordinates.", "The photo places him there. Who is the number?", "A name. How close were they, really?"],
+    twist: "Hundreds of seconds on the phone with the man he said he had never met." },
+  m3: { tag: "four images, one real, one lie", title: "Keeper of the Chain",
+    brief: "Someone leaked the key to the evidence in a ticket. One image is real. One person broke the chain of custody.",
+    teasers: ["The real image. Now who broke the chain?", "A name. Check the courier slip for the seal.", "That seal was cut. Find what replaced it."],
+    twist: "A new seal was put on after the damage. Someone covered it up on purpose." },
+  m4: { tag: "a drive nobody registered", title: "Drive Whisperer",
+    brief: "A USB stick appeared in the logs for twelve minutes. Nobody owns it. That is exactly why it matters.",
+    teasers: ["A serial. How much data did it take?", "A volume of data. What did he open from it?", "A file nobody logged. Whose drive was it?"],
+    twist: "The borrower signed it out three days earlier. This was planned." },
+  m5: { tag: "an email that lies about who sent it", title: "Dead Drop Cracker",
+    brief: "A message that claims to come from Facilities. The header says otherwise. Two layers of wrapping hide a meeting.",
+    teasers: ["The real sender. Now unwrap the message.", "A time, a place. Who showed up?", "A badge id. Put a name to it."],
+    twist: "The badge belongs to someone in Facilities. The insider was never outside." },
+  m6: { tag: "a heartbeat on the wire", title: "Beacon Breaker",
+    brief: "Every five minutes a workstation calls home. Real traffic is messy. This one is metronome clean.",
+    teasers: ["The domain. How much did it carry out?", "A very large number. Check its certificate.", "A self-signed name. How big is the network behind it?"],
+    twist: "Five domains, one server. A whole infrastructure behind one quiet beacon." },
+  m7: { tag: "persistence hidden in plain registry", title: "Hive Mind",
+    brief: "The malware survives reboots. That means it left a mark in the registry. Find which entry is real.",
+    teasers: ["The value name. When was it planted?", "A moment in time. When did it first run?", "First run. When was it even built?"],
+    twist: "Built weeks before the intrusion. Someone prepared this long ago." },
+  m8: { tag: "an impostor inside a trusted process", title: "Ghost Hunter",
+    brief: "A memory image from a live workstation. One svchost is wearing a disguise.",
+    teasers: ["Its network address. Read its command line.", "A campaign name. What does it keep open?", "It writes a file. Check the memory it injected."],
+    twist: "A quarter megabyte of code injected into a process nobody questions." },
+  m9: { tag: "the cloud never forgets a request", title: "Cloud Walker",
+    brief: "One access key reached into the payroll bucket from an address outside every allow-list.",
+    teasers: ["The key. How many files did it take?", "A count. Who owns that key?", "An owner. What power did they have?"],
+    twist: "A reporting account with payroll powers nobody noticed. Granted and forgotten." },
+  m10: { tag: "a secret inside a picture", title: "Unseen",
+    brief: "An ordinary image. Look closer at the red channel, at the lowest bit of every pixel.",
+    teasers: ["The key. Decode what is hidden inside.", "A vault name. Open its ledger.", "A single code word. One more page remains."],
+    twist: "The last page names the city. Case 001 is almost closed." },
+};
 
 const POINTS_FINAL = 500;
 const HINT_COST = 25;
@@ -805,6 +902,13 @@ export function TerminalPlayground() {
     [push],
   );
 
+  const checkRanks = useCallback(() => {
+    LEVELS.forEach((_, li) => {
+      const group = MISSIONS.filter((m) => m.level === li + 1 && m.id !== "ctf");
+      if (group.length && group.every((m) => (proofsRef.current[m.id] ?? []).filter(Boolean).length >= m.stages.length)) award(`lv${li + 1}`);
+    });
+  }, [award]);
+
   const persistMissions = useCallback(() => {
     storageSet(STORAGE.missions, { opened: openedMissionsRef.current, steps: {} });
   }, []);
@@ -824,9 +928,9 @@ export function TerminalPlayground() {
       setRowCount((prevValue) => prevValue + 1);
       uniqueCommandsRef.current.add(command);
       const count = rowCount + 1;
-      if (count >= 10) award("first-steps");
-      if (uniqueCommandsRef.current.size >= 8) award("explorer");
-      if (hashCountRef.current >= 3) award("hasher");
+      if (count >= 25) award("first-steps");
+      if (uniqueCommandsRef.current.size >= 12) award("explorer");
+      if (hashCountRef.current >= 5) award("hasher");
     },
     [award, rowCount],
   );
@@ -1158,7 +1262,7 @@ export function TerminalPlayground() {
             const digest = await sha256Hex(argument);
             hashCountRef.current += 1;
             push({ kind: "success", text: digest });
-            if (hashCountRef.current >= 3) award("hasher");
+            if (hashCountRef.current >= 5) award("hasher");
             checkCommands({ key, arg: argument });
           } catch {
             out("hash: browser refused to compute a digest.");
@@ -1322,13 +1426,13 @@ export function TerminalPlayground() {
         }
 
         case "missions": {
-          out("DFIR missions: 5 levels, 2 missions each, 2 stages each");
+          out("DFIR missions: 5 levels, 2 missions each, 4 chained stages each");
           LEVELS.forEach((lvl, li) => {
             out("", `  ${lvl.toUpperCase()}  (${LEVEL_POINTS[li]} pts per stage)`);
             MISSIONS.filter((m) => m.level === li + 1 && m.id !== "ctf").forEach((m) => {
               const n = clearedCount(m.id);
               const marker = n >= m.stages.length ? "✔" : n > 0 ? "◐" : "·";
-              out(`    [${marker}] ${m.id.padEnd(4)} ${m.title.padEnd(22)} ${n}/${m.stages.length}`);
+              out(`    [${marker}] ${m.id.padEnd(4)} ${m.title.padEnd(22)} ${n}/${m.stages.length}  ${STORY[m.id]?.tag ?? ""}`);
             });
           });
           const finalDef = MISSIONS.find((m) => m.id === "ctf");
@@ -1359,6 +1463,7 @@ export function TerminalPlayground() {
           if (n >= def.stages.length) {
             out("  every stage cleared.");
           } else {
+            if (n === 0 && STORY[def.id]) out(`  ❝ ${STORY[def.id].brief} ❞`, `  reward: title "${STORY[def.id].title}" + a mission badge`, "");
             def.stages.slice(0, n).forEach((_, i) => out(`  ✓ stage ${i + 1} cleared`));
             out("", ...def.stages[n]);
           }
@@ -1402,11 +1507,13 @@ export function TerminalPlayground() {
               setProofs(proofsRef.current);
               storageSet(STORAGE.proofs, proofsRef.current);
               hintLevels.current[`${def.id}.${n + 1}`] = 0;
-              push({ kind: "success", text: `stage ${n + 1} cleared  (+${stagePoints(def)} pts)` });
+              push({ kind: "success", text: `stage ${n + 1}/${def.stages.length} cleared  [${"█".repeat(n + 1)}${"░".repeat(def.stages.length - n - 1)}]  (+${stagePoints(def)} pts)` });
               if (codeRef.current) push({ kind: "accent", text: `progress saved · resume code ${codeRef.current}` });
               if (n + 1 >= def.stages.length) {
                 award(def.id);
+                checkRanks();
                 push({ kind: "success", text: `mission ${def.id} closed — ${def.title}` });
+                if (STORY[def.id]) out("", `  the twist: ${STORY[def.id].twist}`, `  title unlocked: ${STORY[def.id].title}`);
                 const core = MISSIONS.filter((m) => m.stages.length > 0 && m.id !== "ctf");
                 if (core.every(missionDone)) window.setTimeout(() => award("sweep"), 120);
                 if (def.id === "ctf" && hintsRef.current === 0) window.setTimeout(() => award("unaided"), 240);
@@ -1423,6 +1530,7 @@ export function TerminalPlayground() {
                   out("run: certificate  then: share");
                 }
               } else {
+                if (STORY[def.id]?.teasers[n]) push({ kind: "accent", text: `▸ ${STORY[def.id].teasers[n]}` });
                 out("", ...def.stages[n + 1]);
               }
             } else if (res.error) {
@@ -1584,6 +1692,7 @@ export function TerminalPlayground() {
               MISSIONS.forEach((m) => {
                 if (clearedCount(m.id) >= m.stages.length) award(m.id);
               });
+              checkRanks();
               const core = MISSIONS.filter((m) => m.id !== "ctf");
               if (core.every(missionDone)) award("sweep");
               if (missionDone(MISSIONS[MISSIONS.length - 1]) && hintsRef.current === 0) award("unaided");
@@ -1711,7 +1820,15 @@ export function TerminalPlayground() {
             "",
             ...BADGES.map((b) => {
               const earned = badges.includes(b.id);
-              return `  ${earned ? "🎖" : "·"}  ${b.name.padEnd(20)} ${earned ? "earned" : `— ${b.hint}`}`;
+              let prog = "";
+              const mdef = MISSIONS.find((m) => m.id === b.id);
+              if (!earned && mdef) prog = ` [${clearedCount(mdef.id)}/${mdef.stages.length}]`;
+              const lv = /^lv(\d)$/.exec(b.id);
+              if (!earned && lv) {
+                const g = MISSIONS.filter((m) => m.level === Number(lv[1]) && m.id !== "ctf");
+                prog = ` [${g.reduce((a, m) => a + clearedCount(m.id), 0)}/${g.reduce((a, m) => a + m.stages.length, 0)}]`;
+              }
+              return `  ${earned ? "🎖" : "·"}  ${b.name.padEnd(20)} ${earned ? "earned" : `— ${b.hint}${prog}`}`;
             }),
           );
           return;
