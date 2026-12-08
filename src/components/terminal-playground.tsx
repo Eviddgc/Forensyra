@@ -9,6 +9,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
+import { epochConvert, hexDecode, hexdump, magic, parseHexBytes, rot13 } from "./playground/tools";
+import { Tour } from "./playground/tour";
+import { ShareModal, type CardData } from "./playground/share-card";
 
 /* ------------------------------------------------------------------ *
  *  Static, honest content — nothing here is invented investigation data
@@ -68,6 +71,10 @@ const HELP_GROUPS: Array<{ head: string; rows: Array<[string, string]> }> = [
       ["base64 <text>", "Encode text; -d decodes"],
       ["strings <file>", "Print readable sequences"],
       ["entropy <text>", "How random does it look?"],
+      ["hex <file|text>", "Hex dump; hex -d decodes hex"],
+      ["epoch <n>", "Unix time to UTC and IST"],
+      ["magic <bytes>", "Identify a file by its first bytes"],
+      ["rot13 <text>", "Classic shift cipher"],
       ["tools", "List the curated DFIR toolkit"],
       ["datasets", "List practice evidence"],
     ],
@@ -86,7 +93,13 @@ const HELP_GROUPS: Array<{ head: string; rows: Array<[string, string]> }> = [
       ["type", "Typing drill — speed + accuracy"],
       ["missions", "List the DFIR missions"],
       ["mission <id>", "Open a mission (try: mission m1)"],
-      ["submit <id> <flag>", "Close a mission with its flag"],
+      ["submit <id> <ans>", "Answer a stage (checked on the server)"],
+      ["hint <id>", "Buy a hint for 25 points"],
+      ["score", "Your points"],
+      ["leaderboard", "Rankings; 'leaderboard join <name>'"],
+      ["certificate <name>", "Your finished-case certificate"],
+      ["share", "Make a share card"],
+      ["tour", "Replay the guided tour"],
       ["badges", "Show the badge locker"],
       ["neofetch", "System + badge summary"],
       ["sudo *", "Try your luck 🙂"],
@@ -127,6 +140,16 @@ const COMMAND_NAMES = [
   "stat",
   "strings",
   "submit",
+  "hint",
+  "score",
+  "leaderboard",
+  "certificate",
+  "share",
+  "tour",
+  "hex",
+  "epoch",
+  "magic",
+  "rot13",
   "tools",
   "tree",
   "type",
@@ -218,6 +241,8 @@ interface FSFile {
   kind: "file";
   name: string;
   content: string[];
+  /** Evidence served by /api/playground: not in this bundle. */
+  remote?: string;
 }
 interface FSDir {
   kind: "dir";
@@ -275,75 +300,22 @@ const TOOL_DOC: Record<string, string[]> = {
 const TRAINING_README = [
   "CASE 001 — TRAINING EVIDENCE (SIMULATED)",
   "",
-  "Every file in this folder is a simulated training excerpt built",
-  "for the playground missions. It is not real evidence.",
+  "Five missions, three stages each, then a final case.",
+  "Every file here is a simulated training excerpt. Not real evidence.",
+  "Evidence is served from the server as you read it. Answers are never",
+  "in the page: the server checks them. Some files stay sealed until you",
+  "clear the stage that opens them.",
   "",
-  "Work the missions: 'missions' lists them, 'mission <id>' opens one,",
-  "and 'submit <id> <flag>' closes it.",
+  "'missions' lists them, 'mission <id>' opens one, 'submit <id> <answer>'",
+  "checks it, 'hint <id>' costs 25 points.",
 ];
 
-const SEED_PHRASE = [
-  "SEED PHRASE — case 001 training intake (simulated)",
-  "",
-  "gl4ssharp",
-  "",
-  "The seed phrase fingerprints the true seized image.",
-];
-
-const INTAKE_HASHES = [
-  "INTAKE SHEET — image digests, SHA-256 (simulated)",
-  "",
-  "usb-a.img  eab6b44832e2ab8b04b87440acb3232d9e3aa4fdfb99251aa0eb319afb39f408",
-  "usb-b.img  818263fe28e6c9ddb65663ae785c8bafa00e8ec62d6678a29c5b7ce701af9804",
-  "cd-c.iso   961520843411dcbbb76ec0635e6be54a5879bfd7b3030f0699fdd9349206d8e0",
-  "",
-  "One digest must match the seed phrase. Verify before you trust.",
-];
-
-const AUTH_LOG = [
-  "Nov 29 09:02:11 fileserver sshd[511]: Accepted password for a.mehta from 10.0.0.14 port 52011",
-  "Nov 29 12:44:03 fileserver sshd[640]: Accepted password for s.iyer from 10.0.0.21 port 52204",
-  "Nov 30 02:58:40 fileserver sshd[872]: Failed password for admin from 185.220.14.9 port 39120",
-  "Nov 30 03:02:17 fileserver sshd[872]: Failed password for admin from 185.220.14.9 port 39144",
-  "Nov 30 03:11:56 fileserver sshd[881]: Failed password for r.kapoor from 10.0.0.42 port 51102",
-  "Nov 30 03:17:42 fileserver sshd[881]: Accepted password for r.kapoor from 10.0.0.42 port 51122",
-  "Nov 30 03:41:09 fileserver sshd[884]: Accepted password for r.kapoor from 10.0.0.42 port 51190",
-  "Nov 30 08:55:31 fileserver sshd[902]: Accepted password for a.mehta from 10.0.0.14 port 52310",
-  "Nov 30 09:40:18 fileserver sshd[917]: Accepted password for s.iyer from 10.0.0.21 port 52488",
-  "(simulated training excerpt — not a real log)",
-];
-
-const USB_HISTORY = [
-  "MOUNT TABLE — removable devices (simulated)",
-  "",
-  "2026-11-24T10:02Z  mount    KINGSTON_9A2207BC  asset tag IT-114 (authorised backup)",
-  "2026-11-27T16:31Z  mount    KINGSTON_9A2207BC  asset tag IT-114 (authorised backup)",
-  "2026-11-30T03:19Z  mount    SANDISK_4C530119   no asset tag on file",
-  "2026-11-30T03:41Z  unmount  SANDISK_4C530119",
-];
-
-const MAIL_EXCERPT = [
-  "From: r.kapoor <r.kapoor@example.net>",
-  "To: undisclosed-recipients",
-  "Subject: notes",
-  "Date: Mon, 30 Nov 2026 03:33:10 +0530",
-  "",
-  "same place as before. the name is encoded so the mail gateway",
-  "does not flag it:",
-  "",
-  "  bm9ydGgtZ2F0ZS1sb2NrZXItNw==",
-  "",
-  "(simulated training excerpt — not real mail)",
-];
-
-const IMAGE_FRAGMENT = [
-  " corrupted sector — partial carve",
-  ". .. . 7f 45 4c 46 .. .. . f0 9d",
-  "journal: rm transfer.log  (03:41:07Z)",
-  "slack space: ...deleted: transfer.log...",
-  "end of fragment",
-  "(simulated training excerpt — not a real image)",
-];
+const rf = (name: string, folder: string): FSFile => ({
+  kind: "file",
+  name,
+  content: [],
+  remote: `${folder}/${name}`,
+});
 
 const FS: FSDir = {
   kind: "dir",
@@ -364,12 +336,11 @@ const FS: FSDir = {
           name: "001-training",
           children: [
             { kind: "file", name: "README.txt", content: TRAINING_README },
-            { kind: "file", name: "seed-phrase.txt", content: SEED_PHRASE },
-            { kind: "file", name: "hashes.txt", content: INTAKE_HASHES },
-            { kind: "file", name: "auth.log", content: AUTH_LOG },
-            { kind: "file", name: "usb-history.txt", content: USB_HISTORY },
-            { kind: "file", name: "mail.eml", content: MAIL_EXCERPT },
-            { kind: "file", name: "image-fragment.bin", content: IMAGE_FRAGMENT },
+            { kind: "dir", name: "intake", children: [rf("seed-notes.txt", "intake"), rf("hashes.txt", "intake"), rf("custody-log.txt", "intake")] },
+            { kind: "dir", name: "logs", children: [rf("tz-note.txt", "logs"), rf("auth.log", "logs")] },
+            { kind: "dir", name: "devices", children: [rf("assets.csv", "devices"), rf("mount-table.txt", "devices"), rf("setupapi.log", "devices"), rf("copy-journal.txt", "devices")] },
+            { kind: "dir", name: "mail", children: [rf("message.eml", "mail"), rf("footer.bin", "mail")] },
+            { kind: "dir", name: "image", children: [rf("carve-0x1f400.hex", "image"), rf("journal.txt", "image"), rf("slack.hex", "image")] },
           ],
         },
       ],
@@ -536,145 +507,120 @@ const BADGES: BadgeDef[] = [
   { id: "m4", name: "Dead Drop", hint: "mission m4" },
   { id: "m5", name: "Cover Tracks", hint: "mission m5" },
   { id: "m6", name: "Case Cracker", hint: "complete missions m1–m5" },
+  { id: "ctf", name: "Glass Harp", hint: "crack the final case" },
+  { id: "unaided", name: "Unaided", hint: "finish everything with zero hints" },
+  { id: "toolsmith", name: "Toolsmith", hint: "use hex, epoch and magic" },
   { id: "sudo", name: "Privilege Denied", hint: "try sudo" },
   { id: "treasure", name: "Hidden Treasure", hint: "cat the secret file" },
 ];
 
-interface HitContext {
-  key: string;
-  arg: string;
-  wpm?: number;
-  accuracy?: number;
-}
-interface MissionStep {
-  label: string;
-  hit: (ctx: HitContext) => boolean;
-}
 interface MissionDef {
   id: string;
   title: string;
-  brief: string[];
-  steps: MissionStep[];
-  answers?: string[];
+  stages: string[][];
 }
 
 const MISSIONS: MissionDef[] = [
   {
     id: "m1",
     title: "Chain of Custody",
-    brief: [
-      "Three images came in from the checkpoint. The intake sheet",
-      "(cases/001-training/hashes.txt) lists one SHA-256 per image, but",
-      "only one digest truly matches the seed phrase on file",
-      "(cases/001-training/seed-phrase.txt).",
-      "Prove which image is the real seized evidence.",
-      "Close it with: submit m1 <image label>",
+    stages: [
+      [
+        "Four images came in. The intake sheet lists one SHA-256 each,",
+        "but only one fingerprints the seized evidence. Folder: intake/.",
+        "Stage 1: which image label is the real evidence?",
+      ],
+      [
+        "Chains break where a signature is missing.",
+        "Stage 2: who signed out the real image and broke the chain?",
+      ],
+      [
+        "Stage 3: hash '<stage 1 answer>|<stage 2 answer>' and submit the",
+        "first 8 characters of the digest.",
+      ],
     ],
-    steps: [
-      {
-        label: "Hash the seed phrase",
-        hit: (c) =>
-          (c.key === "hash" || c.key === "sha256sum") &&
-          c.arg.trim().toLowerCase() === "gl4ssharp",
-      },
-      { label: "Submit the matching image label", hit: (c) => c.key === "@flag" && c.arg === "m1" },
-    ],
-    answers: ["usb-b.img", "usb-b"],
   },
   {
     id: "m2",
     title: "Night Watch",
-    brief: [
-      "The file server was touched while the office slept.",
-      "The authentication log lives at cases/001-training/auth.log.",
-      "Find the account that signed in during the quiet hours.",
-      "Close it with: submit m2 <account>",
+    stages: [
+      [
+        "The file server was touched while the office slept. Folder: logs/.",
+        "Read the time note before you judge anything.",
+        "Stage 1: which person (not a service account) signed in during quiet hours?",
+      ],
+      ["Stage 2: the sshd process id of that accepted session."],
+      ["Stage 3: how many minutes did that session last?"],
     ],
-    steps: [
-      {
-        label: "Read the authentication log",
-        hit: (c) =>
-          (c.key === "cat" || c.key === "grep" || c.key === "strings" || c.key === "find") &&
-          /auth\.log/i.test(c.arg),
-      },
-      { label: "Name the quiet-hours account", hit: (c) => c.key === "@flag" && c.arg === "m2" },
-    ],
-    answers: ["r.kapoor"],
   },
   {
     id: "m3",
     title: "Removable Truth",
-    brief: [
-      "Minutes after the quiet-hours login, a drive with no asset",
-      "tag was mounted. The mount table is cases/001-training/usb-history.txt.",
-      "Name the serial of the drive that had no business being there.",
-      "Close it with: submit m3 <serial>",
+    stages: [
+      [
+        "Use the m2 session window (UTC). Folder: devices/.",
+        "Stage 1: serial of the unregistered drive mounted inside that window.",
+      ],
+      ["Stage 2: when did Windows first see that drive? UTC, HH:MM."],
+      ["Stage 3: how many MB reached that drive successfully? Whole number."],
     ],
-    steps: [
-      {
-        label: "Read the USB mount history",
-        hit: (c) =>
-          (c.key === "cat" || c.key === "grep" || c.key === "strings" || c.key === "find") &&
-          /usb-history/i.test(c.arg),
-      },
-      { label: "Name the rogue serial", hit: (c) => c.key === "@flag" && c.arg === "m3" },
-    ],
-    answers: ["4c530119", "sandisk_4c530119"],
   },
   {
     id: "m4",
     title: "Dead Drop",
-    brief: [
-      "The seized mail excerpt (cases/001-training/mail.eml) carries",
-      "an attachment name somebody did not want readable.",
-      "Bring it back to plain text and tell us where the drop happens.",
-      "Close it with: submit m4 <place>",
+    stages: [
+      [
+        "A suspicious mail sits in mail/. The From name is theatre.",
+        "Stage 1: which workstation really sent it?",
+      ],
+      [
+        "The drop location is wrapped twice. Peel both layers.",
+        "Stage 2: where is the drop?",
+      ],
+      [
+        "Decoding unseals mail/footer.bin.",
+        "Stage 3: when does the pickup window open? IST, HH:MM.",
+      ],
     ],
-    steps: [
-      {
-        label: "Read the mail excerpt",
-        hit: (c) =>
-          (c.key === "cat" || c.key === "grep" || c.key === "strings" || c.key === "find") &&
-          /mail\.eml/i.test(c.arg),
-      },
-      {
-        label: "Decode the hidden name",
-        hit: (c) =>
-          c.key === "base64" && c.arg.includes("bm9ydGgtZ2F0ZS1sb2NrZXItNw=="),
-      },
-      { label: "Submit the drop location", hit: (c) => c.key === "@flag" && c.arg === "m4" },
-    ],
-    answers: ["north-gate-locker-7", "locker-7"],
   },
   {
     id: "m5",
     title: "Cover Tracks",
-    brief: [
-      "At 03:41 something was wiped from the seized image.",
-      "A fragment survived: cases/001-training/image-fragment.bin.",
-      "Recover the name of what was deleted.",
-      "Close it with: submit m5 <filename>",
+    stages: [
+      [
+        "Something was wiped from the seized image. Folder: image/.",
+        "The carved fragment says .jpg. Trust the bytes, not the name.",
+        "Stage 1: what is the real file type? One word.",
+      ],
+      [
+        "Clearing stage 1 unseals image/slack.hex.",
+        "Stage 2: the name of the file in the inode that held the data.",
+      ],
+      ["Stage 3: what time was it unlinked? UTC, HH:MM:SS."],
     ],
-    steps: [
-      {
-        label: "Carve the surviving fragment",
-        hit: (c) =>
-          (c.key === "strings" || c.key === "cat" || c.key === "grep") &&
-          /image-fragment/i.test(c.arg),
-      },
-      { label: "Submit the deleted filename", hit: (c) => c.key === "@flag" && c.arg === "m5" },
+  },
+  {
+    id: "ctf",
+    title: "Final Case: Glass Harp",
+    stages: [
+      [
+        "Open only after m1 to m5. Join your five stage-3 answers with '|'",
+        "in order: m1|m2|m3|m4|m5 (canonical forms as submitted).",
+        "Hash that string. Flag = FX{ + first 12 hex characters + }.",
+        "submit ctf FX{...}",
+      ],
     ],
-    answers: ["transfer.log"],
   },
   {
     id: "m6",
     title: "Full Sweep",
-    brief: [
-      "Close missions m1, m2, m3, m4 and m5 to earn the Case Cracker badge.",
-    ],
-    steps: [],
+    stages: [],
   },
 ];
+
+const POINTS_STAGE = 100;
+const POINTS_FINAL = 500;
+const HINT_COST = 25;
 
 /* ------------------------------------------------------------------ *
  *  Storage
@@ -685,6 +631,11 @@ const STORAGE = {
   missions: "fx-terminal-missions-v2",
   migrated: "fx-terminal-v2-migrated",
   typing: "fx-terminal-typing",
+  proofs: "fx-terminal-proofs-v3",
+  hints: "fx-terminal-hints-v3",
+  tour: "fx-terminal-tour-v1",
+  name: "fx-terminal-name",
+  sealed: "fx-terminal-cleared-v3",
 } as const;
 
 interface MissionState {
@@ -693,6 +644,7 @@ interface MissionState {
 }
 
 const MISSION_BADGE_IDS = ["m1", "m2", "m3", "m4", "m5", "m6"];
+type Proofs = Record<string, string[]>;
 
 function storageGet<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -734,7 +686,14 @@ export function TerminalPlayground() {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [badges, setBadges] = useState<string[]>([]);
-  const [missionProgress, setMissionProgress] = useState<Record<string, boolean[]>>({});
+  const [proofs, setProofs] = useState<Proofs>({});
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [showTour, setShowTour] = useState(false);
+  const [card, setCard] = useState<CardData | null>(null);
+  const [playerName, setPlayerName] = useState("");
+  const remoteCache = useRef<Map<string, string[]>>(new Map());
+  const hintLevels = useRef<Record<string, number>>({});
+  const toolsUsed = useRef<Set<string>>(new Set());
   const [openedMissions, setOpenedMissions] = useState<string[]>([]);
   const [stats, setStats] = useState<{ best: number; drills: number }>({ best: 0, drills: 0 });
   const [rowCount, setRowCount] = useState(0);
@@ -749,15 +708,19 @@ export function TerminalPlayground() {
 
   /* refs mirroring latest state so callbacks stay stable */
   const badgesRef = useRef(badges);
-  const missionProgressRef = useRef(missionProgress);
+  const proofsRef = useRef(proofs);
+  const hintsRef = useRef(hintsUsed);
+  const nameRef = useRef(playerName);
   const openedMissionsRef = useRef(openedMissions);
   const statsRef = useRef(stats);
   useEffect(() => {
     badgesRef.current = badges;
-    missionProgressRef.current = missionProgress;
+    proofsRef.current = proofs;
+    hintsRef.current = hintsUsed;
+    nameRef.current = playerName;
     openedMissionsRef.current = openedMissions;
     statsRef.current = stats;
-  }, [badges, missionProgress, openedMissions, stats]);
+  }, [badges, proofs, openedMissions, stats, hintsUsed, playerName]);
 
   /* ---------------- persistence hydration ---------------- */
   useEffect(() => {
@@ -776,8 +739,11 @@ export function TerminalPlayground() {
         setBadges(storedBadges);
       }
       const missionState = storageGet<MissionState>(STORAGE.missions, { opened: [], steps: {} });
-      setMissionProgress(missionState.steps);
       setOpenedMissions(missionState.opened);
+      setProofs(storageGet<Proofs>(STORAGE.proofs, {}));
+      setHintsUsed(storageGet<number>(STORAGE.hints, 0));
+      setPlayerName(storageGet<string>(STORAGE.name, ""));
+      if (!storageGet<boolean>(STORAGE.tour, false)) setShowTour(true);
       setStats(storageGet<{ best: number; drills: number }>(STORAGE.typing, { best: 0, drills: 0 }));
     });
     return () => window.cancelAnimationFrame(frame);
@@ -821,10 +787,7 @@ export function TerminalPlayground() {
   );
 
   const persistMissions = useCallback(() => {
-    storageSet(STORAGE.missions, {
-      opened: openedMissionsRef.current,
-      steps: missionProgressRef.current,
-    });
+    storageSet(STORAGE.missions, { opened: openedMissionsRef.current, steps: {} });
   }, []);
 
   const openMission = useCallback(
@@ -835,38 +798,6 @@ export function TerminalPlayground() {
       persistMissions();
     },
     [persistMissions],
-  );
-
-  const completeStep = useCallback(
-    (missionId: string, index: number, total: number) => {
-      const existing = missionProgressRef.current[missionId] ?? new Array(total).fill(false);
-      if (existing[index]) return;
-      const next = [...existing];
-      next[index] = true;
-      missionProgressRef.current = {
-        ...missionProgressRef.current,
-        [missionId]: next,
-      };
-      setMissionProgress(missionProgressRef.current);
-      persistMissions();
-      push({
-        kind: "accent",
-        text: `   ↳ step ${index + 1} ✓  (${next.filter(Boolean).length}/${total})`,
-      });
-      if (next.every(Boolean)) {
-        award(missionId);
-        // meta mission — Case Cracker
-        const prerequisite = MISSIONS.filter((m) => m.id !== "m6");
-        const allDone = prerequisite.every((m) => {
-          const steps = missionProgressRef.current[m.id];
-          return Array.isArray(steps) && steps.length === m.steps.length && steps.every(Boolean);
-        });
-        if (allDone && MISSIONS.some((m) => m.id === "m6")) {
-          window.setTimeout(() => award("m6"), 120);
-        }
-      }
-    },
-    [award, persistMissions, push],
   );
 
   const bumpCommands = useCallback(
@@ -881,22 +812,65 @@ export function TerminalPlayground() {
     [award, rowCount],
   );
 
-  const checkCommands = useCallback(
-    (ctx: HitContext) => {
-      MISSIONS.forEach((mission) => {
-        if (mission.steps.length === 0) return;
-        // Missions only count once they have been opened with `mission <id>`.
-        if (!openedMissionsRef.current.includes(mission.id)) return;
-        const progress = missionProgressRef.current[mission.id] ?? [];
-        // Steps complete in order: only the next unfinished step can be hit.
-        const nextIndex = mission.steps.findIndex((_, i) => !progress[i]);
-        if (nextIndex === -1) return;
-        if (mission.steps[nextIndex].hit(ctx)) {
-          completeStep(mission.id, nextIndex, mission.steps.length);
+  // Mission progress is server-verified now; typing results stay local.
+  const checkCommands = useCallback((ctx: { key: string; arg: string; wpm?: number; accuracy?: number }) => {
+    void ctx;
+  }, []);
+
+  const api = useCallback(async (payload: Record<string, unknown>) => {
+    const res = await fetch("/api/playground", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, proofs: proofsRef.current }),
+    });
+    return (await res.json()) as Record<string, unknown> & { ok?: boolean; error?: string };
+  }, []);
+
+  /** Stage the player is on: number of cleared stages, 1-based next. */
+  const clearedCount = useCallback((id: string) => (proofsRef.current[id] ?? []).filter(Boolean).length, []);
+  const missionDone = useCallback(
+    (m: MissionDef) => m.stages.length > 0 && clearedCount(m.id) >= m.stages.length,
+    [clearedCount],
+  );
+  const computeScore = useCallback(() => {
+    let score = 0;
+    MISSIONS.forEach((m) => {
+      const n = clearedCount(m.id);
+      score += m.id === "ctf" ? n * POINTS_FINAL : n * POINTS_STAGE;
+    });
+    return Math.max(0, score - HINT_COST * hintsRef.current);
+  }, [clearedCount]);
+  const buildCard = useCallback((): CardData => {
+    const core = MISSIONS.filter((m) => m.stages.length > 0 && m.id !== "ctf");
+    return {
+      name: nameRef.current,
+      badges: badgesRef.current.length,
+      badgeTotal: BADGES.length,
+      score: computeScore(),
+      missions: core.filter(missionDone).length,
+      missionTotal: core.length,
+      bestWpm: statsRef.current.best,
+      certified: badgesRef.current.includes("ctf"),
+    };
+  }, [computeScore, missionDone]);
+
+  const readNode = useCallback(
+    async (node: FSFile): Promise<string[]> => {
+      if (!node.remote) return node.content;
+      const cached = remoteCache.current.get(node.remote);
+      if (cached) return cached;
+      try {
+        const res = await api({ op: "evidence", path: node.remote });
+        if (res.ok && Array.isArray(res.lines)) {
+          remoteCache.current.set(node.remote, res.lines as string[]);
+          return res.lines as string[];
         }
-      });
+        return [`${node.name}: ${res.error ?? "unavailable"}`];
+      } catch {
+        return [`${node.name}: evidence server unreachable. Try again.`];
+      }
     },
-    [completeStep],
+    [api],
   );
 
   const runCommand = useCallback(
@@ -1010,7 +984,10 @@ export function TerminalPlayground() {
           const path = joinPath(cwd, argument);
           const node = lookup(path);
           if (node?.kind === "file") {
-            out(...node.content);
+            if (node.remote) setBusy(true);
+            const rows = await readNode(node);
+            setBusy(false);
+            out(...rows);
             if (path.endsWith("hidden-treasure.txt")) award("treasure");
           } else if (node?.kind === "dir") {
             out(`cat: ${argument}: is a directory`);
@@ -1029,6 +1006,7 @@ export function TerminalPlayground() {
           const node = lookup(path);
           if (!node) out(`${argument}: cannot open`);
           else if (node.kind === "dir") out(`${node.name}: directory`);
+          else if (node.remote) out(`${node.name}: data, evidence file. Look inside: cat, strings, hex`);
           else if (node.name.endsWith(".json")) out(`${node.name}: JSON text data`);
           else if (node.name.endsWith(".md")) out(`${node.name}: Markdown document, ASCII text`);
           else out(`${node.name}: ASCII text`);
@@ -1049,7 +1027,9 @@ export function TerminalPlayground() {
               `  Type: ${node.kind}`,
               node.kind === "dir"
                 ? `  Children: ${sortedChildren(node).length}`
-                : `  Lines: ${node.content.length}`,
+                : node.remote
+                  ? "  Lines: (served on read)"
+                  : `  Lines: ${node.content.length}`,
             );
           return;
         }
@@ -1079,14 +1059,23 @@ export function TerminalPlayground() {
           }
           const needle = argument.toLowerCase();
           const results: string[] = [];
-          for (const entry of walk(FS)) {
-            if (entry.node.kind !== "file") continue;
-            entry.node.content.forEach((row, lineNo) => {
-              if (row.toLowerCase().includes(needle) && results.length < 60) {
-                results.push(`  ${entry.path}:${lineNo + 1}\t${row.trim()}`);
+          setBusy(true);
+          const entries = walk(FS).filter((e) => e.node.kind === "file");
+          const bodies = await Promise.all(
+            entries.map(async (e) => ({
+              path: e.path,
+              rows: e.node.kind === "file" ? await readNode(e.node) : [],
+            })),
+          );
+          setBusy(false);
+          for (const body of bodies) {
+            body.rows.forEach((row, lineNo) => {
+              if (row.toLowerCase().includes(needle) && !/sealed:/.test(row) && results.length < 60) {
+                results.push(`  ${body.path}:${lineNo + 1}\t${row.trim()}`);
               }
             });
           }
+          if (results.length === 0) results.push(`no matches for "${argument}"`);
           push(...results.map((text) => ({ kind: "output" as const, text })));
           return;
         }
@@ -1139,8 +1128,10 @@ export function TerminalPlayground() {
           }
           const path = joinPath(cwd, argument);
           const node = lookup(path);
-          if (node?.kind === "file") out(...node.content.slice(0, 8));
-          else out(`strings: ${argument}: no such file`);
+          if (node?.kind === "file") {
+            const rows = await readNode(node);
+            out(...rows.filter((r) => /[ -~]{4,}/.test(r)).slice(0, 40));
+          } else out(`strings: ${argument}: no such file`);
           return;
         }
 
@@ -1220,11 +1211,7 @@ export function TerminalPlayground() {
 
         case "neofetch": {
           const secs = Math.round((Date.now() - (mountedRef.current || Date.now())) / 1000);
-          const missionCount = MISSIONS.filter((m) => {
-            if (m.steps.length === 0) return false;
-            const steps = missionProgress[m.id];
-            return Array.isArray(steps) && steps.length === m.steps.length && steps.every(Boolean);
-          }).length;
+          const missionCount = MISSIONS.filter((m) => m.id !== "ctf" && missionDone(m)).length;
           push(...BANNER.map((text) => ({ kind: "banner" as const, text })));
           out(
             "",
@@ -1271,12 +1258,12 @@ export function TerminalPlayground() {
         case "missions": {
           out("DFIR missions");
           MISSIONS.forEach((m) => {
-            const steps = missionProgress[m.id];
-            const done = m.steps.length > 0 ? steps?.every(Boolean) : false;
-            const marker = done ? "✔" : steps?.some(Boolean) ? "◐" : "·";
-            out(`  [${marker}]  ${m.id}  ${m.title}`);
+            const n = clearedCount(m.id);
+            const done = m.stages.length > 0 ? n >= m.stages.length : MISSIONS.filter((x) => x.id !== "m6" && x.id !== "ctf").every(missionDone);
+            const marker = done ? "✔" : n > 0 ? "◐" : "·";
+            out(`  [${marker}]  ${m.id.padEnd(4)} ${m.title}${m.stages.length > 1 ? `  (${n}/${m.stages.length})` : ""}`);
           });
-          out("", "open with: mission <id> · close with: submit <id> <flag>");
+          out("", `score ${computeScore()} · hints used ${hintsRef.current}`, "open: mission <id> · answer: submit <id> <answer> · hint: hint <id> (-25)");
           return;
         }
 
@@ -1290,26 +1277,244 @@ export function TerminalPlayground() {
             out(`mission: unknown "${argument}". List: missions`);
             return;
           }
+          if (def.id === "m6") {
+            out("mission m6 closes itself once m1 to m5 are done.");
+            return;
+          }
           openMission(def.id);
-          const steps = missionProgress[def.id];
-          const doneCount = def.steps.filter((_, i) => steps?.[i]).length;
-          out(
-            `mission ${def.id} — ${def.title}`,
-            "",
-            ...def.brief,
-            "",
-            ...(def.steps.length
-              ? def.steps.map((step, i) => {
-                  if (steps?.[i]) return `  ✓ ${step.label}`;
-                  if (i === doneCount) return `  → ${step.label}`;
-                  return "  ?  revealed as you advance";
-                })
-              : []),
-            "",
-            `progress: ${doneCount}/${def.steps.length || "meta"}`,
-          );
+          const n = clearedCount(def.id);
+          out(`mission ${def.id} — ${def.title}`, "");
+          if (n >= def.stages.length) {
+            out("  every stage cleared.");
+          } else {
+            def.stages.slice(0, n).forEach((_, i) => out(`  ✓ stage ${i + 1} cleared`));
+            out("", ...def.stages[n]);
+          }
+          out("", `progress: ${n}/${def.stages.length} · answer: submit ${def.id} <answer>`);
           return;
         }
+
+        case "submit": {
+          const [missionId, ...flagParts] = argument.split(/\s+/);
+          const answer = flagParts.join(" ").trim();
+          if (!missionId || !answer) {
+            out("usage: submit <mission> <answer>", "stage-by-stage. open one first: missions");
+            return;
+          }
+          const def = MISSIONS.find((m) => m.id === missionId.toLowerCase());
+          if (!def) {
+            out(`submit: unknown mission "${missionId}". List: missions`);
+            return;
+          }
+          if (def.stages.length === 0) {
+            out(`mission ${def.id} closes itself once m1 to m5 are done.`);
+            return;
+          }
+          if (!openedMissionsRef.current.includes(def.id)) {
+            out(`open the mission first: mission ${def.id}`);
+            return;
+          }
+          const n = clearedCount(def.id);
+          if (n >= def.stages.length) {
+            out(`mission ${def.id} is already closed.`);
+            return;
+          }
+          setBusy(true);
+          try {
+            const res = await api({ op: "submit", mission: def.id, stage: n + 1, answer });
+            if (res.ok && typeof res.proof === "string") {
+              const list = [...(proofsRef.current[def.id] ?? [])];
+              list[n] = res.proof;
+              proofsRef.current = { ...proofsRef.current, [def.id]: list };
+              setProofs(proofsRef.current);
+              storageSet(STORAGE.proofs, proofsRef.current);
+              hintLevels.current[`${def.id}.${n + 1}`] = 0;
+              push({ kind: "success", text: `stage ${n + 1} cleared  (+${def.id === "ctf" ? POINTS_FINAL : POINTS_STAGE} pts)` });
+              if (n + 1 >= def.stages.length) {
+                award(def.id);
+                push({ kind: "success", text: `mission ${def.id} closed — ${def.title}` });
+                const core = MISSIONS.filter((m) => m.stages.length > 0 && m.id !== "ctf");
+                if (core.every(missionDone)) window.setTimeout(() => award("m6"), 120);
+                if (def.id === "ctf" && hintsRef.current === 0) window.setTimeout(() => award("unaided"), 240);
+                if (def.id === "ctf") out("", "case cracked. run: certificate <your name>  then: share");
+              } else {
+                out("", ...def.stages[n + 1]);
+              }
+            } else if (res.error) {
+              push({ kind: "error", text: `submit: ${res.error}` });
+            } else {
+              push({ kind: "error", text: "rejected. the evidence says otherwise. keep digging." });
+            }
+          } catch {
+            push({ kind: "error", text: "submit: server unreachable. Try again." });
+          } finally {
+            setBusy(false);
+          }
+          return;
+        }
+
+        case "hint": {
+          const def = MISSIONS.find((m) => m.id === argument.toLowerCase());
+          if (!def || def.stages.length === 0) {
+            out("usage: hint <mission>   (each hint costs 25 points)");
+            return;
+          }
+          const n = clearedCount(def.id);
+          if (!openedMissionsRef.current.includes(def.id) || n >= def.stages.length) {
+            out(`open an unfinished mission first: mission ${def.id}`);
+            return;
+          }
+          const k = `${def.id}.${n + 1}`;
+          const level = (hintLevels.current[k] ?? 0) + 1;
+          setBusy(true);
+          try {
+            const res = await api({ op: "hint", mission: def.id, stage: n + 1, level });
+            if (res.ok && typeof res.hint === "string") {
+              hintLevels.current[k] = level;
+              const used = hintsRef.current + 1;
+              hintsRef.current = used;
+              setHintsUsed(used);
+              storageSet(STORAGE.hints, used);
+              push({ kind: "accent", text: `hint (${level}) · -${HINT_COST} pts: ${res.hint}` });
+            } else {
+              out("no more hints for this stage. you have everything you need.");
+            }
+          } catch {
+            push({ kind: "error", text: "hint: server unreachable." });
+          } finally {
+            setBusy(false);
+          }
+          return;
+        }
+
+        case "score":
+          out(`score ${computeScore()}  ·  hints used ${hintsRef.current} (-${HINT_COST} each)  ·  badges ${badges.length}/${BADGES.length}`);
+          return;
+
+        case "leaderboard": {
+          if (/^join\s+/i.test(argument)) {
+            const name = argument.replace(/^join\s+/i, "");
+            setBusy(true);
+            try {
+              const res = await api({ op: "score", name, hints: hintsRef.current });
+              if (res.ok) {
+                push({ kind: "success", text: `score ${String(res.score)} ${res.global ? "posted to the global board" : "verified (global board not switched on, kept locally)"}` });
+                setPlayerName(name.slice(0, 20));
+                storageSet(STORAGE.name, name.slice(0, 20));
+              } else push({ kind: "error", text: `leaderboard: ${res.error ?? "refused"}` });
+            } catch {
+              out("leaderboard: server unreachable.");
+            } finally {
+              setBusy(false);
+            }
+            return;
+          }
+          setBusy(true);
+          try {
+            const res = (await api({ op: "board" })) as { rows?: Array<{ name: string; score: number }>; configured?: boolean };
+            out("INVESTIGATORS (server-verified, global)");
+            if (res.configured && res.rows?.length) {
+              res.rows.forEach((r, i) => out(`  ${String(i + 1).padStart(2)}. ${r.name.padEnd(20)} ${r.score}`));
+            } else if (res.configured) {
+              out("  no entries yet. Be the first: finish the final case, then: leaderboard join <name>");
+            } else {
+              out("  global board is not switched on for this site yet (needs a free Redis store).", "  your device board below still works.");
+            }
+            out("", "THIS DEVICE", `  score ${computeScore()}  ·  best typing ${stats.best} wpm over ${stats.drills} drills`, "", "join the global board after the final case: leaderboard join <name>");
+          } catch {
+            out("leaderboard: server unreachable.");
+          } finally {
+            setBusy(false);
+          }
+          return;
+        }
+
+        case "certificate": {
+          const typed = argument.replace(/[^A-Za-z0-9 _.-]/g, "").trim().slice(0, 20);
+          if (typed) {
+            setPlayerName(typed);
+            nameRef.current = typed;
+            storageSet(STORAGE.name, typed);
+          }
+          if (!badgesRef.current.includes("ctf")) {
+            out("certificate: crack the final case first. missions, then: mission ctf");
+            return;
+          }
+          if (!nameRef.current) {
+            out("usage: certificate <your name>");
+            return;
+          }
+          setCard(buildCard());
+          return;
+        }
+
+        case "share":
+          if (argument) {
+            const typed = argument.replace(/[^A-Za-z0-9 _.-]/g, "").trim().slice(0, 20);
+            setPlayerName(typed);
+            nameRef.current = typed;
+            storageSet(STORAGE.name, typed);
+          }
+          setCard(buildCard());
+          return;
+
+        case "tour":
+          setShowTour(true);
+          return;
+
+        case "hex": {
+          const decoding = /^-d\s+/.test(argument);
+          const payload = decoding ? argument.replace(/^-d\s+/, "") : argument;
+          if (!payload) {
+            out("usage: hex <file|text>  ·  hex -d <hex string>");
+            return;
+          }
+          toolsUsed.current.add("hex");
+          if (decoding) {
+            const text = hexDecode(payload);
+            if (text === null) out("hex: not valid hex (needs pairs of 0-9 a-f).");
+            else push({ kind: "success", text: text || "· empty ·" });
+          } else {
+            const node = lookup(joinPath(cwd, payload));
+            if (node?.kind === "file") {
+              const rows = await readNode(node);
+              out(...rows.slice(0, 40).flatMap((r) => hexdump(r, 48)));
+            } else {
+              out(...hexdump(payload));
+            }
+          }
+          if (["hex", "epoch", "magic"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          return;
+        }
+
+        case "epoch": {
+          const rows = epochConvert(argument);
+          if (!rows) {
+            out("usage: epoch <unix seconds | 2026-11-30T03:17:12Z>");
+            return;
+          }
+          toolsUsed.current.add("epoch");
+          out(...rows);
+          if (["hex", "epoch", "magic"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          return;
+        }
+
+        case "magic": {
+          const bytes = parseHexBytes(argument);
+          if (!bytes) {
+            out("usage: magic <first bytes in hex>   example: magic 7f 45 4c 46");
+            return;
+          }
+          toolsUsed.current.add("magic");
+          out(`signature ${bytes.slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join(" ")}  =>  ${magic(bytes)}`);
+          if (["hex", "epoch", "magic"].every((t) => toolsUsed.current.has(t))) award("toolsmith");
+          return;
+        }
+
+        case "rot13":
+          if (!argument) out("usage: rot13 <text>");
+          else push({ kind: "success", text: rot13(argument) });
+          return;
 
         case "badges":
           out(
@@ -1351,43 +1556,6 @@ export function TerminalPlayground() {
           return;
         }
 
-        case "submit": {
-          const [missionId, ...flagParts] = argument.split(/\s+/);
-          const flag = flagParts.join(" ").trim().toLowerCase();
-          if (!missionId || !flag) {
-            out("usage: submit <mission> <flag>", "example: submit m1 usb-b.img");
-            return;
-          }
-          const def = MISSIONS.find((m) => m.id === missionId.toLowerCase());
-          if (!def) {
-            out(`submit: unknown mission "${missionId}". List: missions`);
-            return;
-          }
-          if (!def.answers || def.answers.length === 0) {
-            out(`mission ${def.id} closes itself once m1–m5 are done.`);
-            return;
-          }
-          if (!openedMissionsRef.current.includes(def.id)) {
-            out(`open the mission first: mission ${def.id}`);
-            return;
-          }
-          const progress = missionProgressRef.current[def.id] ?? [];
-          if (progress[def.steps.length - 1]) {
-            out(`mission ${def.id} is already closed.`);
-            return;
-          }
-          if (def.answers.includes(flag)) {
-            push({ kind: "success", text: `flag accepted — closing mission ${def.id}.` });
-            checkCommands({ key: "@flag", arg: def.id });
-          } else {
-            push({
-              kind: "error",
-              text: "flag rejected — the evidence says otherwise. keep digging.",
-            });
-          }
-          return;
-        }
-
         case "sudo":
           out(
             "sudo: this is a simulated shell. Nothing is hidden from you.",
@@ -1416,7 +1584,7 @@ export function TerminalPlayground() {
         }
       }
     },
-    [award, badges, bumpCommands, checkCommands, cwd, history, missionProgress, openMission, push, router, stats, typing],
+    [api, award, badges, buildCard, bumpCommands, checkCommands, clearedCount, computeScore, cwd, history, missionDone, openMission, push, readNode, router, stats, typing],
   );
 
   /* ---------------- tab completion ---------------- */
@@ -1450,6 +1618,51 @@ export function TerminalPlayground() {
       hits: fsEntries.filter((name) => name.startsWith(stem)).sort(),
     };
   }, [value, cwd]);
+
+  function applyCompletion(hit: string) {
+    const parts = value.split(/\s+/);
+    const last = parts[parts.length - 1];
+    if (parts.length === 1 || completions.kind === "command") {
+      setValue(`${hit} `);
+    } else {
+      const base = last.includes("/") ? last.replace(/[^/]+$/, "") : "";
+      parts[parts.length - 1] = base + hit;
+      setValue(parts.join(" ") + (hit.endsWith("/") ? "" : " "));
+    }
+    inputRef.current?.focus();
+  }
+
+  function quickKey(key: string) {
+    if (key === "tab") {
+      if (completions.hits[0]) applyCompletion(completions.hits[0]);
+      return;
+    }
+    if (key === "up") {
+      const next = Math.min(historyIndex + 1, history.length - 1);
+      if (next >= 0) {
+        setHistoryIndex(next);
+        setValue(history[next]);
+      }
+      return;
+    }
+    if (key === "down") {
+      const next = historyIndex - 1;
+      setHistoryIndex(next);
+      setValue(next >= 0 ? history[next] : "");
+      return;
+    }
+    if (key === "clear") {
+      setLines([]);
+      return;
+    }
+    setValue((v) => v + key);
+  }
+
+  function closeTour() {
+    setShowTour(false);
+    storageSet(STORAGE.tour, true);
+    inputRef.current?.focus();
+  }
 
   function onKeydown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.ctrlKey || event.metaKey) {
@@ -1522,23 +1735,25 @@ export function TerminalPlayground() {
       case "banner":
         return "whitespace-pre text-[7.5px] leading-[1.35] text-accent sm:text-[12.5px]";
       case "input":
-        return "text-foreground";
+        return "break-words text-foreground [overflow-wrap:anywhere]";
       case "error":
-        return "text-danger";
+        return "break-words text-danger [overflow-wrap:anywhere]";
       case "success":
-        return "text-success";
+        return "break-words text-success [overflow-wrap:anywhere]";
       case "accent":
-        return "text-accent";
+        return "break-words text-accent [overflow-wrap:anywhere]";
       default:
-        return "whitespace-pre-wrap text-muted";
+        return "whitespace-pre-wrap break-words text-muted [overflow-wrap:anywhere]";
     }
   }
 
   return (
     <div
       id="fx-terminal"
-      className="overflow-hidden rounded-2xl border border-border-gold/50 bg-[#0a0b10] shadow-[0_40px_80px_-40px] shadow-black/90"
+      className="relative overflow-hidden rounded-2xl border border-border-gold/50 bg-[#0a0b10] shadow-[0_40px_80px_-40px] shadow-black/90"
     >
+      {showTour ? <Tour onClose={closeTour} /> : null}
+      {card ? <ShareModal data={card} onClose={() => setCard(null)} /> : null}
       <div className="flex items-center gap-2 border-b border-border/60 bg-background/60 px-4 py-2.5">
         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-danger/70" />
         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-warning/70" />
@@ -1631,7 +1846,7 @@ export function TerminalPlayground() {
         </label>
         <span
           aria-hidden="true"
-          className="shrink-0 font-mono text-[12.5px] text-accent"
+          className="max-w-[48%] shrink-0 truncate font-mono text-[12.5px] text-accent sm:max-w-none"
         >
           {prompt}
         </span>
@@ -1679,16 +1894,59 @@ export function TerminalPlayground() {
                 : "type a command, press Enter (tab completes)"
           }
           aria-describedby="fx-terminal-hint"
-          className="flex-1 bg-transparent font-mono text-[12.5px] text-foreground placeholder:text-muted/50 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-foreground placeholder:text-muted/50 focus:outline-none"
           style={{ caretColor: "#d6b068" }}
         />
       </form>
+
+      <div
+        className="border-t border-border/60 bg-background/50 px-3 py-2 sm:hidden"
+        aria-label="Quick keys"
+      >
+        {value && !typing && completions.hits.length > 0 ? (
+          <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
+            {completions.hits.slice(0, 8).map((hit) => (
+              <button
+                key={hit}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => applyCompletion(hit)}
+                className="shrink-0 rounded-full border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[11px] text-accent-2"
+              >
+                {hit}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="flex gap-1.5 overflow-x-auto">
+          {[
+            ["tab", "Tab"],
+            ["up", "↑"],
+            ["down", "↓"],
+            ["/", "/"],
+            ["-", "-"],
+            [".", "."],
+            ["|", "|"],
+            ["clear", "clr"],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => quickKey(k)}
+              className="min-w-[2.5rem] shrink-0 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[12px] text-muted active:border-accent/60 active:text-accent-2"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/40 px-4 py-3">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted/70">
           try
         </span>
-        {["help", "ls", "case001", "roles", "ethics", "type", "missions", "badges"].map(
+        {["help", "ls", "case001", "missions", "tour", "share", "badges", "leaderboard"].map(
           (chip) => (
             <button
               key={chip}
