@@ -78,20 +78,9 @@ export function Announcement({
           </span>
           <span
             key={`m-${index}`}
-            className="min-w-0 basis-full overflow-hidden animate-[fx-notice-fade_500ms_ease-out] sm:hidden"
-            style={{
-              maskImage:
-                "linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent)",
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent)",
-            }}
+            className="min-w-0 basis-full animate-[fx-notice-fade_500ms_ease-out] text-center leading-snug text-foreground/85 sm:hidden"
           >
-            <span className="flex w-max animate-[fx-notice-marquee_16s_linear_infinite]">
-              <span className="whitespace-nowrap pr-12 text-foreground/85">{active.text}</span>
-              <span aria-hidden="true" className="whitespace-nowrap pr-12 text-foreground/85">
-                {active.text}
-              </span>
-            </span>
+            {active.text}
           </span>
         </p>
         <Link

@@ -1188,7 +1188,7 @@ export function TerminalPlayground() {
         case "case003":
         case "case": {
           const number = key === "case" ? (argument.endsWith("3") ? "003" : argument.endsWith("2") ? "002" : "001") : key.slice(4);
-          const path = joinPath(cwd, `cases/case-file-${number}.md`);
+          const path = joinPath("", `cases/case-file-${number}.md`);
           const node = lookup(path);
           if (node?.kind === "file") out(...node.content);
           else out(`case: unknown. Try: ls cases`);
