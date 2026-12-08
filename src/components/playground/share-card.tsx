@@ -310,12 +310,33 @@ export function ShareModal({ data, onClose }: { data: CardData; onClose: () => v
     if (ref.current) void draw(ref.current, data, format);
   }, [data, format]);
 
-  const text = `I ${data.certified ? "cracked Case 001" : "am working Case 001"} on the Forensyra DFIR playground: ${tier(data).toLowerCase()}, score ${data.score}/${data.maxScore}, ${data.missions}/${data.missionTotal} missions across 5 difficulty levels, ${data.badges} badges. Try it: https://www.forensyra.in/playground #DFIR #DigitalForensics`;
+  const done = data.certified;
+  const text = [
+    done
+      ? "Most people read about digital forensics. I just cracked a case. \u{1F50D}"
+      : "Most people read about digital forensics. I am working a case right now. \u{1F50D}",
+    "",
+    done
+      ? `I finished Forensyra Case 001 "Glass Harp": ${data.missions}/${data.missionTotal} DFIR missions across 5 levels, from log triage to memory forensics, registry artifacts, cloud audit trails and steganography.`
+      : `I am working through Forensyra Case 001: ${data.missions}/${data.missionTotal} DFIR missions so far across 5 levels, from log triage to memory forensics and steganography.`,
+    "",
+    `\u{1F3C6} Rank: ${tier(data)}`,
+    `\u{1F4CA} Score: ${data.score}/${data.maxScore}`,
+    `\u{1F396}\uFE0F Badges: ${data.badges}`,
+    `\u{1F4A1} Hints used: ${data.hints}`,
+    "",
+    "Every answer is checked on the server, so there is no guessing and no shortcuts. You have to read the evidence and prove the story.",
+    "",
+    "Think you can beat my score? Try it free, it runs right in your browser:",
+    "https://www.forensyra.in/playground",
+    "",
+    "#DFIR #DigitalForensics #CyberSecurity #IncidentResponse #Forensyra",
+  ].join("\n");
 
   const blob = () =>
     new Promise<Blob | null>((resolve) => ref.current?.toBlob((b) => resolve(b), "image/png") ?? resolve(null));
 
-  async function download() {
+  async function download(quiet = false) {
     const b = await blob();
     if (!b) return;
     const url = URL.createObjectURL(b);
@@ -324,23 +345,28 @@ export function ShareModal({ data, onClose }: { data: CardData; onClose: () => v
     a.download = `forensyra-card-${format}.png`;
     a.click();
     URL.revokeObjectURL(url);
-    setNote("Saved. Attach it to your post.");
+    if (!quiet) setNote("Saved. Attach it to your post.");
   }
   async function share() {
     const b = await blob();
+    const file = b ? new File([b], "forensyra-case-001.png", { type: "image/png" }) : null;
     try {
-      if (b && navigator.canShare?.({ files: [new File([b], "forensyra-card.png", { type: "image/png" })] })) {
-        await navigator.share({ files: [new File([b], "forensyra-card.png", { type: "image/png" })], text });
-        return;
-      }
-      if (navigator.share) {
-        await navigator.share({ text });
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* clipboard may be blocked */
+    }
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text });
+        setNote("Pick LinkedIn. Image is attached. If the text is empty, paste it (already copied).");
         return;
       }
     } catch {
       return;
     }
-    await copy();
+    await download(true);
+    window.open("https://www.linkedin.com/feed/?shareActive=true", "_blank", "noopener,noreferrer");
+    setNote("Image saved and post text copied. In LinkedIn: paste the text, tap the photo icon, pick the saved image.");
   }
   async function copy() {
     try {
@@ -350,7 +376,6 @@ export function ShareModal({ data, onClose }: { data: CardData; onClose: () => v
       setNote("Copy blocked by the browser. Select the text below.");
     }
   }
-  const linkedin = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
 
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -377,20 +402,17 @@ export function ShareModal({ data, onClose }: { data: CardData; onClose: () => v
           ))}
         </div>
         <canvas ref={ref} className="w-full rounded-lg border border-border" aria-label="Your share card" />
-        <p className="mt-3 select-all font-mono text-[11px] leading-relaxed text-muted">{text}</p>
+        <p className="mt-3 max-h-40 select-all overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-muted">{text}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={download} className="rounded-full border border-accent/70 bg-accent/10 px-4 py-2 font-mono text-[11px] text-accent-2">
-            download png
+          <button type="button" onClick={share} className="rounded-full border border-accent bg-accent/20 px-4 py-2 font-mono text-[11px] font-semibold text-accent-2">
+            share on linkedin (image + post)
           </button>
-          <button type="button" onClick={share} className="rounded-full border border-border px-4 py-2 font-mono text-[11px] text-foreground">
-            share
+          <button type="button" onClick={() => void download()} className="rounded-full border border-border px-4 py-2 font-mono text-[11px] text-foreground">
+            download png
           </button>
           <button type="button" onClick={copy} className="rounded-full border border-border px-4 py-2 font-mono text-[11px] text-foreground">
             copy text
           </button>
-          <a href={linkedin} target="_blank" rel="noopener noreferrer" className="rounded-full border border-border px-4 py-2 font-mono text-[11px] text-foreground">
-            post on linkedin
-          </a>
           <button type="button" onClick={onClose} className="ml-auto rounded-full border border-border px-4 py-2 font-mono text-[11px] text-muted">
             close
           </button>
