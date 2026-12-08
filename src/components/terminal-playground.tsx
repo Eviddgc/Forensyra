@@ -866,10 +866,14 @@ export function TerminalPlayground() {
       badges: badgesRef.current.length,
       badgeTotal: BADGES.length,
       score: computeScore(),
+      maxScore: MISSIONS.reduce((a, m) => a + m.stages.length * stagePoints(m), 0),
       missions: core.filter(missionDone).length,
       missionTotal: core.length,
+      levelsDone: LEVELS.filter((_, li) => core.filter((m) => m.level === li + 1).every(missionDone)).length,
+      hints: hintsRef.current,
       bestWpm: statsRef.current.best,
       certified: badgesRef.current.includes("ctf"),
+      seed: codeRef.current,
     };
   }, [computeScore, missionDone]);
 
