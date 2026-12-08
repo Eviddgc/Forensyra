@@ -961,7 +961,7 @@ export const HINTS: Record<string, string[][]> = {
       "Answer is a file name only."
     ],
     [
-      "malfind.txt: PID 3880, read the size. hex 40000 gives the decimal.",
+      "malfind.txt: PID 3880, read the size. 0x40000 is 4 x 65536.",
       "Answer is a decimal number."
     ]
   ],

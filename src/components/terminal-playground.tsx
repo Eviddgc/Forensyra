@@ -626,10 +626,13 @@ const MISSIONS: MissionDef[] = [
     id: "ctf", title: "Final Case: Glass Harp", level: 5,
     stages: [
       [
-        "Open only after m1 to m10. Join your ten stage-4 answers (the last stage of each mission) with '|'",
-        "in order: m1|m2|...|m10, exactly as you submitted them (lowercase).",
-        "Hash that string. Flag = FX{ + first 12 hex characters + }.",
-        "submit ctf FX{...}",
+        "STAGE 1 OF 1",
+        "Task:    find the master flag. It is built from your ten final answers.",
+        "Look in: your own submitted answers: the LAST stage (stage 4) of each mission m1 to m10.",
+        "Step 1:  join them in order with | like this: first|second|...|tenth (lowercase, exactly as you submitted).",
+        "Step 2:  run: hash <that whole line>. The flag is FX{ + the first 12 characters of the hash + }.",
+        "Submit:  the flag.   Example of the format: submit ctf FX{123456789abc}",
+        
       ],
     ],
   },
@@ -726,6 +729,82 @@ const STORY: Record<string, Story> = {
     teasers: ["The key. Decode what is hidden inside.", "A vault name. Open its ledger.", "A single code word. One more page remains."],
     twist: "The last page names the city. Case 001 is almost closed." },
 };
+
+/* Clear stage cards: goal, where to look, exactly what to submit. Examples are format-only fakes. */
+type StageCard = [goal: string, look: string, submit: string, eg: string];
+const STAGE_CARDS: Record<string, StageCard[]> = {
+  m1: [
+    ["Find the person (a human, not a service account named svc-*) who logged in during the office's quiet hours.", "logs/tz-note.txt explains the time zones and quiet hours. logs/auth.log has the logins (times are UTC, convert to IST).", "a username", "j.smith"],
+    ["Find how long that same person's quiet-hours session lasted.", "logs/auth.log: the 'Accepted' line and the 'session closed' line of that person. Subtract the times.", "whole minutes, number only", "15"],
+    ["He tried to erase his tracks. Find the archive file that was NOT deleted.", "logs/shell-history.txt: two archives were made, one was removed.", "a file name", "backup.zip"],
+    ["Find where that archive was sent.", "logs/egress.log: find the line with the archive's file name.", "an IP address", "192.0.2.1"],
+  ],
+  m2: [
+    ["Find the phone number that sent the deleted message containing map coordinates.", "mobile/messages.txt: look at lines where DELETED is 1 and read the body.", "the number with country code", "+919876543210"],
+    ["Find the photo taken at exactly those coordinates.", "mobile/photos-exif.txt: every digit of the coordinates must match. Near misses are decoys.", "a file name", "IMG_0001.jpg"],
+    ["Find the name saved in the phone for the number from stage 1.", "mobile/contacts.txt.", "the name as written", "Jane Roe"],
+    ["Find the total time he spent on calls with that contact, incoming and outgoing.", "mobile/calls.txt: add the SECS of every call with that number. Missed calls count as 0.", "total seconds, number only", "120"],
+  ],
+  m3: [
+    ["Find which of the four images is the real seized evidence.", "intake/seed-notes.txt (two phrases), intake/hashes.txt (digests), intake/custody-log.txt (says which phrase is still valid). Use the hash tool: hash <phrase>.", "the image label as written", "usb-z.img"],
+    ["Find who broke the chain of custody, then build a fingerprint.", "intake/custody-log.txt: the sign-out that has no countersign. Then run: hash <image label>|<person>  (for example: hash disk-1.img|a.person).", "the first 8 characters of the hash", "1a2b3c4d"],
+    ["Find the seal number on the transfer that broke the chain.", "intake/courier-slips.txt.", "a seal number", "SL-12345"],
+    ["That seal was cut and replaced. Find the new seal number.", "intake/seal-register.txt.", "a seal number", "SL-12345"],
+  ],
+  m4: [
+    ["Find the unregistered USB drive that was plugged in during the quiet-hours session (use the session window from m1, in UTC).", "devices/mount-table.txt for mounts, devices/assets.csv for registered drives. A drive that is on the list is not the answer.", "the serial, or just its code", "VENDOR_1A2B3C4D"],
+    ["Find how much data was copied successfully to that drive.", "devices/copy-journal.txt: only lines for that drive letter that say ok. Add the KB, divide by 1024.", "whole megabytes, number only", "40"],
+    ["Find the document that was opened from that drive but never copied.", "devices/lnk-records.txt compared with devices/copy-journal.txt.", "a file name", "notes.docx"],
+    ["Find who borrowed that drive.", "devices/checkout.csv: look up the serial from stage 1.", "a user id", "a.name"],
+  ],
+  m5: [
+    ["Find the computer that really sent the suspicious email. The From name is fake.", "mail/message.eml: read the Received lines. The bottom one is the earliest hop.", "a computer name", "pc-name-ws"],
+    ["The message body is wrapped twice and hides a meeting time. Find when the pickup window opens, in IST.", "mail/message.eml body. Tools: base64 -d <text>, then hex -d <text>, then epoch <number>. Add 5:30 to UTC for IST.", "the time as HH:MM", "14:30"],
+    ["Find who opened the locker inside the pickup window (09:15 to 09:20).", "mail/locker-cam.txt.", "a badge id", "B-0000"],
+    ["Find whose badge that is.", "mail/badge-roster.csv.", "a user id", "a.name"],
+  ],
+  m6: [
+    ["Find the domain that calls out on a steady rhythm, like a heartbeat.", "net/dns.txt: look at the EPOCH column for a domain repeated at equal gaps. NTP is a clock, not the answer.", "a domain name", "example.org"],
+    ["Find how many bytes the infected computer 10.0.0.42 sent to that domain's IP.", "net/flows.txt: add BYTES_OUT, only lines from 10.0.0.42 to that IP (the IP is in net/dns.txt).", "total bytes, number only", "1000"],
+    ["Find the name on the certificate that IP presented.", "net/tls-certs.txt.", "a domain name", "example.org"],
+    ["Find how many different domains ever pointed at that IP.", "net/passive-dns.txt: a repeated line counts once.", "a number", "3"],
+  ],
+  m7: [
+    ["Find the unsigned startup entry that actually ran many times.", "registry/run-keys.txt (the SIGNER column) and registry/userassist.txt (names are scrambled, use rot13 <text>).", "the autorun value name", "MyAppSync"],
+    ["Find when the Run key was last changed, in UTC.", "registry/key-meta.txt (unlocked by stage 1). Tool: filetime <number>.", "the time as HH:MM:SS", "13:45:10"],
+    ["Find when the malware ran for the very first time, in UTC.", "registry/prefetch.txt has three times in FILETIME. Convert each with filetime <number>, pick the earliest.", "the time as HH:MM:SS", "09:00:00"],
+    ["Find the date the malware was built, in UTC.", "registry/amcache.txt. Tool: epoch <number>.", "the date as YYYY-MM-DD", "2026-01-31"],
+  ],
+  m8: [
+    ["Find the fake svchost.exe (real ones are started by services.exe) and where it is connected.", "memory/pslist.txt for the parent process, memory/netscan.txt for the ESTABLISHED line with its PID.", "ip:port", "192.0.2.1:8080"],
+    ["Find the campaign name hidden in its command line.", "memory/cmdline.txt (unlocked by stage 1): the -x value is wrapped twice. Tools: base64 -d <text>, then rot13 <text>.", "the name in lowercase", "river-00"],
+    ["Find the file that process has open for writing.", "memory/handles.txt: look at the last column.", "the file name only", "data.bin"],
+    ["Find how big the injected code region of that process is.", "memory/malfind.txt: PID 3880, read the size. It is in hex, so convert it to decimal with a calculator (for example 0x1000 is 4096).", "bytes as a decimal number", "4096"],
+  ],
+  m9: [
+    ["Find the access key that acted from an address outside the allowed ranges.", "cloud/allowlist.txt for allowed ranges, cloud/audit.jsonl for sourceIPAddress.", "the key id, starts with AKIA", "AKIA0000EXAMPLE"],
+    ["Find how many different files that key successfully took from the payroll bucket.", "cloud/audit.jsonl: bucket fx-payroll-archive, same key. Events with an errorCode failed, skip them. The same file twice counts once.", "a number", "3"],
+    ["Find which user owns that key.", "cloud/iam-changes.txt.", "a user name", "svc-name"],
+    ["Find which permission policy was attached to that user.", "cloud/policy-log.txt.", "the policy name as written", "ReadOnlyThing"],
+  ],
+  m10: [
+    ["Find the secret XOR key hidden in the picture's red channel.", "image/pixels.txt: run lsb -c 1 <the numbers>, then bin -d <the bits>. Ignore the unverified note in image/meta.txt.", "two hex characters", "ff"],
+    ["Decode the hidden payload with that key.", "image/payload.hex (unlocked by stage 1). Tool: xor <key> <hex bytes>, then read the text.", "the decoded text", "safe-0-south"],
+    ["That text names a vault. Find the secret code word stored for it.", "image/vault-ledger.txt. The code is base64: base64 -d <code>.", "one lowercase word", "river"],
+    ["Find the meeting city on the last page.", "image/last-page.txt. The word is shifted: rot13 <text>.", "a city name in lowercase", "paris"],
+  ],
+};
+MISSIONS.forEach((m) => {
+  const cards = STAGE_CARDS[m.id];
+  if (!cards) return;
+  m.stages = cards.map((c, i) => [
+    `STAGE ${i + 1} OF ${cards.length}`,
+    `Task:    ${c[0]}`,
+    `Look in: ${c[1]}`,
+    `Submit:  ${c[2]}`,
+    `Example of the format (not the answer): submit ${m.id} ${c[3]}`,
+  ]);
+});
 
 const POINTS_FINAL = 500;
 const HINT_COST = 25;
