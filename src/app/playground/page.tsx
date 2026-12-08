@@ -142,9 +142,9 @@ export default function PlaygroundPage() {
             <div className="mt-4 flex items-start gap-4 rounded-2xl border border-border-gold/50 bg-gradient-to-br from-accent/10 to-transparent p-5">
               <Fingerprint className="mt-0.5 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
               <div>
-                <p className="font-display text-base font-semibold text-foreground">Honest by design</p>
+                <p className="font-display text-base font-semibold text-foreground">Honest about your data</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  Nothing here connects to a system. &quot;Can you ?&quot; is simulated training evidence written for this playground, and the info commands draw on the same public content the rest of the site is built on. No real data, no real systems, nothing touches your device. The one real thing is the math: <code>hash</code> computes a genuine SHA-256 in your browser with the Web Crypto API, so your input never leaves the page.
+                  Everything in the case is simulated: the files, people and events are made up for training, and nothing connects to a real system. The <code>hash</code> command runs in your browser (a genuine SHA-256 via Web Crypto), so what you type into it is never sent to us. What we do save: the nickname you choose, your mission progress and your score, so you can resume on any device with your code (kept for 90 days). Answers you submit are checked on our server. The leaderboard is public and shows nickname and score only, so use a nickname, not your real name or anything private.
                 </p>
               </div>
             </div>

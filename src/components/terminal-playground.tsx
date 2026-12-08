@@ -102,7 +102,7 @@ const HELP_GROUPS: Array<{ head: string; rows: Array<[string, string]> }> = [
       ["score", "Your points"],
       ["code", "Show your resume code"],
       ["resume <code>", "Continue on any device"],
-      ["leaderboard", "Rankings; 'leaderboard join <name>'"],
+      ["leaderboard", "Public rankings (nickname + score); 'leaderboard join <nickname>'"],
       ["certificate <name>", "Your finished-case certificate"],
       ["share", "Make a share card"],
       ["tour", "Replay the guided tour"],
@@ -867,7 +867,7 @@ export function TerminalPlayground() {
     { kind: "output" as const, text: "" },
     {
       kind: "output" as const,
-      text: "forensyra simulated shell — nothing touches a real system.",
+      text: "forensyra simulated shell. the case evidence is made up. hash input stays in your browser.",
     },
     { kind: "output" as const, text: "type 'help' for commands, 'missions' for drills." },
   ]);
@@ -1113,13 +1113,13 @@ export function TerminalPlayground() {
         nameRef.current = clean;
         storageSet(STORAGE.name, clean);
         setAskName(null);
-        push({ kind: "success", text: `welcome, ${clean}. your score and leaderboard entry use this name.` });
+        push({ kind: "success", text: `welcome, ${clean}. this nickname and your score can appear on the public leaderboard.` });
         codeRef.current = "";
         const code = await ensureCode();
         if (code) {
           push(
             { kind: "accent", text: `resume code: ${code}` },
-            { kind: "output", text: "progress saves on this device and on the server. on any device: resume " + code },
+            { kind: "output", text: "progress is saved on this device and on our server for 90 days. on any device: resume " + code },
           );
         } else {
           push({ kind: "output", text: "server save unavailable right now. progress stays on this device." });
@@ -1534,7 +1534,14 @@ export function TerminalPlayground() {
           }
           if (!nameRef.current) {
             setAskName(def.id);
-            out("before the first mission: what name should go on your score and the leaderboard?", "type a name (2 to 20 characters) and press Enter.");
+            out(
+              "before the first mission: pick a nickname for your score.",
+              "use a nickname, not your full name. never use an email, phone number or anything private.",
+              "saved: your nickname, progress and score, on this device and on our server (kept 90 days) so you can resume anywhere.",
+              "public: the leaderboard shows nickname and score only.",
+              "",
+              "type a nickname (2 to 20 characters) and press Enter.",
+            );
             return;
           }
           openMission(def.id);
@@ -2286,7 +2293,7 @@ export function TerminalPlayground() {
           spellCheck={false}
           placeholder={
             askName
-              ? "type your name"
+              ? "type a nickname"
               : typing
               ? isMobile
                 ? "start typing…"
