@@ -68,6 +68,20 @@ export const metadata: Metadata = {
     },
   },
   manifest: "/manifest.webmanifest",
+  icons: {
+    // Declared explicitly because setting `icons` replaces Next's file-based
+    // app/icon.png and app/apple-icon.png links; keep them in sync with the
+    // hashed URLs Next generates for those files.
+    icon: [{ url: "/icon.png", type: "image/png", sizes: "256x256" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+    other: [
+      // Scrapers that cannot fetch the og:image (slow cold start, blocked
+      // fetch) fall back to page <img> tags; on this site those include the
+      // EVID DGC logo. image_src gives them a FORENSYRA-branded fallback so
+      // link previews never pick the parent-community logo by accident.
+      { rel: "image_src", url: `${site.url}/opengraph-image` },
+    ],
+  },
   robots: {
     index: true,
     follow: true,
