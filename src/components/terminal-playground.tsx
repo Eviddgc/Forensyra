@@ -691,6 +691,8 @@ export function TerminalPlayground() {
   const [showTour, setShowTour] = useState(false);
   const [card, setCard] = useState<CardData | null>(null);
   const [playerName, setPlayerName] = useState("");
+  const [askName, setAskName] = useState<string | null>(null);
+  const runRef = useRef<((c: string) => Promise<void>) | null>(null);
   const remoteCache = useRef<Map<string, string[]>>(new Map());
   const hintLevels = useRef<Record<string, number>>({});
   const toolsUsed = useRef<Set<string>>(new Set());
@@ -877,6 +879,23 @@ export function TerminalPlayground() {
     async (raw: string) => {
       const command = raw.trim();
       if (!command) return;
+
+      if (askName) {
+        push({ kind: "input", text: command });
+        const clean = command.replace(/[^A-Za-z0-9 _.-]/g, "").trim().slice(0, 20);
+        if (clean.length < 2) {
+          push({ kind: "error", text: "name needs 2 to 20 letters, digits, space, dot, dash or underscore. try again." });
+          return;
+        }
+        const next = askName;
+        setPlayerName(clean);
+        nameRef.current = clean;
+        storageSet(STORAGE.name, clean);
+        setAskName(null);
+        push({ kind: "success", text: `welcome, ${clean}. your score and leaderboard entry use this name.` });
+        window.setTimeout(() => void runRef.current?.(`mission ${next}`), 0);
+        return;
+      }
 
       if (typing) {
         // typing submission
@@ -1281,6 +1300,11 @@ export function TerminalPlayground() {
             out("mission m6 closes itself once m1 to m5 are done.");
             return;
           }
+          if (!nameRef.current) {
+            setAskName(def.id);
+            out("before the first mission: what name should go on your score and the leaderboard?", "type a name (2 to 20 characters) and press Enter.");
+            return;
+          }
           openMission(def.id);
           const n = clearedCount(def.id);
           out(`mission ${def.id} — ${def.title}`, "");
@@ -1336,7 +1360,17 @@ export function TerminalPlayground() {
                 const core = MISSIONS.filter((m) => m.stages.length > 0 && m.id !== "ctf");
                 if (core.every(missionDone)) window.setTimeout(() => award("m6"), 120);
                 if (def.id === "ctf" && hintsRef.current === 0) window.setTimeout(() => award("unaided"), 240);
-                if (def.id === "ctf") out("", "case cracked. run: certificate <your name>  then: share");
+                if (def.id === "ctf") {
+                  out("", `case cracked, ${nameRef.current}. posting your score to the leaderboard …`);
+                  try {
+                    const posted = await api({ op: "score", name: nameRef.current, hints: hintsRef.current });
+                    if (posted.ok) push({ kind: "success", text: `score ${String(posted.score)} ${posted.global ? "posted to the global board" : "verified (global board off, kept on this device)"}` });
+                    else push({ kind: "error", text: `leaderboard: ${posted.error ?? "refused"}` });
+                  } catch {
+                    out("leaderboard: server unreachable. run: leaderboard join");
+                  }
+                  out("run: certificate  then: share");
+                }
               } else {
                 out("", ...def.stages[n + 1]);
               }
@@ -1392,8 +1426,12 @@ export function TerminalPlayground() {
           return;
 
         case "leaderboard": {
-          if (/^join\s+/i.test(argument)) {
-            const name = argument.replace(/^join\s+/i, "");
+          if (/^join(\s|$)/i.test(argument)) {
+            const name = argument.replace(/^join\s*/i, "").trim() || nameRef.current;
+            if (!name) {
+              out("usage: leaderboard join <name>");
+              return;
+            }
             setBusy(true);
             try {
               const res = await api({ op: "score", name, hints: hintsRef.current });
@@ -1584,7 +1622,7 @@ export function TerminalPlayground() {
         }
       }
     },
-    [api, award, badges, buildCard, bumpCommands, checkCommands, clearedCount, computeScore, cwd, history, missionDone, openMission, push, readNode, router, stats, typing],
+    [api, askName, award, badges, buildCard, bumpCommands, checkCommands, clearedCount, computeScore, cwd, history, missionDone, openMission, push, readNode, router, stats, typing],
   );
 
   /* ---------------- tab completion ---------------- */
@@ -1657,6 +1695,10 @@ export function TerminalPlayground() {
     }
     setValue((v) => v + key);
   }
+
+  useEffect(() => {
+    runRef.current = runCommand;
+  }, [runCommand]);
 
   function closeTour() {
     setShowTour(false);
@@ -1885,7 +1927,9 @@ export function TerminalPlayground() {
           autoCapitalize="off"
           spellCheck={false}
           placeholder={
-            typing
+            askName
+              ? "type your name"
+              : typing
               ? isMobile
                 ? "start typing…"
                 : "start typing the drill text…"
