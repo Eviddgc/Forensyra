@@ -106,7 +106,7 @@ export default function PlaygroundPage() {
 
         <section className="mt-14" aria-labelledby="inside-case">
           <Reveal>
-            <p className="font-mono text-xs uppercase tracking-[0.28em] text-accent">Inside Case 001</p>
+            <p className="font-mono text-xs uppercase tracking-[0.28em] text-accent">Can you ?</p>
             <h2 id="inside-case" className="font-display mt-3 max-w-2xl text-3xl font-medium leading-tight tracking-tight text-foreground sm:text-4xl">
               A real investigation, <span className="text-accent-2">one clue at a time</span>
             </h2>
