@@ -1,5 +1,5 @@
 ---
-title: "Gauri B."
+title: "Gauri Bhasme"
 role: "Threat Intelligence & OSINT Analyst"
 roleId: "threat-intelligence-osint-analyst"
 phase: 1
