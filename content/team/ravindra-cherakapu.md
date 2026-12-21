@@ -1,5 +1,5 @@
 ---
-title: "Ravindra ch"
+title: "Ravindra Cherakapu"
 role: "AI Forensics & AI Security Analyst"
 roleId: "ai-forensics-ai-security-analyst"
 phase: 1
