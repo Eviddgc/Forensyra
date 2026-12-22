@@ -4,9 +4,9 @@ import { readFileSync, existsSync } from 'node:fs';
 const expected = {
   'k-akshay-shibu': 'K Akshay Shibu',
   'rashmika-chakravarthy': 'Rashmika Chakravarthy',
-  'ravindra-cherakapu': 'Ravindra ch',
+  'ravindra-cherakapu': 'Ravindra Cherakapu',
   'dokala-sreeja': 'DOKALA SREEJA',
-  'gauri-bhasme': 'Gauri B.',
+  'gauri-bhasme': 'Gauri Bhasme',
   'tejaswini-mukkamalla': 'Tejaswini Mukkamalla',
   'deepthi-chaitanya-karella': 'Deepthi Chaitanya Karella',
   'perumalla-anusha': 'Perumalla Anusha',
