@@ -60,7 +60,7 @@ export function Announcement({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_2px] shadow-accent/50" />
           </span>
-          <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.2em] text-accent sm:text-[10px] sm:tracking-[0.28em]">
+          <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.2em] text-accent sm:text-[11px] sm:tracking-[0.28em]">
             Notice
             {many && (
               <span className="text-accent/55">
@@ -86,7 +86,7 @@ export function Announcement({
         <Link
           key={`link-${index}`}
           href={active.link}
-          className="group inline-flex shrink-0 animate-[fx-notice-fade_500ms_ease-out] items-center gap-1.5 border-l border-accent/30 pl-3 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-accent transition-colors hover:text-accent-2 sm:gap-2 sm:pl-5 sm:text-[10.5px] sm:tracking-[0.24em]"
+          className="group inline-flex shrink-0 animate-[fx-notice-fade_500ms_ease-out] items-center gap-1.5 border-l border-accent/30 pl-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent transition-colors hover:text-accent-2 sm:gap-2 sm:pl-5 sm:text-[10.5px] sm:tracking-[0.24em]"
         >
           {active.linkLabel}
           <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />

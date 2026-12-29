@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/structured-data";
 
-export const metadata: Metadata = pageMetadata("/playground", "DFIR Terminal Playground: Practise Forensics Online | FORENSYRA", "A free simulated DFIR lab: ten story-driven missions, 40 chained clue stages, 26 badges, a leaderboard and a shareable digital badge card. Real SHA-256 in your browser.");
+export const metadata: Metadata = pageMetadata("/playground", "DFIR Playground: Practise Forensics Online | FORENSYRA", "A free simulated DFIR lab: ten story-driven missions, 40 chained clue stages, 26 badges, a leaderboard and a shareable digital badge card. Real SHA-256 in your browser.");
 
 const STATS = [
   { value: "10", label: "missions" },
@@ -120,7 +120,7 @@ export default function PlaygroundPage() {
               <Reveal key={stat.label} delay={index * 60}>
                 <div className="rounded-2xl border border-border-gold/50 bg-surface/40 px-4 py-4 text-center">
                   <p className="font-display text-3xl font-semibold text-accent-2 sm:text-4xl">{stat.value}</p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{stat.label}</p>
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{stat.label}</p>
                 </div>
               </Reveal>
             ))}

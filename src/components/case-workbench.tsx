@@ -177,7 +177,7 @@ export function CaseWorkbench({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Filter the register…"
-            className="w-full rounded-full border border-border bg-background/50 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/60 transition focus:border-accent/60 focus:outline-none"
+            className="w-full rounded-full border border-border bg-background/50 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/80 transition focus:border-accent/60 focus:outline-none"
           />
         </div>
 
@@ -193,7 +193,7 @@ export function CaseWorkbench({
               <span className="min-w-0 flex-1 text-sm text-foreground">
                 {item}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted/80">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted/80">
                 <Hash className="h-3 w-3" />
                 {STATUS_LABEL}
               </span>
@@ -247,7 +247,7 @@ export function CaseWorkbench({
           <ol className="relative space-y-6 border-l border-border/70 pl-6">
             {plan.map((step, index) => (
               <li key={step.label} className="relative">
-                <span className="absolute -left-[1.9rem] flex h-6 w-6 items-center justify-center rounded-full border border-accent/40 bg-background font-mono text-[10px] text-accent">
+                <span className="absolute -left-[1.9rem] flex h-6 w-6 items-center justify-center rounded-full border border-accent/40 bg-background font-mono text-[11px] text-accent">
                   {index + 1}
                 </span>
                 <p className="font-display text-lg font-semibold text-foreground">
@@ -265,7 +265,7 @@ export function CaseWorkbench({
 
         {deliverables.length > 0 ? (
           <div className="mt-8 rounded-2xl border border-border/70 bg-background/30 p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
               Deliverables
             </p>
             <ul className="mt-3 space-y-2">

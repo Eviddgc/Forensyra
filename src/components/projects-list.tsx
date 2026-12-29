@@ -164,7 +164,7 @@ export function ProjectsList({ projects }: { projects: Entry[] }) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search projects..."
                 aria-label="Search projects"
-                className="w-56 rounded-full border border-border bg-surface/60 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/60 transition focus:border-accent/60 focus:outline-none sm:w-64"
+                className="w-56 rounded-full border border-border bg-surface/60 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/80 transition focus:border-accent/60 focus:outline-none sm:w-64"
               />
             </div>
             <span className="font-mono text-xs text-muted">

@@ -57,7 +57,7 @@ export default async function SearchPage({
                   defaultValue={query}
                   placeholder="Search case files, write-ups, roles, tools…"
                   autoComplete="off"
-                  className="w-full rounded-full border border-border bg-background/75 py-3.5 pl-11 pr-4 text-sm text-foreground shadow-[0_18px_50px_-30px_rgba(0,0,0,0.8)] placeholder:text-muted/60 transition focus:border-accent/60 focus:outline-none"
+                  className="w-full rounded-full border border-border bg-background/75 py-3.5 pl-11 pr-4 text-sm text-foreground shadow-[0_18px_50px_-30px_rgba(0,0,0,0.8)] placeholder:text-muted/80 transition focus:border-accent/60 focus:outline-none"
                 />
               </div>
             </form>
@@ -79,7 +79,7 @@ export default async function SearchPage({
               const inner = (
                 <>
                   <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
                       KIND_STYLE[doc.kind] ?? KIND_STYLE.Page
                     }`}
                   >

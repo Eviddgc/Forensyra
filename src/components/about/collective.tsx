@@ -36,7 +36,7 @@ export function Collective({
             <EvidDgcInitiative name={name} className="mt-6" />
 
             <blockquote className="mt-8 border-t border-accent/20 pt-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted">
+              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-muted">
                 Our motto is simple
               </p>
               <p className="font-display mt-3 text-2xl leading-snug text-foreground sm:text-[1.7rem]">
@@ -59,7 +59,7 @@ export function Collective({
                   className="relative h-[78%] w-auto drop-shadow-[0_0_30px_rgba(40,140,255,0.3)]"
                 />
               </div>
-              <figcaption className="max-w-[16rem] text-center font-mono text-[10px] uppercase leading-relaxed tracking-[0.28em] text-accent">
+              <figcaption className="max-w-[16rem] text-center font-mono text-[11px] uppercase leading-relaxed tracking-[0.28em] text-accent">
                 Digital Evidence / Responsible Investigation
               </figcaption>
             </figure>

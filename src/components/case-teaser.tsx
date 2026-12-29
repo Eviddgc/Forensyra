@@ -61,7 +61,7 @@ export function CaseTeaser() {
             {[92, 78, 64].map((w) => (
               <div key={w} className="h-3 rounded-sm bg-foreground/80" style={{ width: `${w}%`, maxWidth: "46rem" }} />
             ))}
-            <p className="pt-1 font-mono text-[10px] uppercase tracking-[0.3em] text-muted">[ redacted ]</p>
+            <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.3em] text-muted">[ redacted ]</p>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <CaseUnlock />
@@ -113,7 +113,7 @@ export function CaseTeaser() {
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/55 text-center">
                 <Lock className="h-5 w-5 text-accent" />
                 <p className="font-display text-base text-foreground">{title}</p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{note}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{note}</p>
               </div>
             </div>
           </Reveal>

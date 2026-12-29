@@ -178,15 +178,21 @@ function buildRidges() {
   const r = rng(21);
   const cx = 120;
   const cy = 480;
-  const rings: string[] = [];
+  // Rings are split into three groups so the artwork keeps its per-ring
+  // opacity variation while the path data is emitted only once (the glow pass
+  // reuses these groups through <use>).
+  const groups: string[][] = [[], [], []];
   const count = 64;
+  // 40 points per ring is plenty: these are smooth wobbling ellipses, and
+  // every extra point used to add ~2.5 KB of markup to the page.
+  const steps = 40;
   for (let i = 0; i < count; i++) {
     const base = 22 + i * 10.5;
     const ph1 = r() * 6;
     const ph2 = r() * 6;
     const pts: string[] = [];
-    for (let k = 0; k <= 96; k++) {
-      const a = (k / 96) * Math.PI * 2;
+    for (let k = 0; k <= steps; k++) {
+      const a = (k / steps) * Math.PI * 2;
       const wob =
         1 + 0.07 * Math.sin(3 * a + ph1 + i * 0.22) + 0.04 * Math.sin(5 * a + ph2 - i * 0.15);
       const rx = base * 1.18 * wob;
@@ -198,7 +204,7 @@ function buildRidges() {
         `${(cx + ex * Math.cos(rot) - ey * Math.sin(rot)).toFixed(1)},${(cy + ex * Math.sin(rot) + ey * Math.cos(rot)).toFixed(1)}`,
       );
     }
-    rings.push(`M${pts.join("L")}Z`);
+    groups[i % 3].push(`M${pts.join("L")}Z`);
   }
   const hexes = Array.from({ length: 110 }, () => {
     const x = 260 + r() * r() * 900 + r() * 200;
@@ -206,7 +212,7 @@ function buildRidges() {
     const o = 0.1 + r() * 0.55 * (1 - (x - 300) / 900);
     return { x: rd(x), y: rd(y), r: rd(3 + r() * 11), o: rd(o), fill: r() < 0.22, d: rd(r() * -30) };
   });
-  return { rings, hexes };
+  return { groups, hexes };
 }
 const RIDGE = buildRidges();
 
@@ -234,18 +240,30 @@ export function OriginRidge() {
           <filter id="or-glow" x="-10%" y="-10%" width="120%" height="120%">
             <feGaussianBlur stdDeviation="2.5" />
           </filter>
+          {/* Path data lives here once; the glow pass and the crisp pass below
+              both reference it with <use>, so the markup is half the size. */}
+          {RIDGE.groups.map((paths, g) => (
+            <g key={g} id={`or-rings-${g}`} fill="none" stroke={GOLD}>
+              {paths.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
+            </g>
+          ))}
         </defs>
         <g mask="url(#or-mask)" className="bg-ridge-breathe">
-          <g fill="none" stroke={GOLD} strokeWidth="3.4" opacity="0.28" filter="url(#or-glow)" className="bg-dense">
-            {RIDGE.rings.map((d, i) => (
-              <path key={i} d={d} />
+          <g strokeWidth="3.4" opacity="0.28" filter="url(#or-glow)" className="bg-dense">
+            {RIDGE.groups.map((_, g) => (
+              <use key={g} href={`#or-rings-${g}`} />
             ))}
           </g>
-          <g fill="none" stroke={GOLD} strokeWidth="1.1">
-            {RIDGE.rings.map((d, i) => (
-              <path key={i} d={d} opacity={0.4 + (i % 3) * 0.16} />
-            ))}
-          </g>
+          {RIDGE.groups.map((_, g) => (
+            <use
+              key={g}
+              href={`#or-rings-${g}`}
+              strokeWidth="1.1"
+              opacity={0.4 + g * 0.16}
+            />
+          ))}
         </g>
         <g className="bg-hex-drift">
           {RIDGE.hexes.map((h, i) => (
@@ -265,7 +283,6 @@ export function OriginRidge() {
   );
 }
 
-/* ------------------------------------------------------------------ */
 /* 3. The Vault (case board)                                          */
 /* ------------------------------------------------------------------ */
 function buildVault() {

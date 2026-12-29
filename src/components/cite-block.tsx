@@ -39,7 +39,7 @@ export function CiteBlock({
           </span>
           <h2
             id="cite-heading"
-            className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent"
           >
             Cite this work
           </h2>

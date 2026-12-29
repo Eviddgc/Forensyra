@@ -116,7 +116,7 @@ export default function SecurityPage() {
                         className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface/50 px-5 py-4 transition hover:border-accent/50"
                       >
                         <span>
-                          <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                          <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
                             {channel.label}
                           </span>
                           <span className="mt-1 block break-all text-sm font-medium text-foreground transition group-hover:text-accent-2">
@@ -201,7 +201,7 @@ export default function SecurityPage() {
                 </div>
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                   <div className="rounded-2xl border border-success/30 bg-success/[0.06] p-5">
-                    <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-success">
+                    <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-success">
                       In scope
                     </h3>
                     <ul className="mt-3 space-y-2 text-sm text-muted">
@@ -216,13 +216,13 @@ export default function SecurityPage() {
                     </ul>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface/50 p-5">
-                    <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                    <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                       Out of scope
                     </h3>
                     <ul className="mt-3 space-y-2 text-sm text-muted">
                       {SCOPE_OUT.map((item) => (
                         <li key={item} className="flex gap-2">
-                          <span aria-hidden="true" className="text-muted/60">
+                          <span aria-hidden="true" className="text-muted/80">
                             →
                           </span>
                           {item}
@@ -276,7 +276,7 @@ export default function SecurityPage() {
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent-2">
                   <Lock className="h-4 w-4" />
                 </span>
-                <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+                <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
                   Machine-readable
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">

@@ -234,7 +234,7 @@ export function HeroBackdrop({ variant }: { variant: HeroVariant }) {
       <div className="fx-noise absolute inset-0 opacity-[0.025]" />
 
       <div className="absolute right-8 top-8 hidden items-center gap-3 xl:flex">
-        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-accent/70">
+        <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent/70">
           {theme.label}
         </span>
         <span className="h-px w-10 bg-gradient-to-r from-accent/50 to-transparent" />

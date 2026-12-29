@@ -2163,7 +2163,7 @@ export function TerminalPlayground() {
           </span>
           <span className="sm:hidden">forensyra shell</span>
         </span>
-        <span data-tour="badges" className="ml-auto shrink-0 rounded px-1 font-mono text-[10px] whitespace-nowrap text-muted/60">
+        <span data-tour="badges" className="ml-auto shrink-0 rounded px-1 font-mono text-[11px] whitespace-nowrap text-muted/80">
           {badges.length}/{BADGES.length} badges
         </span>
       </div>
@@ -2195,7 +2195,7 @@ export function TerminalPlayground() {
               const typedCh = value[i];
               if (typedCh === undefined) {
                 return (
-                  <span key={`${i}-pending`} className="text-muted/45">
+                  <span key={`${i}-pending`} className="text-muted/75">
                     {ch}
                   </span>
                 );
@@ -2217,14 +2217,14 @@ export function TerminalPlayground() {
       </div>
 
       {typing ? (
-        <div className="flex flex-wrap items-center gap-4 border-t border-border/60 bg-background/40 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted/70">
+        <div className="flex flex-wrap items-center gap-4 border-t border-border/60 bg-background/40 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted/70">
           <span>
             wpm <span className="text-accent">{liveStats?.wpm ?? 0}</span>
           </span>
           <span>
             accuracy <span className="text-accent">{liveStats?.accuracy ?? 100}%</span>
           </span>
-          <span className="ml-auto text-muted/50">esc aborts · enter submits early</span>
+          <span className="ml-auto text-muted/75">esc aborts · enter submits early</span>
         </div>
       ) : null}
 
@@ -2296,7 +2296,7 @@ export function TerminalPlayground() {
                 : "type a command, press Enter (tab completes)"
           }
           aria-describedby="fx-terminal-hint"
-          className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-foreground placeholder:text-muted/50 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-foreground placeholder:text-muted/75 focus:outline-none"
           style={{ caretColor: "#d6b068" }}
         />
       </form>
@@ -2346,7 +2346,7 @@ export function TerminalPlayground() {
       </div>
 
       <div data-tour="chips" className="flex flex-wrap items-center gap-2 border-t border-border/60 bg-background/40 px-4 py-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted/70">
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted/70">
           try
         </span>
         {["help", "ls", "case001", "missions", "tour", "share", "badges", "leaderboard"].map(
@@ -2360,7 +2360,7 @@ export function TerminalPlayground() {
                 void runCommand(chip);
                 inputRef.current?.focus();
               }}
-              className="rounded-full border border-border px-2.5 py-1 font-mono text-[10px] text-muted transition hover:border-accent/60 hover:text-accent-2"
+              className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] text-muted transition hover:border-accent/60 hover:text-accent-2"
             >
               {chip}
             </button>

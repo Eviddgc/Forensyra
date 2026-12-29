@@ -134,8 +134,9 @@ Headings in Markdown bodies get deterministic `id` attributes automatically
 
 ## Environment variables
 
-Everything is optional — the site runs without any of them, it just cannot
-deliver email. Copy the template and fill in what you need:
+Most are optional — the site runs without them, it just cannot deliver email.
+`PLAYGROUND_SECRET` is the exception: the terminal playground needs it to sign
+and verify mission proofs. Copy the template and fill in what you need:
 
 ```bash
 cp .env.example .env.local        # macOS / Linux
@@ -154,6 +155,9 @@ Copy-Item .env.example .env.local # Windows PowerShell
 | `EMAILJS_MENTOR_AUTOREPLY_TEMPLATE_ID` | Optional mentor auto-reply |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (public — ships in the client bundle) |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key (server-only, never commit) |
+| `PLAYGROUND_SECRET` | **Required for `/playground`** — HMAC key for proof tokens. No default; without it the API answers 503 instead of trusting client proofs. Generate with `openssl rand -base64 48` |
+| `UPSTASH_REDIS_REST_URL` | Optional — Upstash Redis for the global leaderboard and resume codes |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional — Upstash Redis token |
 
 Ready-made branded HTML for the team and mentor application emails lives in
 [`docs/email-templates/`](docs/email-templates/README.md) — paste it into the
@@ -161,6 +165,13 @@ EmailJS template editor's code view and copy the IDs into the variables above.
 
 When email is not configured the forms fail **honestly** — they never claim a
 message was sent.
+
+`PLAYGROUND_SECRET` fails **closed**. There is no built-in default key: if the
+variable is missing, `/api/playground` refuses to sign or verify proofs (every
+op except reading the leaderboard answers `503`) rather than falling back to a
+value an attacker could read in this repo. Rotating the key invalidates every
+proof and resume code issued before the change — expected, since the points are
+a game score, not a record.
 
 The apply and mentor forms are guarded by Cloudflare Turnstile
 (Managed mode). Create a free widget in the Cloudflare dashboard with

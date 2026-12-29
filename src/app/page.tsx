@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 import { getEntries } from "@/lib/content";
 
-export const metadata: Metadata = pageMetadata("/", "FORENSYRA | Student DFIR Collective for Digital Forensics India", "FORENSYRA is a student-led DFIR collective in India. Learn digital forensics, practise evidence handling on legal mock cases and build a DFIR portfolio.");
+export const metadata: Metadata = pageMetadata("/", "FORENSYRA | Student Digital Forensics Collective, India", "FORENSYRA is a student-led DFIR collective in India. Learn digital forensics, practise evidence handling on legal mock cases and build a DFIR portfolio.");
 
 export default async function HomePage() {
   const site = getSite();

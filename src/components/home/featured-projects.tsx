@@ -72,7 +72,7 @@ export function FeaturedProjects({
 
               <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-accent-2 backdrop-blur-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-2 backdrop-blur-sm">
                     <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                     {active.status ?? "Active"}
                   </span>

@@ -56,7 +56,7 @@ export function CaseMd({ src, nav }: { src: string; nav: Nav }) {
       blocks.push(
         <div key={k} className="overflow-x-auto rounded-xl border border-border/70">
           <table className="w-full min-w-[680px] border-collapse text-left text-[13px] leading-relaxed">
-            <thead><tr className="bg-white/5">{head.map((h, j) => <th key={j} className="whitespace-nowrap px-3 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">{inline(h, nav, `${k}h${j}`)}</th>)}</tr></thead>
+            <thead><tr className="bg-white/5">{head.map((h, j) => <th key={j} className="whitespace-nowrap px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">{inline(h, nav, `${k}h${j}`)}</th>)}</tr></thead>
             <tbody>{body.map((r, ri) => <tr key={ri} className="border-t border-border/50 align-top">{r.map((c, j) => <td key={j} className="px-3 py-2 text-muted [&_code]:whitespace-nowrap [&_code]:break-normal">{inline(c, nav, `${k}${ri}-${j}`)}</td>)}</tr>)}</tbody>
           </table>
         </div>,

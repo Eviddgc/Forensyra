@@ -44,7 +44,7 @@ export function ArticleToc({
 
   return (
     <nav aria-label="Table of contents" className="text-sm">
-      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
         {title}
       </p>
       <ol className="mt-4 space-y-0.5 border-l border-border/70">

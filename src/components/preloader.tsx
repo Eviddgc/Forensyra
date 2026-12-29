@@ -118,7 +118,7 @@ export function Preloader() {
         <p className="mt-10 font-mono text-lg font-semibold tracking-[0.55em] text-foreground">
           FORENSYRA
         </p>
-        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.4em] text-accent">
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.4em] text-accent">
           Where Digital Truth Takes Form
         </p>
 
@@ -133,7 +133,7 @@ export function Preloader() {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <p className="mt-3 font-mono text-[10px] tracking-[0.35em] text-muted">
+        <p className="mt-3 font-mono text-[11px] tracking-[0.35em] text-muted">
           {String(progress).padStart(3, "0")}% · SECURING SESSION
         </p>
       </div>

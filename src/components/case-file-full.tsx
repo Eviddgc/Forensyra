@@ -74,7 +74,7 @@ export function CaseFileFull() {
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal>
           <div className="h-full rounded-2xl border border-border-gold/40 bg-[#0b1018]/80 p-6 font-mono text-[13px] leading-7 sm:p-8">
-            <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-muted">Case header</p>
+            <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-muted">Case header</p>
             <p><span className="inline-block w-24 text-accent">CASE</span><span className="text-foreground">001 / INSIDER DATA LEAKAGE</span></p>
             <p><span className="inline-block w-24 text-accent">SOURCE</span><span className="text-foreground">NIST CFReDS Data Leakage Case (public training dataset)</span></p>
             <p><span className="inline-block w-24 text-accent">STATUS</span><span className="text-foreground">Active · self-paced · quality first</span></p>
@@ -84,10 +84,10 @@ export function CaseFileFull() {
         <Reveal delay={80}>
           <div className={`${card} h-full p-6 sm:p-8`}>
             <div className="grid grid-cols-2 gap-5 text-sm">
-              <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">Case</p><p className="mt-1 text-foreground">Insider data leakage</p></div>
-              <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">Team</p><p className="mt-1 text-foreground">13 roles, one final report</p></div>
-              <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">Evidence</p><p className="mt-1 text-foreground">Windows 7 PC, 2 USB drives, 1 CD-R (about 6 GB, public)</p></div>
-              <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">Pace</p><p className="mt-1 text-foreground">Self-paced, quality first</p></div>
+              <div><p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">Case</p><p className="mt-1 text-foreground">Insider data leakage</p></div>
+              <div><p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">Team</p><p className="mt-1 text-foreground">13 roles, one final report</p></div>
+              <div><p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">Evidence</p><p className="mt-1 text-foreground">Windows 7 PC, 2 USB drives, 1 CD-R (about 6 GB, public)</p></div>
+              <div><p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">Pace</p><p className="mt-1 text-foreground">Self-paced, quality first</p></div>
             </div>
             <p className="mt-6 border-t border-border/70 pt-4 text-xs text-muted">
               Status: active · self-paced · simulation using public NIST evidence.
@@ -107,7 +107,7 @@ export function CaseFileFull() {
             devices were stopped at the company security checkpoint, and the devices were sent to the digital forensics laboratory.
           </p>
           <div className="mt-6 rounded-2xl border border-border-gold/40 bg-[#0b1018]/60 p-5 sm:p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">The story in five steps</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">The story in five steps</p>
             <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-5">
               {[
                 ["The offer", "A manager accepts money from a rival company's employee to leak sensitive technology."],
@@ -126,7 +126,7 @@ export function CaseFileFull() {
             </ol>
           </div>
           <div className="mt-6 max-w-3xl rounded-2xl border border-accent/40 bg-accent/10 p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent">The task</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">The task</p>
             <p className="font-display mt-2 text-lg leading-snug text-foreground">
               Find any evidence of the data leakage, and any data generated from the suspect&apos;s electronic devices.
             </p>
@@ -193,7 +193,7 @@ export function CaseFileFull() {
         <Reveal>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className={`${card} p-5 sm:p-6`}>
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">How work moves</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">How work moves</p>
               <ol className="mt-4 space-y-0">
                 {[
                   ["Evidence Custodian", "Downloads from NIST, verifies SHA-1, keeps read-only masters, issues working copies and logs every transfer."],
@@ -216,7 +216,7 @@ export function CaseFileFull() {
               </ol>
             </div>
             <div className={`${card} p-5 sm:p-6`}>
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Official questions by role</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">Official questions by role</p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">Questions each role works, from its README tasks. Some are shared. The Lead owns the complete answers.</p>
               <ul className="mt-4 space-y-2.5">
                 {CASE001_ROLES.filter((r) => CASE001_QMAP[r.n]).map((r) => {
@@ -236,12 +236,12 @@ export function CaseFileFull() {
         </Reveal>
         <Reveal>
           <div className={`${card} p-5 sm:p-6`}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">Which role needs which evidence</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">Which role needs which evidence</p>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">A filled dot means the role analyses that item. A ring means a reference list only. Each role&apos;s evidence.md shows just its own items.</p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[560px] border-collapse text-left text-[12px]">
                 <thead>
-                  <tr className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                  <tr className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
                     <th className="py-2 pr-3 font-medium">Role</th>
                     {Object.keys(CASE001_EVITEMS).map((k) => <th key={k} className="px-2 py-2 text-center font-medium">{k === "pc" ? "PC" : k === "seed" ? "Seeds" : k.toUpperCase().replace("RM", "RM#")}</th>)}
                   </tr>
@@ -270,7 +270,7 @@ export function CaseFileFull() {
         </Reveal>
         <Reveal>
           <div className={`${card} p-5 sm:p-6`}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">How findings roll into the final report</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">How findings roll into the final report</p>
             <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4">
               {[
                 ["Each role writes a section", "Summary, a findings table, what was not found, and notes for the timeline. Every claim cites an artefact."],
@@ -301,7 +301,7 @@ export function CaseFileFull() {
         </SectionHead>
         <Reveal>
           <div className="overflow-hidden rounded-2xl border border-border-gold/40 bg-surface/40">
-            <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,2.4fr)_auto] gap-4 border-b border-border/70 bg-background/40 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted lg:grid">
+            <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,2.4fr)_auto] gap-4 border-b border-border/70 bg-background/40 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted lg:grid">
               <span>File</span><span>Size</span><span>SHA-1</span><span>Download</span>
             </div>
             <ul className="divide-y divide-border/60">

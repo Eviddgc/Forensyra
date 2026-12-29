@@ -44,7 +44,7 @@ export function RoleCard({
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
             {role.phase !== undefined ? (
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
                 {phaseLabel(role.phase)}
               </span>
             ) : null}
@@ -193,13 +193,13 @@ function ExpandCard({
           <div className="overflow-hidden">
             <div className="mt-4 space-y-4 border-t border-accent/20 pt-4 text-sm">
               {role.phase !== undefined ? (
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
                   {phaseLabel(role.phase)}
                 </p>
               ) : null}
               {role.work ? (
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
                     The work
                   </p>
                   <p className="mt-1.5 leading-relaxed text-muted">{role.work}</p>
@@ -208,7 +208,7 @@ function ExpandCard({
 
               {role.responsibilities && role.responsibilities.length > 0 ? (
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
                     Responsibilities
                   </p>
                   <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted marker:text-accent">
@@ -221,14 +221,14 @@ function ExpandCard({
 
               {role.skills && role.skills.length > 0 ? (
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
                     Skills & tools
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {role.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center rounded-full border border-[#d4af5f]/40 bg-accent/[0.08] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-accent-2"
+                        className="inline-flex items-center rounded-full border border-[#d4af5f]/40 bg-accent/[0.08] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-accent-2"
                       >
                         {skill}
                       </span>

@@ -179,7 +179,7 @@ export function EthicsContent() {
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent-2">
                       <card.Icon className="h-5 w-5" />
                     </span>
-                    <span className="font-mono text-xs text-muted/60">
+                    <span className="font-mono text-xs text-muted/80">
                       {card.number}
                     </span>
                   </div>

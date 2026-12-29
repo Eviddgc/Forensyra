@@ -135,10 +135,10 @@ function WriteupCard({ entry }: { entry: WriteupCardData }) {
         <CardVisual variant={visualForSlug(entry.slug)} />
         <div className="absolute inset-0 bg-gradient-to-t from-[#151922] via-transparent to-transparent" />
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
-          <span className="inline-flex items-center rounded-full border border-[#d4af5f]/30 bg-[#10141c]/80 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted backdrop-blur-sm">
+          <span className="inline-flex items-center rounded-full border border-[#d4af5f]/30 bg-[#10141c]/80 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted backdrop-blur-sm">
             Write-up
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#d4af5f]/30 bg-[#10141c]/80 px-2.5 py-0.5 font-mono text-[10px] text-muted backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#d4af5f]/30 bg-[#10141c]/80 px-2.5 py-0.5 font-mono text-[11px] text-muted backdrop-blur-sm">
             <Clock className="h-2.5 w-2.5" />
             {entry.minutes} min
           </span>
@@ -173,7 +173,7 @@ function WriteupCard({ entry }: { entry: WriteupCardData }) {
             {entry.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full border border-[#d4af5f]/25 bg-[#10141c]/50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted"
+                className="inline-flex items-center rounded-full border border-[#d4af5f]/25 bg-[#10141c]/50 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted"
               >
                 {tag}
               </span>
@@ -269,7 +269,7 @@ export function WriteupsExplorer({ items }: { items: WriteupCardData[] }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search write-ups by title, topic or author…"
-              className="w-full rounded-full border border-border bg-background/50 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/60 transition focus:border-accent/60 focus:outline-none"
+              className="w-full rounded-full border border-border bg-background/50 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/80 transition focus:border-accent/60 focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -294,7 +294,7 @@ export function WriteupsExplorer({ items }: { items: WriteupCardData[] }) {
 
         {tags.length > 0 ? (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
               Topics
             </span>
             {tags.map((tag) => {
@@ -306,7 +306,7 @@ export function WriteupsExplorer({ items }: { items: WriteupCardData[] }) {
                   onClick={() => toggleTag(tag)}
                   aria-pressed={active}
                   className={cn(
-                    "inline-flex items-center rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition",
+                    "inline-flex items-center rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition",
                     active
                       ? "border-accent bg-accent/15 text-accent-2"
                       : "border-[#d4af5f]/25 bg-[#10141c]/50 text-muted hover:border-accent/50 hover:text-foreground",

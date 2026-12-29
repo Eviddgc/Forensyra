@@ -11,7 +11,7 @@ import { CaseMd } from "@/components/case-md";
 
 type Sel = { k: "root" } | { k: "assets" } | { k: "rootreadme" } | { k: "role"; n: string } | { k: "file"; n: string; f: string };
 
-const mono = "font-mono text-[10px] uppercase tracking-[0.24em] text-accent";
+const mono = "font-mono text-[11px] uppercase tracking-[0.24em] text-accent";
 
 function fileInfo(f: string, r: Case001Role): { purpose: string; contains: string[]; locked?: boolean } {
   switch (f) {
@@ -98,16 +98,16 @@ function EvidenceView({ r }: { r: Case001Role }) {
                   <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{CASE001_EVITEMS[n.item].detail}</p>
                 </div>
               </div>
-              <p className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-[13px] leading-relaxed text-foreground/90"><span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">For your role </span><br className="sm:hidden" />{n.why}</p>
+              <p className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-[13px] leading-relaxed text-foreground/90"><span className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">For your role </span><br className="sm:hidden" />{n.why}</p>
             </div>
             <div className="space-y-4 p-4 sm:p-5">
               {opts.length > 1 ? <p className="text-[12px] text-muted">Pick one option. Each holds the same data.</p> : null}
               {opts.map((o, oi) => (
                 <div key={o}>
-                  {opts.length > 1 ? <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent">Option {String.fromCharCode(65 + oi)} · {o}</p> : null}
+                  {opts.length > 1 ? <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Option {String.fromCharCode(65 + oi)} · {o}</p> : null}
                   <div className="overflow-x-auto rounded-xl border border-border/70">
                     <table className="w-full min-w-[620px] border-collapse text-left text-[13px] leading-relaxed">
-                      <thead><tr className="bg-white/5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent"><th className="px-3 py-2 font-medium">File</th><th className="px-3 py-2 font-medium">Size</th><th className="px-3 py-2 font-medium">SHA-1</th>{dl ? <th className="px-3 py-2 font-medium">Download</th> : null}</tr></thead>
+                      <thead><tr className="bg-white/5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent"><th className="px-3 py-2 font-medium">File</th><th className="px-3 py-2 font-medium">Size</th><th className="px-3 py-2 font-medium">SHA-1</th>{dl ? <th className="px-3 py-2 font-medium">Download</th> : null}</tr></thead>
                       <tbody>
                         {groups[o].map((f) => (
                           <tr key={f.url} className="border-t border-border/50 align-top">
@@ -129,7 +129,7 @@ function EvidenceView({ r }: { r: Case001Role }) {
 
       {notNeeded.length ? (
         <div className="rounded-xl border border-border/60 p-4 text-[13px] leading-relaxed text-muted">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">Not needed for this role</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Not needed for this role</p>
           <p className="mt-2">{notNeeded.map((k) => CASE001_EVITEMS[k].label).join(", ")}. Ask the Evidence Custodian if your work later needs them.</p>
         </div>
       ) : null}
@@ -159,7 +159,7 @@ function StageStrip({ raw }: { raw?: string }) {
       <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {rows.map(([st, what], i) => (
           <li key={st} className="relative rounded-xl border border-border/60 bg-[#0b1018]/60 p-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">{st}</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">{st}</p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{what}</p>
             {i < rows.length - 1 ? <span className="absolute -bottom-2 left-1/2 z-10 -translate-x-1/2 text-accent sm:-right-2.5 sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0"><ChevronRight className="h-4 w-4 rotate-90 sm:rotate-0" /></span> : null}
           </li>
@@ -183,7 +183,7 @@ function ReadmeJump({ raw }: { raw: string }) {
   };
   return (
     <div className="flex flex-wrap gap-2">
-      <span className="self-center font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Jump to</span>
+      <span className="self-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Jump to</span>
       {secs.map((t) => (
         <button key={t} type="button" onClick={() => document.getElementById(slug(t))?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rounded-full border border-border px-3 py-1 text-[12px] text-muted hover:border-accent/60 hover:text-accent-2">{short(t)}</button>
       ))}
@@ -208,7 +208,7 @@ function LeadMap({ nav }: { nav: (n: string) => void }) {
                 {t}
                 <span className="mt-2 flex flex-wrap gap-1.5">
                   {owners.map((n) => (
-                    <button key={n} type="button" onClick={() => nav(n)} className="rounded-full border border-accent/30 px-2.5 py-0.5 font-mono text-[10px] text-accent hover:text-accent-2">
+                    <button key={n} type="button" onClick={() => nav(n)} className="rounded-full border border-accent/30 px-2.5 py-0.5 font-mono text-[11px] text-accent hover:text-accent-2">
                       {n} {CASE001_ROLES.find((x) => x.n === n)!.name.split(" ")[0]}
                     </button>
                   ))}
@@ -242,7 +242,7 @@ function Questions({ r, nav }: { r: Case001Role; nav: (n: string) => void }) {
                 {o.length ? (
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     {o.map((n) => (
-                      <button key={n} type="button" onClick={() => nav(n)} className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] text-muted hover:border-accent/60 hover:text-accent-2">
+                      <button key={n} type="button" onClick={() => nav(n)} className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted hover:border-accent/60 hover:text-accent-2">
                         also {n} {nameOf(n).name.split(" ")[0]}
                       </button>
                     ))}
@@ -375,7 +375,7 @@ export function CaseExplorer() {
                     ["Files", String(filesOf(role).length)],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-xl border border-border/60 bg-[#0b1018]/60 p-3">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{k}</p>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{k}</p>
                       <p className="mt-1 text-sm leading-snug text-foreground">{v}</p>
                     </div>
                   ))}

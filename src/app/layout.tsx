@@ -10,7 +10,6 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { JsonLd } from "@/components/json-ld";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 import { CommandPalette } from "@/components/command-palette";
-import { getSearchIndex } from "@/lib/search";
 import { getSite } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -85,8 +84,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { docs } = await getSearchIndex();
-
   return (
     <html
       lang="en"
@@ -120,7 +117,7 @@ export default async function RootLayout({
 
         <Preloader />
         <ScrollProgress />
-        <CommandPalette docs={docs} />
+        <CommandPalette />
 
         <SiteBackground />
 

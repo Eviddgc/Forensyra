@@ -65,14 +65,14 @@ function MemberCard({ member }: { member: Entry }) {
           <div className="pointer-events-none absolute inset-3 rounded-[1.15rem] border border-accent/35" />
 
           {member.phase !== undefined ? (
-            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-background/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-2 backdrop-blur-sm">
+            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-background/80 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-accent-2 backdrop-blur-sm">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
               {phaseLabel(member.phase)}
             </span>
           ) : null}
 
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
               {member.role ?? "Member"}
             </p>
             <h3 className="font-display mt-1.5 break-words text-2xl font-semibold leading-tight text-foreground sm:text-[1.7rem]">

@@ -153,7 +153,7 @@ export default async function ProjectPage({
         <div className="min-w-0">
           {toc.length > 1 ? (
             <details className="mb-8 rounded-2xl border border-border bg-surface/40 px-5 py-4 lg:hidden">
-              <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
+              <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
                 On this page
               </summary>
               <div className="mt-3">

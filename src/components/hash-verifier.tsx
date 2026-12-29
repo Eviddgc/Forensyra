@@ -222,7 +222,7 @@ export function HashVerifier() {
                   className="rounded-xl border border-border/70 bg-background/40 p-3"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
                       {ALGO_LABEL[algo]}
                     </dt>
                     <button
@@ -257,7 +257,7 @@ export function HashVerifier() {
       <div>
         <label
           htmlFor="fx-hash-expected"
-          className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted"
+          className="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
         >
           Compare with a reference hash
         </label>
@@ -267,7 +267,7 @@ export function HashVerifier() {
           onChange={(event) => setExpected(event.target.value)}
           spellCheck={false}
           placeholder="Paste the published hash from the evidence source…"
-          className="mt-2 w-full rounded-xl border border-border bg-surface/50 px-4 py-2.5 font-mono text-[12px] text-foreground placeholder:text-muted/60 transition focus:border-accent/60 focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-border bg-surface/50 px-4 py-2.5 font-mono text-[12px] text-foreground placeholder:text-muted/80 transition focus:border-accent/60 focus:outline-none"
         />
         <p className="mt-2 text-xs text-muted">
           {expectedAlgo

@@ -368,10 +368,10 @@ export function RoleMatcher({ roles }: { roles: MatcherRole[] }) {
         </span>
         <div className="flex-1">
           <div className="flex items-baseline justify-between">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
               Question {step + 1} of {QUESTIONS.length}
             </p>
-            <p className="font-mono text-[10px] text-muted">{progress}%</p>
+            <p className="font-mono text-[11px] text-muted">{progress}%</p>
           </div>
           <div
             aria-hidden="true"

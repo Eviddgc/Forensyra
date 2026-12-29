@@ -145,24 +145,24 @@ export function Tour({ onClose }: { onClose: () => void }) {
             }}
           />
         ) : null}
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
           tour {shown}/{total}
         </p>
         <p className="mt-1 font-serif text-lg text-foreground">{step.title}</p>
         <p className="mt-1 font-mono text-[11.5px] leading-relaxed text-muted">{step.body}</p>
         <div className="mt-3 flex items-center gap-2">
-          <button type="button" onClick={onClose} className="rounded-full border border-border px-3 py-1.5 font-mono text-[10px] text-muted hover:text-foreground">
+          <button type="button" onClick={onClose} className="rounded-full border border-border px-3 py-1.5 font-mono text-[11px] text-muted hover:text-foreground">
             skip
           </button>
           {i > 0 ? (
-            <button type="button" onClick={() => move(-1)} className="rounded-full border border-border px-3 py-1.5 font-mono text-[10px] text-muted hover:text-foreground">
+            <button type="button" onClick={() => move(-1)} className="rounded-full border border-border px-3 py-1.5 font-mono text-[11px] text-muted hover:text-foreground">
               back
             </button>
           ) : null}
           <button
             type="button"
             onClick={() => (last ? onClose() : move(1))}
-            className="ml-auto rounded-full border border-accent/70 bg-accent/10 px-4 py-1.5 font-mono text-[10px] text-accent-2 hover:bg-accent/20"
+            className="ml-auto rounded-full border border-accent/70 bg-accent/10 px-4 py-1.5 font-mono text-[11px] text-accent-2 hover:bg-accent/20"
           >
             {last ? "start investigating" : "next"}
           </button>

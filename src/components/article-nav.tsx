@@ -24,7 +24,7 @@ export function ArticleNav({
           href={`${basePath}/${prev.slug}`}
           className="group flex flex-col rounded-2xl border border-border bg-surface/40 p-5 transition hover:border-accent/50"
         >
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
             <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-1" />
             Previous
           </span>
@@ -41,7 +41,7 @@ export function ArticleNav({
           href={`${basePath}/${next.slug}`}
           className="group flex flex-col rounded-2xl border border-border bg-surface/40 p-5 text-right transition hover:border-accent/50 sm:items-end"
         >
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
             Next
             <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
           </span>

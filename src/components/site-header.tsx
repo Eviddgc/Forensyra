@@ -120,7 +120,7 @@ function MobileDropdown({
             className={cn(
               "block px-3 py-2 rounded-xl text-sm transition",
               item.disabled
-                ? "text-muted/60 cursor-not-allowed"
+                ? "text-muted/80 cursor-not-allowed"
                 : "text-muted hover:bg-accent/10 hover:text-accent-2",
             )}
           >
@@ -145,6 +145,7 @@ export function SiteHeader({
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const dropdownRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const triggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -164,6 +165,51 @@ export function SiteHeader({
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
+
+  // Menu keyboard model: Arrow keys move between items, Home/End jump to the
+  // ends, Escape closes and returns focus to the trigger, Tab closes and moves
+  // on. The items are links, so Enter follows them natively.
+  const menuItems = (container: HTMLElement | null) =>
+    container
+      ? Array.from(container.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+      : [];
+
+  const onTriggerKeydown = (key: string, event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setActiveDropdown(key);
+      window.requestAnimationFrame(() => {
+        menuItems(document.getElementById(`${key}-dropdown`))[0]?.focus();
+      });
+    } else if (event.key === "Escape") {
+      setActiveDropdown(null);
+    }
+  };
+
+  const onMenuKeydown = (key: string, event: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = menuItems(event.currentTarget);
+    if (items.length === 0) return;
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(index + 1) % items.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(index - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setActiveDropdown(null);
+      triggerRefs.current.get(key)?.focus();
+    } else if (event.key === "Tab") {
+      setActiveDropdown(null);
+    }
+  };
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -189,7 +235,7 @@ export function SiteHeader({
               <span className="font-display block text-[17px] font-semibold uppercase tracking-[0.16em] text-foreground">
                 {name}
               </span>
-              <span className="mt-1 hidden text-[9.5px] uppercase tracking-[0.28em] text-muted sm:block">
+              <span className="mt-1 hidden text-[11px] uppercase tracking-[0.28em] text-muted sm:block">
                 {descriptor}
               </span>
             </span>
@@ -233,9 +279,14 @@ export function SiteHeader({
                 <div key={dropdownKey} className="relative">
                   <button
                     type="button"
+                    ref={(node) => {
+                      if (node) triggerRefs.current.set(dropdownKey, node);
+                      else triggerRefs.current.delete(dropdownKey);
+                    }}
                     aria-haspopup="true"
                     aria-expanded={activeDropdown === dropdownKey}
                     aria-controls={`${dropdownKey}-dropdown`}
+                    onKeyDown={(event) => onTriggerKeydown(dropdownKey, event)}
                     onClick={() => setActiveDropdown((prev) => (prev === dropdownKey ? null : dropdownKey))}
                     className={cn(
                       "relative px-3 py-2 text-sm font-medium transition flex items-center gap-1.5",
@@ -264,6 +315,7 @@ export function SiteHeader({
                     <div
                       id={`${dropdownKey}-dropdown`}
                       role="menu"
+                      onKeyDown={(event) => onMenuKeydown(dropdownKey, event)}
                       className="absolute left-0 top-full mt-2 min-w-[220px] fx-glass-strong rounded-2xl p-2 animate-fade-in"
                     >
                       {navItem.items!.map((item) => (
@@ -276,7 +328,7 @@ export function SiteHeader({
                           className={cn(
                             "flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm transition",
                             item.disabled
-                              ? "text-muted/60 cursor-not-allowed"
+                              ? "text-muted/80 cursor-not-allowed"
                               : "text-muted hover:bg-accent/10 hover:text-accent-2",
                           )}
                         >
@@ -305,7 +357,7 @@ export function SiteHeader({
             {/* Full label and shortcut hint wait for xl: at exactly 1024px the
                 desktop nav plus this button overflowed the header. */}
             <span className="hidden text-xs font-medium xl:inline">Search</span>
-            <kbd className="hidden rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted/80 xl:inline">
+            <kbd className="hidden rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted/80 xl:inline">
               ⌘K
             </kbd>
           </button>

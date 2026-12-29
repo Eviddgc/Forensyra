@@ -133,7 +133,7 @@ export default async function WriteupPage({
           <div className="min-w-0">
             {toc.length > 1 ? (
               <details className="mb-8 rounded-2xl border border-border bg-surface/40 px-5 py-4 lg:hidden">
-                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
+                <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
                   On this page
                 </summary>
                 <div className="mt-3">
@@ -177,7 +177,7 @@ export default async function WriteupPage({
             <div className="sticky top-24">
               <ArticleToc items={toc} />
               <div className="mt-8 rounded-2xl border border-border bg-surface/40 p-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                   Reading time
                 </p>
                 <p className="mt-1.5 font-display text-2xl font-semibold text-foreground">

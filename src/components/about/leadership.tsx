@@ -68,7 +68,7 @@ export function Leadership({
                   <p className="font-display text-2xl font-semibold leading-tight">
                     {founder.name}
                   </p>
-                  <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+                  <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
                     {founder.role}
                   </p>
                 </div>
@@ -93,7 +93,7 @@ export function Leadership({
             <dl className="mt-4 space-y-5 rounded-3xl border border-border-gold bg-surface p-7 text-foreground">
               {glance.map((item) => (
                 <div key={item.label}>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted">
                     {item.label}
                   </dt>
                   <dd
@@ -110,7 +110,7 @@ export function Leadership({
             </dl>
 
             <div className="mt-5 rounded-3xl border border-light-border bg-light-card p-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-light-muted">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-light-muted">
                 What we explore
               </p>
               <ul className="mt-4 flex flex-wrap gap-2">

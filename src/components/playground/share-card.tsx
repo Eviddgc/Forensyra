@@ -417,7 +417,7 @@ export function ShareModal({ data, onClose }: { data: CardData; onClose: () => v
             close
           </button>
         </div>
-        {note ? <p className="mt-2 font-mono text-[10px] text-success">{note}</p> : null}
+        {note ? <p className="mt-2 font-mono text-[11px] text-success">{note}</p> : null}
       </div>
     </div>,
     document.body,

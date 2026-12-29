@@ -21,16 +21,21 @@ const KIND_STYLE: Record<string, string> = {
  * ⌘K / Ctrl-K command palette. Searches case files, write-ups, roles, learn
  * resources and pages — entirely client-side from the index passed in.
  */
-export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
+export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Fetched on first open instead of being serialized into every page.
+  const [docs, setDocs] = useState<SearchDoc[] | null>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Where focus came from, so closing the palette puts it back.
+  const restoreRef = useRef<HTMLElement | null>(null);
 
   const results = useMemo(
-    () => searchDocs(docs, query, 12),
+    () => searchDocs(docs ?? [], query, 12),
     [docs, query],
   );
 
@@ -38,6 +43,11 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
     setOpen(false);
     setQuery("");
     setActive(0);
+    const target = restoreRef.current;
+    restoreRef.current = null;
+    if (target && document.contains(target)) {
+      window.setTimeout(() => target.focus(), 0);
+    }
   }, []);
 
   const go = useCallback(
@@ -74,9 +84,28 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
     };
   }, []);
 
+  // Load the index the first time the palette opens.
+  useEffect(() => {
+    if (!open || docs) return;
+    let cancelled = false;
+    fetch("/api/search-index")
+      .then((response) => (response.ok ? response.json() : { docs: [] }))
+      .then((data: { docs?: SearchDoc[] }) => {
+        if (!cancelled) setDocs(data.docs ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setDocs([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, docs]);
+
   // Focus the input and lock the page when open.
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement;
+    if (opener instanceof HTMLElement) restoreRef.current = opener;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const id = window.setTimeout(() => inputRef.current?.focus(), 20);
@@ -99,13 +128,42 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
     }
   };
 
+  // Keep Tab inside the dialog (it is aria-modal, so nothing behind it is
+  // reachable) and cycle back to the first control from the last one.
+  const onDialogKeydown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Tab") return;
+    const root = dialogRef.current;
+    if (!root) return;
+    const focusables = Array.from(
+      root.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const current = document.activeElement;
+    if (!event.shiftKey && current === last) {
+      event.preventDefault();
+      first.focus();
+    } else if (event.shiftKey && current === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (current instanceof Node && !root.contains(current)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   if (!open) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Search FORENSYRA"
+      onKeyDown={onDialogKeydown}
       className="fixed inset-0 z-[200] flex items-start justify-center px-4 pt-[12vh]"
     >
       <button
@@ -133,7 +191,7 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
               results[active] ? `fx-palette-${active}` : undefined
             }
             placeholder="Search case files, write-ups, roles, tools…"
-            className="h-14 w-full bg-transparent text-[15px] text-foreground placeholder:text-muted/60 focus:outline-none"
+            className="h-14 w-full bg-transparent text-[15px] text-foreground placeholder:text-muted/80 focus:outline-none"
           />
           <button
             type="button"
@@ -151,7 +209,11 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
           role="listbox"
           className="max-h-[min(60vh,26rem)] overflow-y-auto p-2"
         >
-          {results.length === 0 ? (
+          {docs === null ? (
+            <li className="px-4 py-10 text-center text-sm text-muted">
+              Loading search…
+            </li>
+          ) : results.length === 0 ? (
             <li className="px-4 py-10 text-center text-sm text-muted">
               No matches for “{query}”.
             </li>
@@ -176,7 +238,7 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
                   >
                     <span
                       className={cn(
-                        "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em]",
+                        "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em]",
                         KIND_STYLE[doc.kind] ?? KIND_STYLE.Page,
                       )}
                     >
@@ -195,7 +257,7 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
                     {index === active ? (
                       <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-accent" />
                     ) : external ? (
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted/50 transition group-hover:text-accent-2" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted/75 transition group-hover:text-accent-2" />
                     ) : null}
                   </button>
                 </li>
@@ -204,7 +266,7 @@ export function CommandPalette({ docs }: { docs: SearchDoc[] }) {
           )}
         </ul>
 
-        <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+        <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
           <span className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Open</span>

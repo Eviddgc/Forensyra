@@ -64,7 +64,7 @@ function domainOf(href?: string): string | null {
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+    <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
       {children}
     </p>
   );
@@ -72,7 +72,7 @@ function Eyebrow({ children }: { children: ReactNode }) {
 
 function Tag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-[#d4af5f]/30 bg-[#10141c]/60 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+    <span className="inline-flex items-center rounded-full border border-[#d4af5f]/30 bg-[#10141c]/60 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
       {children}
     </span>
   );
@@ -81,7 +81,7 @@ function Tag({ children }: { children: ReactNode }) {
 function ReadingTime({ node }: { node: TreeNode }) {
   if (!node.guide) return null;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d4af5f]/25 bg-[#10141c]/50 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d4af5f]/25 bg-[#10141c]/50 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
       <Clock3 className="h-3.5 w-3.5 text-accent" />
       {readingMinutes(node)} min read
     </span>
@@ -160,7 +160,7 @@ function TreeItem({
         </span>
         <span className="min-w-0 flex-1 truncate">{node.label}</span>
         {count > 0 ? (
-          <span className="shrink-0 font-mono text-[9px] text-muted/60">
+          <span className="shrink-0 font-mono text-[11px] text-muted/80">
             {count}
           </span>
         ) : null}
@@ -219,7 +219,7 @@ function GroupView({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d4af5f]/20 pt-5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
           {guides.length} on-site {guides.length === 1 ? "guide" : "guides"}
         </p>
         <p className="text-xs text-muted">
@@ -244,7 +244,7 @@ function GroupView({
                   <span className="text-sm font-medium text-foreground group-hover:text-accent-2">
                     {child.label}
                   </span>
-                  <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted/50 transition-transform group-hover:translate-x-0.5 group-hover:text-accent-2" />
+                  <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted/75 transition-transform group-hover:translate-x-0.5 group-hover:text-accent-2" />
                 </span>
                 {child.description ? (
                   <span className="mt-1 block text-xs leading-relaxed text-muted">
@@ -255,7 +255,7 @@ function GroupView({
                   {child.tags?.slice(0, 3).map((tag) => (
                     <Tag key={tag}>{tag}</Tag>
                   ))}
-                  <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted/70">
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted/70">
                     <Clock3 className="h-3 w-3" />
                     {readingMinutes(child)} min
                   </span>
@@ -286,7 +286,7 @@ function GroupView({
                       </span>
                     ) : null}
                   </span>
-                  <ArrowRight className="ml-auto h-3.5 w-3.5 shrink-0 text-muted/50" />
+                  <ArrowRight className="ml-auto h-3.5 w-3.5 shrink-0 text-muted/75" />
                 </>
               );
               const className =
@@ -349,7 +349,7 @@ function GuideView({
           type="button"
           onClick={() => parent && onSelect(parent)}
           disabled={!parent}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af5f]/25 bg-[#10141c]/50 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted transition hover:border-accent/45 hover:text-accent-2 disabled:cursor-default disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af5f]/25 bg-[#10141c]/50 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition hover:border-accent/45 hover:text-accent-2 disabled:cursor-default disabled:opacity-60"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           {node.groupLabel ?? "Learn library"}
@@ -440,7 +440,7 @@ function GuideView({
                   <ol className="mt-3 space-y-3">
                     {workflow.map((step, index) => (
                       <li key={step} className="flex gap-3">
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-accent/10 font-mono text-[10px] text-accent-2">
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-accent/10 font-mono text-[11px] text-accent-2">
                           {index + 1}
                         </span>
                         <span className="text-sm leading-relaxed text-muted">
@@ -505,7 +505,7 @@ function GuideView({
             >
               Official source
               {domain ? (
-                <span className="font-mono text-[10px] font-normal text-ink/70">
+                <span className="font-mono text-[11px] font-normal text-ink/70">
                   {domain}
                 </span>
               ) : null}
@@ -635,7 +635,7 @@ export function LearnExplorer({ nodes }: { nodes: TreeNode[] }) {
       <div className="grid gap-4 lg:grid-cols-[380px_1fr] lg:gap-8">
         <aside className="min-w-0 max-h-[46vh] overflow-auto rounded-2xl border border-[#d4af5f]/20 bg-[#10141c]/40 p-3 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-auto">
           <div className="px-2 pb-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
               Learn library
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted">

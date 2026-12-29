@@ -38,7 +38,7 @@ export function CaseSealed({ number }: { number: string }) {
             {[88, 70, 52].map((w) => (
               <div key={w} className="h-3 rounded-sm bg-foreground/80" style={{ width: `${w}%`, maxWidth: "40rem" }} />
             ))}
-            <p className="pt-1 font-mono text-[10px] uppercase tracking-[0.3em] text-muted">[ redacted ]</p>
+            <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.3em] text-muted">[ redacted ]</p>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/projects/case-file-001" className={btnSecondary}>

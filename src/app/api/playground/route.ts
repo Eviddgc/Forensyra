@@ -11,8 +11,9 @@ import { EVIDENCE, HASHES, HINTS } from "@/lib/playground-data";
  * Stateless: a correct answer returns a proof token (HMAC of mission and stage).
  * Later evidence files and the final case demand the earlier proofs.
  *
- * Environment (all optional):
- *   PLAYGROUND_SECRET            HMAC key for proof tokens
+ * Environment:
+ *   PLAYGROUND_SECRET            HMAC key for proof tokens (required; no
+ *                                default — the route fails closed without it)
  *   UPSTASH_REDIS_REST_URL/TOKEN free Redis for leaderboard and resume saves
  *
  * Resume saves: a short code points to server-held progress (proofs, hints,
@@ -24,7 +25,14 @@ import { EVIDENCE, HASHES, HINTS } from "@/lib/playground-data";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SECRET = process.env.PLAYGROUND_SECRET ?? "forensyra-playground-v1-default-secret";
+/**
+ * HMAC key for the proof tokens. Deliberately has NO fallback: a public default
+ * key would let anyone forge mission proofs, unseal the evidence and post fake
+ * leaderboard scores. When the key is missing the route fails closed (503) for
+ * every op that signs or verifies, rather than trusting anything a client sends.
+ */
+const SECRET = (process.env.PLAYGROUND_SECRET ?? "").trim();
+const SECRET_READY = SECRET.length >= 16;
 const LEVEL_OF: Record<string, number> = { m1: 1, m2: 1, m3: 2, m4: 2, m5: 3, m6: 3, m7: 4, m8: 4, m9: 5, m10: 5 };
 const LEVEL_POINTS = [50, 100, 150, 200, 300];
 const SAVE_TTL = 60 * 60 * 24 * 90;
@@ -52,9 +60,11 @@ function sha(s: string): string {
   return crypto.createHash("sha256").update(s).digest("hex");
 }
 function proofFor(mission: string, stage: number): string {
+  if (!SECRET_READY) throw new Error("PLAYGROUND_SECRET is not configured");
   return crypto.createHmac("sha256", SECRET).update(`${mission}:${stage}`).digest("base64url").slice(0, 22);
 }
 function validProof(mission: string, stage: number, token: unknown): boolean {
+  if (!SECRET_READY) return false;
   if (typeof token !== "string" || token.length !== 22) return false;
   const expected = proofFor(mission, stage);
   return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(token));
@@ -175,6 +185,13 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "bad request" }, 400);
   }
   const op = String(body.op ?? "");
+
+  // Fail closed: no server-held signing key means no proof can be trusted.
+  // Reading the leaderboard is the only op that needs no key.
+  if (!SECRET_READY && op !== "board") {
+    return json({ ok: false, error: "playground is not configured" }, 503);
+  }
+
   const proofs = (body.proofs && typeof body.proofs === "object" ? body.proofs : {}) as Proofs;
 
   if (op === "evidence") {

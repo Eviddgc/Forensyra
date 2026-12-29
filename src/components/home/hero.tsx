@@ -108,11 +108,11 @@ export function Hero({ name }: { name: string }) {
                 aria-label={`${name} is a community initiative of EVID DGC. Opens the EVID DGC LinkedIn page in a new tab.`}
                 className="evid-lockup-dim min-w-0"
               >
-                <span className="fx-eyebrow block whitespace-nowrap !text-[9.5px] !tracking-[0.16em] text-accent/90 sm:!text-[11px] sm:!tracking-[0.22em]">A community initiative of</span>
+                <span className="fx-eyebrow block whitespace-nowrap !text-[11px] !tracking-[0.16em] text-accent/90 sm:!text-[11px] sm:!tracking-[0.22em]">A community initiative of</span>
                 <span className="font-display mt-1.5 block whitespace-nowrap text-[1.7rem] font-semibold leading-none tracking-[0.14em] text-accent sm:text-[2.2rem]">
                   EVID DGC
                 </span>
-                <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted transition group-hover:text-accent-2">
+                <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition group-hover:text-accent-2">
                   Follow on LinkedIn <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </a>
@@ -123,7 +123,7 @@ export function Hero({ name }: { name: string }) {
         <Reveal delay={80} className="lg:justify-self-end">
           <div className="fx-glass relative mx-auto aspect-[1/1.08] w-full max-w-[26rem] rounded-[28px] p-4 lg:max-w-[28rem]">
             <div className="absolute inset-3 rounded-[22px] border border-accent/15" aria-hidden="true" />
-            <p className="absolute left-7 top-6 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.26em] text-accent">
+            <p className="absolute left-7 top-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.26em] text-accent">
               <span className="h-1 w-1 rounded-full bg-accent" />
               Digital Evidence &amp; DFIR Collective
             </p>
@@ -147,7 +147,7 @@ export function Hero({ name }: { name: string }) {
                 className="relative h-[68%] w-auto drop-shadow-[0_0_38px_rgba(40,140,255,0.35)]"
               />
             </div>
-            <p className="absolute inset-x-0 bottom-4 flex justify-center gap-6 font-mono text-[10px] tracking-[0.18em] text-accent/80">
+            <p className="absolute inset-x-0 bottom-4 flex justify-center gap-6 font-mono text-[11px] tracking-[0.18em] text-accent/80">
               <span>#disk</span>
               <span>#usb</span>
               <span>#cd</span>
@@ -170,7 +170,7 @@ export function Hero({ name }: { name: string }) {
                 <dt className="font-display text-4xl font-medium text-accent-2 sm:text-[2.6rem]">
                   <Counter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
                 </dt>
-                <dd className="max-w-[6rem] font-mono text-[10px] uppercase leading-snug tracking-[0.2em] text-muted">
+                <dd className="max-w-[6rem] font-mono text-[11px] uppercase leading-snug tracking-[0.2em] text-muted">
                   {stat.label}
                 </dd>
               </div>
