@@ -77,6 +77,8 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
       document.body.appendChild(hud);
     }
   } catch { hud = null; }
+  // Count every pass in the frame, not just the last one the composer ran.
+  (scene.renderer as unknown as { info: { autoReset: boolean } }).info.autoReset = false;
   let hudFrames = 0;
   let hudSince = 0;
 
@@ -86,6 +88,7 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
       if (lastFrame) frameMs.push(now - lastFrame);
       lastFrame = now;
       governor();
+      (scene.renderer as unknown as { info: { reset: () => void } }).info.reset();
       // A single pass: the afterimage pass already carries the trail, and a
       // second render on a fast scroll smears the frame.
       scene.render(progress, time);
