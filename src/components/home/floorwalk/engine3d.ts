@@ -60,6 +60,26 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
     }
   }
 
+  // Debug HUD, only behind ?fwdebug=1. It exists so tuning rests on the real
+  // phone rather than a guess: fps, frame cost, pixel ratio, and how much the
+  // scene actually draws.
+  let hud: HTMLDivElement | null = null;
+  try {
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fwdebug') === '1') {
+      hud = document.createElement('div');
+      hud.setAttribute('aria-hidden', 'true');
+      hud.style.cssText = [
+        'position:fixed', 'left:8px', 'top:8px', 'z-index:9999', 'pointer-events:none',
+        'font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace', 'color:#f3e8d2',
+        'background:rgba(6,10,16,.82)', 'border:1px solid rgba(226,193,132,.45)',
+        'border-radius:6px', 'padding:6px 8px', 'white-space:pre',
+      ].join(';');
+      document.body.appendChild(hud);
+    }
+  } catch { hud = null; }
+  let hudFrames = 0;
+  let hudSince = 0;
+
   return {
     render(progress, time) {
       const now = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -69,6 +89,26 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
       // A single pass: the afterimage pass already carries the trail, and a
       // second render on a fast scroll smears the frame.
       scene.render(progress, time);
+      if (hud) {
+        hudFrames += 1;
+        const t = performance.now();
+        if (!hudSince) hudSince = t;
+        if (t - hudSince > 400) {
+          const fps = (hudFrames * 1000) / (t - hudSince);
+          const info = (scene.renderer as unknown as { info: { render: { calls: number; triangles: number } } }).info.render;
+          hud.textContent = [
+            `fps   ${fps.toFixed(0)}`,
+            `ms    ${(1000 / Math.max(fps, 1)).toFixed(1)}`,
+            `dpr   ${ratio.toFixed(2)}`,
+            `px    ${Math.round(window.innerWidth * ratio)}x${Math.round(window.innerHeight * ratio)}`,
+            `calls ${info.calls}`,
+            `tris  ${(info.triangles / 1000).toFixed(0)}k`,
+            `p     ${progress.toFixed(2)}`,
+          ].join('\n');
+          hudFrames = 0;
+          hudSince = t;
+        }
+      }
     },
     resize(w, h) {
       ratio = dpr();
