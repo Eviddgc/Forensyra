@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createEngine } from "./floorwalk/engine";
 
+
 type Chapter = {
   id: string;
   label: string;
@@ -165,15 +166,26 @@ export function FloorWalk() {
     const canvas = canvasRef.current;
     if (!root || !canvas) return;
     document.documentElement.classList.add("fw-on");
-    const engine = createEngine(canvas);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Desktop gets the three.js walk; phones and low-power devices keep the
+    // lighter canvas engine.
+    type AnyEngine = {
+      render: (p: number, t: number, ptr?: { x: number; y: number } | null) => void;
+      resize: (w: number, h: number) => void;
+      dispose?: () => void;
+    };
+    let engine: AnyEngine | null = null;
+    let cancelled = false;
+    const fallback = () => {
+      if (!engine && !cancelled) engine = createEngine(canvas) as AnyEngine;
+    };
 
     let progress = 0;
     let target = 0;
     let raf = 0;
     let lastActive = -1;
 
-    const resize = () => engine.resize(window.innerWidth, window.innerHeight);
+    const resize = () => engine?.resize(window.innerWidth, window.innerHeight);
     resize();
     window.addEventListener("resize", resize);
 
@@ -202,7 +214,11 @@ export function FloorWalk() {
     const loop = (now: number) => {
       const t = now / 1000;
       progress += (target - progress) * (reduced ? 1 : 0.08);
-      engine.render(progress, t, pointerRef.current);
+      engine?.render(progress, t, pointerRef.current);
+      // Hand the walk over to the sections below: the last frames fade the
+      // canvas into the page background instead of cutting to it.
+      const handover = progress > 0.965 ? 1 - Math.min(1, (progress - 0.965) / 0.035) : 1;
+      canvas.style.opacity = String(handover);
 
       let next = 0;
       for (let i = 0; i < CHAPTERS.length; i += 1) {
@@ -216,9 +232,28 @@ export function FloorWalk() {
       }
       raf = requestAnimationFrame(loop);
     };
+    if (typeof window !== "undefined") {
+      import("./floorwalk/engine3d")
+        .then((m) => {
+          if (cancelled) return;
+          if (!m.supportsWalk3d()) {
+            fallback();
+            return;
+          }
+          try {
+            engine = m.createEngine3d(canvas) as AnyEngine;
+            resize();
+          } catch {
+            fallback();
+          }
+        })
+        .catch(fallback);
+    }
     raf = requestAnimationFrame(loop);
 
     return () => {
+      cancelled = true;
+      engine?.dispose?.();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", measure);
