@@ -38,16 +38,42 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
   const lite = isLite();
   const scene = createScene(canvas, { width, height, lite });
   const dpr = () => Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 1.5);
-  scene.renderer.setPixelRatio(dpr());
+  let ratio = dpr();
+  scene.renderer.setPixelRatio(ratio);
   scene.resize(width, height);
+
+  // Pixel-ratio governor. The phone targets 45fps (22ms a frame); a mid-range
+  // Mali will not hold that at 1.75 dpr in a room this lit, so if scrolling
+  // runs slow we step the resolution down instead of stuttering.
+  const frameMs: number[] = [];
+  let lastFrame = 0;
+  function governor() {
+    if (frameMs.length < 40) return;
+    const sorted = frameMs.slice().sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length / 2)] || 0;
+    frameMs.length = 0;
+    const next = med > 30 ? Math.min(ratio, 1) : med > 22 ? Math.min(ratio, 1.25) : ratio;
+    if (next < ratio - 0.01) {
+      ratio = next;
+      scene.renderer.setPixelRatio(ratio);
+      scene.resize(window.innerWidth, window.innerHeight);
+    }
+  }
+
   return {
     render(progress, time) {
+      const now = typeof performance !== 'undefined' ? performance.now() : 0;
+      if (lastFrame) frameMs.push(now - lastFrame);
+      lastFrame = now;
+      governor();
       // A single pass: the afterimage pass already carries the trail, and a
       // second render on a fast scroll smears the frame.
       scene.render(progress, time);
     },
     resize(w, h) {
-      scene.renderer.setPixelRatio(dpr());
+      ratio = dpr();
+      frameMs.length = 0;
+      scene.renderer.setPixelRatio(ratio);
       scene.resize(w, h);
     },
     dispose() {

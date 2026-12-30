@@ -692,7 +692,11 @@ export function createScene(canvas, opts = {}) {
   const composer = new EffectComposer(renderer);
   composer.setSize(W, H);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.12, 0.7, 1.0);
+  // Bloom runs at half resolution on the phone: it is a soft glow, nobody can
+  // see the missing pixels, and it is a quarter of the fill.
+  const bloomScale = lite ? 0.5 : 1;
+  const bloomSize = () => new THREE.Vector2(Math.max(1, Math.round(W * bloomScale)), Math.max(1, Math.round(H * bloomScale)));
+  const bloom = new UnrealBloomPass(bloomSize(), 0.12, 0.7, 1.0);
   composer.addPass(bloom);
   const bokeh = lite ? null : new BokehPass(scene, camera, { focus: 6.0, aperture: 0.00007, maxblur: 0.0032 });
   if (bokeh) composer.addPass(bokeh);
@@ -736,6 +740,7 @@ export function createScene(canvas, opts = {}) {
   function resize(w, h) {
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
+    if (bloomScale !== 1) bloom.setSize(Math.max(1, Math.round(w * bloomScale)), Math.max(1, Math.round(h * bloomScale)));
     camera.aspect = w / h; camera.updateProjectionMatrix();
     fxaa.material.uniforms.resolution.value.set(1 / w, 1 / h);
   }
