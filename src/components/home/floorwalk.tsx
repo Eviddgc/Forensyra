@@ -91,7 +91,7 @@ const CHAPTERS: Chapter[] = [
     id: "collective",
     label: "08 THE COLLECTIVE",
     at: 0.985,
-    align: "center",
+    align: "right",
     eyebrow: "THIRTEEN ROLES · ONE CASE AT A TIME",
     title: "Where Digital Truth Takes Form.",
     body: "A community initiative of EVID DGC.",
