@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/home/hero";
+import { FloorWalk } from "@/components/home/floorwalk";
 import { FeaturedProjects } from "@/components/home/featured-projects";
 import { EvidenceProcess } from "@/components/home/evidence-process";
 import { Benefits } from "@/components/home/benefits";
@@ -30,7 +30,7 @@ export default async function HomePage() {
     <>
       {/* Sections 1–2 (announcement + navigation) and 9 (footer) are part of
           the root layout so every page shares them. */}
-      <Hero name={site.name} />
+      <FloorWalk />
       
 
       <Container variant="wide" className="space-y-10 py-8 sm:py-10">
