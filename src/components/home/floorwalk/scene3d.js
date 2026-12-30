@@ -610,7 +610,7 @@ export function createScene(canvas, opts = {}) {
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -692,7 +692,7 @@ export function createScene(canvas, opts = {}) {
   composer.addPass(bloom);
   const bokeh = new BokehPass(scene, camera, { focus: 6.0, aperture: 0.00007, maxblur: 0.0032 });
   composer.addPass(bokeh);
-  const after = new AfterimagePass(0.72);
+  const after = new AfterimagePass(0.42);
   composer.addPass(after);
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);

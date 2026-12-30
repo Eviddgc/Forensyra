@@ -33,14 +33,10 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
   const dpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
   scene.renderer.setPixelRatio(dpr());
   scene.resize(width, height);
-  let last = 0;
   return {
     render(progress, time) {
-      // Warm the afterimage trail on a jump so the motion blur reads as travel.
-      if (last !== 0 && Math.abs(progress - last) > 0.08) {
-        scene.render(Math.max(0, progress - 0.004), time);
-      }
-      last = progress;
+      // A single pass: the afterimage pass already carries the trail, and a
+      // second render on a fast scroll smears the frame.
       scene.render(progress, time);
     },
     resize(w, h) {
