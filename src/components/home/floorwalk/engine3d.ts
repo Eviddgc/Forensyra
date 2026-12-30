@@ -37,7 +37,7 @@ export function createEngine3d(canvas: HTMLCanvasElement): Engine {
   const height = window.innerHeight;
   const lite = isLite();
   const scene = createScene(canvas, { width, height, lite });
-  const dpr = () => (lite ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5));
+  const dpr = () => Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 1.5);
   scene.renderer.setPixelRatio(dpr());
   scene.resize(width, height);
   return {

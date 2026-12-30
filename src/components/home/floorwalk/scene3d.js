@@ -706,10 +706,25 @@ export function createScene(canvas, opts = {}) {
 
   function render(progress, time = 0) {
     const s = samplePath(progress);
-    camera.position.set(s.pos[0], s.pos[1], s.pos[2]);
-    camera.lookAt(s.look[0], s.look[1], s.look[2]);
-    const aspect = W / H;
-    camera.fov = aspect < 1 ? Math.min(78, s.fov * (1 + (1 - aspect) * 0.62)) : s.fov;
+    const portrait = W / H < 1;
+    let px = s.pos[0], py = s.pos[1], pz = s.pos[2];
+    let lx = s.look[0], ly = s.look[1], lz = s.look[2];
+    if (portrait) {
+      // Portrait: fov is vertical, so the horizontal field collapses. Pull the
+      // camera back, cut the lateral sway and lift the subject into the upper
+      // half so the chapter card never sits on top of the thing being shown.
+      px *= 0.35; lx *= 0.35; ly -= 0.30;
+      const dx = px - lx, dy = py - ly, dz = pz - lz;
+      const d = Math.hypot(dx, dy, dz) || 1;
+      const k = 1.2;
+      px += (dx / d) * d * k; py += (dy / d) * d * k; pz += (dz / d) * d * k;
+      // stay inside the room: never back through the entry wall, and past the
+      // report panels once the walk reaches the finale
+      pz = progress > 0.82 ? Math.min(pz, -35.2) : Math.min(pz, 9.0);
+    }
+    camera.position.set(px, py, pz);
+    camera.lookAt(lx, ly, lz);
+    camera.fov = portrait ? 62 : s.fov;
     camera.updateProjectionMatrix();
     for (const sh of shafts) sh.material.uniforms.uTime.value = time;
     particles.uniforms.uTime.value = time;
@@ -932,9 +947,9 @@ function chapterFinale(scene, M, z = -40.2, W = 4.6) {
   }
   const halo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.009, 10, 96), M.emissiveMat(GOLD_LIGHT, 1.0));
   halo.rotation.x = Math.PI / 2; halo.position.y = 2.42; g.add(halo);
-  const base = new THREE.PointLight(0xfff4e2, 1.3, 3.5, 2);
+  const base = new THREE.PointLight(0xfff4e2, 0.8, 3.0, 2);
   base.position.set(0, 0.35, 0.9); g.add(base);
-  const obLight = new THREE.PointLight(0xfff2dc, 2.6, 8, 2);
+  const obLight = new THREE.PointLight(0xfff2dc, 1.8, 7, 2);
   obLight.position.set(0, 3.0, 1.6); g.add(obLight);
   for (const sx of [-1, 1]) {
     const rim = new THREE.PointLight(0xfff8ee, 3.0, 9, 2);
