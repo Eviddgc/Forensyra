@@ -925,35 +925,45 @@ function chapterFinale(scene, M, z = -40.2, W = 4.6) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 96), M.emissiveMat(GOLD_LIGHT, 1.2));
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.19; g.add(ring);
   }
-  // centrepiece: a gold obelisk carrying the etched record, lit from above
-  const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.50, 2.55, 6), new THREE.MeshPhysicalMaterial({
-    color: 0xe2c184, metalness: 0.95, roughness: 0.3, envMapIntensity: 2.0, clearcoat: 0.5,
-  }));
-  ob.position.set(0, 1.45, 0); ob.castShadow = true; ob.receiveShadow = true; g.add(ob);
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.74, 0.18, 6), M.ivoryMat);
-  plinth.position.set(0, 0.09, 0); plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
-  const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.3, 0.02), M.emissiveMat(GOLD_LIGHT, 0.9));
-  inlay.position.set(0, 1.5, 0.47); g.add(inlay);
-  const obTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.14, 6), new THREE.MeshPhysicalMaterial({
-    color: 0xd9b979, metalness: 1.0, roughness: 0.16, envMapIntensity: 1.8,
-  }));
-  obTop.position.set(0, 2.80, 0); g.add(obTop);
-  const obCap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.16), M.emissiveMat(GOLD_LIGHT, 1.0));
-  obCap.position.set(0, 2.885, 0); g.add(obCap);
-  for (let i = 0; i < 6; i++) {
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 1.9), new THREE.MeshStandardMaterial({
-      color: 0x0a1018, emissive: new THREE.Color(0xf4e8cc), emissiveIntensity: 0.85,
-      alphaMap: etchedPanel(hexLines(20, 81 + i), { w: 128, h: 512, size: 9 }),
-      transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide,
+  // centrepiece: the record itself - a standing sheet of etched glass in a gold
+  // frame, canted toward the walk, with a second record behind it for depth. The
+  // card below is the same document, so the ending hands over instead of cutting.
+  const SC = 1.32;                       // sheet scale: it has to hold the desktop frame
+  const HALF = 1.1 * SC;
+  const ledger = new THREE.Group();
+  ledger.position.set(0, 0.2 + HALF, 0); ledger.rotation.y = -0.5; ledger.scale.setScalar(SC);
+  const goldSheet = new THREE.MeshPhysicalMaterial({ color: 0xe2c184, metalness: 0.95, roughness: 0.3, envMapIntensity: 2.0, clearcoat: 0.5 });
+  for (const [dz, sc, op] of [[-0.16, 0.94, 0.5], [0, 1, 0.95]]) {
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(1.16 * sc, 2.2 * sc), new THREE.MeshStandardMaterial({
+      color: 0x0a1018, emissive: new THREE.Color(0xf4e8cc), emissiveIntensity: 1.25,
+      alphaMap: etchedPanel(hexLines(20, 91 + Math.round(dz * 100)), { w: 128, h: 512, size: 9 }),
+      transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide,
     }));
-    const ang = (i / 6) * Math.PI * 2;
-    face.position.set(Math.sin(ang) * 0.40, 1.40, Math.cos(ang) * 0.40);
-    face.rotation.y = ang; g.add(face);
+    paper.position.z = dz; ledger.add(paper);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(1.2 * sc, 2.24 * sc, 0.05), new THREE.MeshPhysicalMaterial({
+      color: 0x0e151e, metalness: 0.35, roughness: 0.3, envMapIntensity: 1.3, transparent: true, opacity: 0.72,
+    }));
+    slab.position.z = dz - 0.03; ledger.add(slab);
+    for (const [w, h, y, x] of [[1.26 * sc, 0.03, 1.12 * sc, 0], [1.26 * sc, 0.03, -1.12 * sc, 0], [0.03, 2.26 * sc, 0, -0.62 * sc], [0.03, 2.26 * sc, 0, 0.62 * sc]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), goldSheet);
+      bar.position.set(x, y, dz); ledger.add(bar);
+    }
   }
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.009, 10, 96), M.emissiveMat(GOLD_LIGHT, 1.0));
-  halo.rotation.x = Math.PI / 2; halo.position.y = 2.42; g.add(halo);
-  const base = new THREE.PointLight(0xfff4e2, 0.8, 3.0, 2);
-  base.position.set(0, 0.35, 0.9); g.add(base);
+  // a low ivory pedestal with a gold rim: the sheet stands on something, and the
+  // base does not compete with the record for attention
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.1, 6), M.ivoryMat);
+  foot.position.set(0, -1.06, 0); foot.castShadow = true; foot.receiveShadow = true; ledger.add(foot);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.008, 8, 48), M.emissiveMat(GOLD_LIGHT, 1.0));
+  rim.rotation.x = Math.PI / 2; rim.position.set(0, -1.0, 0); ledger.add(rim);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.06), goldSheet);
+  stem.position.set(0, -0.96, 0); ledger.add(stem);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.26, 0.07), M.emissiveMat(GOLD_LIGHT, 1.0));
+  spine.position.set(-0.64, 0, 0.03); ledger.add(spine);
+  g.add(ledger);
+  // base fill: spread wide and lifted off the dais, so it reads as spill from the
+  // record rather than a lamp under the floor
+  const base = new THREE.PointLight(0xfff4e2, 0.55, 7.0, 1.6);
+  base.position.set(0, 1.0, 1.15); g.add(base);
   const obLight = new THREE.PointLight(0xfff2dc, 1.8, 7, 2);
   obLight.position.set(0, 3.0, 1.6); g.add(obLight);
   for (const sx of [-1, 1]) {
@@ -965,7 +975,7 @@ function chapterFinale(scene, M, z = -40.2, W = 4.6) {
   // light well from above
   const well = makeShaft(new THREE.Vector3(0, 2.4, 0), { rTop: 0.5, rBottom: 2.4, h: 4.6, opacity: 0.07 });
   g.add(well);
-  const beamLight = new THREE.SpotLight(0xfff2dc, 16, 12, 0.7, 0.9, 1.5);
+  const beamLight = new THREE.SpotLight(0xfff2dc, 11, 14, 0.88, 0.95, 1.2);
   beamLight.position.set(0, 5.0, 0); beamLight.target.position.set(0, 0, 0);
   g.add(beamLight, beamLight.target);
   // a low parapet framing the drop, so the ending reads as a place
