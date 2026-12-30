@@ -104,6 +104,7 @@ const CSS = `
 .fw-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
 .fw-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .fw-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,rgba(5,8,14,0) 40%,rgba(3,5,9,.72) 100%)}
+.fw-floor{position:absolute;left:0;right:0;bottom:0;height:52%;pointer-events:none;background:linear-gradient(to top,rgba(4,7,12,.92),rgba(4,7,12,.45) 45%,rgba(4,7,12,0));display:none}
 .fw-grain{position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:overlay}
 .fw-panel{position:absolute;top:50%;transform:translateY(-50%);width:min(30rem,44vw);opacity:0;transition:opacity .55s ease, transform .55s ease;pointer-events:none}
 .fw-panel.is-on{opacity:1;pointer-events:auto}
@@ -140,14 +141,21 @@ const CSS = `
 .fw-cursor{position:fixed;left:0;top:0;width:12px;height:12px;border:1px solid #d6b068;border-radius:50%;pointer-events:none;z-index:60;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s;mix-blend-mode:difference}
 .fw-cursor.is-hot{width:44px;height:44px;background:rgba(214,176,104,.12)}
 @media (max-width:820px){
-  .fw-panel{width:min(100% - 3rem,26rem);top:auto;bottom:4.5rem;transform:none}
-  .fw-panel--left,.fw-panel--right{left:1.5rem;right:1.5rem}
-  .fw-panel--center{left:1.5rem;right:1.5rem;transform:none;width:auto}
-  .fw-rail,.fw-hint{display:none}
-  .fw-cursor{display:none}
-  .fw-card{padding:1.2rem 1.2rem}
-  .fw-body{font-size:.86rem}
-  .fw-tele{font-size:.52rem}
+  .fw-root{height:700svh}
+  .fw-stage{padding-bottom:env(safe-area-inset-bottom)}
+  .fw-panel{width:calc(100% - 2rem);left:1rem;right:1rem;top:auto;bottom:calc(1rem + env(safe-area-inset-bottom));transform:none}
+  .fw-panel--center{left:1rem;right:1rem;transform:none;width:auto;text-align:left}
+  .fw-rail,.fw-hint,.fw-cursor{display:none}
+  .fw-card{padding:1.1rem 1.15rem;background:linear-gradient(160deg,rgba(10,15,23,.9),rgba(6,9,15,.94));border-color:rgba(214,176,104,.34)}
+  .fw-eyebrow{font-size:.6rem;letter-spacing:.24em}
+  .fw-title{font-size:clamp(1.55rem,7.4vw,2rem);margin-top:.6rem}
+  .fw-body{font-size:.92rem;line-height:1.6;margin-top:.65rem}
+  .fw-actions{margin-top:1rem;gap:.55rem}
+  .fw-btn{padding:.72rem 1.05rem;font-size:.78rem}
+  .fw-tele{display:none}
+  .fw-sound{right:1rem;bottom:auto;top:calc(0.75rem + env(safe-area-inset-top))}
+  .fw-vignette{background:radial-gradient(140% 80% at 50% 30%,rgba(5,8,14,0) 34%,rgba(3,5,9,.82) 100%)}
+  .fw-floor{display:block}
 }
 @media (prefers-reduced-motion:reduce){.fw-panel{transition:none}}
 `;
@@ -307,6 +315,7 @@ export function FloorWalk() {
         <canvas className="fw-canvas" ref={canvasRef} aria-hidden="true" />
         <div className="fw-vignette" aria-hidden="true" />
         <div className="fw-grain" aria-hidden="true" />
+        <div className="fw-floor" aria-hidden="true" />
 
         {CHAPTERS.map((c, i) => (
           <div

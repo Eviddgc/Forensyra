@@ -1,4 +1,4 @@
-// FORENSYRA walk — photoreal three.js scene (desktop). Units in metres.
+// FORENSYRA walk — photoreal three.js scene (desktop and phone). Units in metres.
 // three.js is vendored under ./vendor/three so the strict CSP needs no CDN.
 import * as THREE from './vendor/three/three.module.js';
 import { Reflector } from './vendor/three/addons/objects/Reflector.js';
@@ -270,14 +270,17 @@ function makeShaft(m, { rTop = 0.25, rBottom = 1.4, h = 3.2, color = GOLD_LIGHT,
 }
 
 // ---------------- architecture ----------------
-function buildArchitecture(scene, M, W = 4.6, LEN = 54, CEIL = 5.0) {
+function buildArchitecture(scene, M, W = 4.6, LEN = 54, CEIL = 5.0, lite = false) {
   const z0 = 10, z1 = z0 - LEN;
 
-  // polished stone over a true mirror: reflection reads through the stone
-  const mirror = new Reflector(new THREE.PlaneGeometry(W * 2 + 4, LEN + 6), {
-    clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x39424e,
-  });
-  mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0, z0 - LEN / 2); scene.add(mirror);
+  // polished stone over a true mirror: reflection reads through the stone.
+  // Phones skip the mirror: it renders the scene a second time every frame.
+  if (!lite) {
+    const mirror = new Reflector(new THREE.PlaneGeometry(W * 2 + 4, LEN + 6), {
+      clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x39424e,
+    });
+    mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0, z0 - LEN / 2); scene.add(mirror);
+  }
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 4, LEN + 6), M.floorMat);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.02, z0 - LEN / 2);
@@ -609,10 +612,10 @@ export function createScene(canvas, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !opts.lite;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = opts.lite ? 1.12 : 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   RectAreaLightUniformsLib.init();
 
@@ -623,12 +626,13 @@ export function createScene(canvas, opts = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = envCanvas();
   scene.environment = pmrem.fromEquirectangular(envTex).texture;
-  scene.environmentIntensity = 0.85;
+  scene.environmentIntensity = opts.lite ? 1.05 : 0.85;
 
   const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 220);
 
+  const lite = Boolean(opts.lite);
   const M = makeMaterials(renderer);
-  const arch = buildArchitecture(scene, M);
+  const arch = buildArchitecture(scene, M, 4.6, 54, 5.0, lite);
   buildEvidenceTable(scene, M, { x: 0, z: -10.4 });
   chapterArtefacts(scene, M, -17.0);
   chapterTimeline(scene, M, -23.6);
@@ -650,14 +654,14 @@ export function createScene(canvas, opts = {}) {
   const shafts = [];
   const s0 = makeShaft(new THREE.Vector3(0.1, 2.0, -10.4), { rTop: 0.18, rBottom: 1.05, h: 2.2, opacity: 0.055 });
   scene.add(s0); shafts.push(s0);
-  const particles = buildParticles(scene);
+  const particles = buildParticles(scene, lite ? 420 : 1700);
 
   // lighting
   scene.add(new THREE.HemisphereLight(0x6a7d96, 0x1a212b, 1.35));
   // warm ceiling line lights: real point lights so the strips wash the stone
-  for (let i = 0; i < 9; i++) {
-    const pl = new THREE.PointLight(0xfff1dc, 3.0, 12, 2);
-    pl.position.set(0, 4.55, 6 - i * 5.6);
+  for (let i = 0; i < (lite ? 5 : 9); i++) {
+    const pl = new THREE.PointLight(0xfff1dc, lite ? 3.6 : 3.0, 14, 2);
+    pl.position.set(0, 4.55, 6 - i * (lite ? 11 : 5.6));
     scene.add(pl);
   }
   const desk = new THREE.SpotLight(0xfff6e6, 9, 7, 0.7, 0.7, 1.6);
@@ -666,8 +670,8 @@ export function createScene(canvas, opts = {}) {
   const key = new THREE.SpotLight(0xfff0d6, 12, 18, 0.55, 0.85, 1.5);
   key.position.set(0.2, 5.0, -9.6);
   key.target.position.set(0.1, 0.9, -10.4);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.castShadow = !lite;
+  key.shadow.mapSize.set(lite ? 512 : 2048, lite ? 512 : 2048);
   key.shadow.bias = -0.0008;
   key.shadow.normalBias = 0.02;
   scene.add(key, key.target);
@@ -690,10 +694,10 @@ export function createScene(canvas, opts = {}) {
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.12, 0.7, 1.0);
   composer.addPass(bloom);
-  const bokeh = new BokehPass(scene, camera, { focus: 6.0, aperture: 0.00007, maxblur: 0.0032 });
-  composer.addPass(bokeh);
-  const after = new AfterimagePass(0.42);
-  composer.addPass(after);
+  const bokeh = lite ? null : new BokehPass(scene, camera, { focus: 6.0, aperture: 0.00007, maxblur: 0.0032 });
+  if (bokeh) composer.addPass(bokeh);
+  const after = lite ? null : new AfterimagePass(0.42);
+  if (after) composer.addPass(after);
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);
   const fxaa = new ShaderPass(FXAAShader);
@@ -704,12 +708,14 @@ export function createScene(canvas, opts = {}) {
     const s = samplePath(progress);
     camera.position.set(s.pos[0], s.pos[1], s.pos[2]);
     camera.lookAt(s.look[0], s.look[1], s.look[2]);
-    camera.fov = s.fov; camera.updateProjectionMatrix();
+    const aspect = W / H;
+    camera.fov = aspect < 1 ? Math.min(78, s.fov * (1 + (1 - aspect) * 0.62)) : s.fov;
+    camera.updateProjectionMatrix();
     for (const sh of shafts) sh.material.uniforms.uTime.value = time;
     particles.uniforms.uTime.value = time;
     grade.uniforms.uTime.value = time;
     const focusDist = camera.position.distanceTo(new THREE.Vector3(s.look[0], s.look[1], s.look[2]));
-    bokeh.uniforms.focus.value = focusDist;
+    if (bokeh) bokeh.uniforms.focus.value = focusDist;
     composer.render();
   }
   function resize(w, h) {
@@ -779,7 +785,7 @@ function chapterTimeline(scene, M, z = -23.6, W = 4.6) {
   const n = 6;
   const plateGeo = new THREE.BoxGeometry(0.06, 0.88, 1.55);
   const plateMat = new THREE.MeshStandardMaterial({
-    map: etchedPanel(hexLines(9, 61), { w: 512, h: 256, size: 15, fg: '#2a3242', bg: '#ece6d8' }),
+    map: etchedPanel(hexLines(7, 61), { w: 512, h: 256, size: 22, fg: '#161d2a', bg: '#ece6d8' }),
     color: 0xffffff, roughness: 0.72, metalness: 0.0,
   });
   const plates = new THREE.InstancedMesh(plateGeo, plateMat, n);
@@ -900,11 +906,15 @@ function chapterFinale(scene, M, z = -40.2, W = 4.6) {
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.19; g.add(ring);
   }
   // centrepiece: a gold obelisk carrying the etched record, lit from above
-  const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.46, 2.55, 6), new THREE.MeshPhysicalMaterial({
+  const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.50, 2.55, 6), new THREE.MeshPhysicalMaterial({
     color: 0xe2c184, metalness: 0.95, roughness: 0.3, envMapIntensity: 2.0, clearcoat: 0.5,
   }));
   ob.position.set(0, 1.45, 0); ob.castShadow = true; ob.receiveShadow = true; g.add(ob);
-  const obTop = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.34, 0.16, 6), new THREE.MeshPhysicalMaterial({
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.74, 0.18, 6), M.ivoryMat);
+  plinth.position.set(0, 0.09, 0); plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
+  const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.3, 0.02), M.emissiveMat(GOLD_LIGHT, 0.9));
+  inlay.position.set(0, 1.5, 0.47); g.add(inlay);
+  const obTop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.14, 6), new THREE.MeshPhysicalMaterial({
     color: 0xd9b979, metalness: 1.0, roughness: 0.16, envMapIntensity: 1.8,
   }));
   obTop.position.set(0, 2.80, 0); g.add(obTop);

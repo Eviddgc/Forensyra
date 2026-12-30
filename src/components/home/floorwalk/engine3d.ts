@@ -10,13 +10,19 @@ export type Engine = {
   dispose: () => void;
 };
 
+// Phones get the same walk with a lighter scene (no mirror, no depth of field,
+// no afterimage, small shadow map). Only devices that cannot do WebGL2, or
+// asked for reduced motion, fall back to the canvas engine.
+export function isLite(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 1024;
+}
+
 export function supportsWalk3d(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  if (window.matchMedia("(pointer: coarse)").matches) return false;
-  if (window.innerWidth < 1024 || window.innerHeight < 560) return false;
   const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8;
-  if (mem < 4) return false;
+  if (mem < 3) return false;
   try {
     const probe = document.createElement("canvas");
     if (!probe.getContext("webgl2")) return false;
@@ -29,8 +35,9 @@ export function supportsWalk3d(): boolean {
 export function createEngine3d(canvas: HTMLCanvasElement): Engine {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const scene = createScene(canvas, { width, height });
-  const dpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
+  const lite = isLite();
+  const scene = createScene(canvas, { width, height, lite });
+  const dpr = () => (lite ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5));
   scene.renderer.setPixelRatio(dpr());
   scene.resize(width, height);
   return {

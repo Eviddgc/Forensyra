@@ -1,7 +1,7 @@
 export declare const STOPS: { p: number; pos: number[]; look: number[]; fov: number }[];
 export declare function createScene(
   canvas: HTMLCanvasElement,
-  opts?: { width?: number; height?: number },
+  opts?: { width?: number; height?: number; lite?: boolean },
 ): {
   render: (progress: number, time?: number) => void;
   resize: (width: number, height: number) => void;
